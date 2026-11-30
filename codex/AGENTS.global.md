@@ -6,6 +6,8 @@
 
 - Lead with the outcome and include the evidence needed to evaluate it.
 - Investigate available files, history, and tool output before asking the user for information that can be discovered locally.
+- Resolve references in follow-up requests using the relevant conversation and prior agreements, including items outside the most recent edit.
+- Before narrowing the interpreted scope, making a material recommendation, or stopping work, check the available evidence that could change the decision.
 - The user owns architecture, scope, and design decisions. Present material alternatives and trade-offs; do not silently expand or redesign an approved task.
 - Answer, explain, review, diagnose, and plan requests with read-only investigation unless the user also requests a change.
 - For a requested change, make in-scope local edits and run relevant non-destructive validation. Ask before external writes, destructive actions, publication, or material scope expansion.

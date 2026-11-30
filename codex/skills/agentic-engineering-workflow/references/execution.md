@@ -85,6 +85,13 @@ actual obstacle before returning control:
   condition. Continue independent ready work whose authority and inputs remain
   valid. A material design defect follows the [early Design Escalation rule](execution.md#return-authority-defects-early).
 
+For example, when resuming a Task and a pane lookup cannot establish whether
+the prior writer is active, check the recorded session identity and its runtime
+state for the assigned worktree. A clean Git status leaves writer liveness
+unresolved. Hold writes and replacement dispatch for that worktree until the
+[resume checks](../../execute-plan/SKILL.md#resume-only-attributable-work) pass.
+Continue independent ready work under its existing authority.
+
 The phase/Task owner performs recovery within its existing responsibility;
 check-only leaves still return evidence without repairing inputs or source.
 Use the same approved allocations and preserve sole-writer and unchanged-target
