@@ -36,8 +36,7 @@ over an editor, lazygit, another agent, an approval dialog, or an unidentified
 pane occupant. Resolve the explicit pane and agent mapping; do not use focus,
 left/right position or names as guessed identity.
 
-Pass native Codex arguments after Herdr's `--`. For an approved GPT-6.2 Sol/xhigh Task
-the argument shape is:
+Pass native Codex arguments after Herdr's `--`. For a Task in a new plan, use:
 
 ~~~sh
 herdr agent start <task-agent-name> --kind codex --pane <validated-task-lead-pane> -- \
@@ -46,11 +45,9 @@ herdr agent start <task-agent-name> --kind codex --pane <validated-task-lead-pan
   -c 'plan_mode_reasoning_effort="xhigh"'
 ~~~
 
-Substitute the exact approved allocation, including both effort settings; an
-approved Astra/xhigh Task uses `gpt-6-astra` with both effort settings set to
-`xhigh`. Do not edit global defaults, inherit the Feature model implicitly,
-lower sandbox/approval settings, or use a native subagent profile as if it
-configured this root. Supply the complete Task
+For a previously approved plan, use its recorded model and both effort settings.
+Set startup arguments on the independent Task root and preserve the configured
+sandbox and approval settings. Supply the complete Task
 handoff through `herdr agent prompt` only after startup readiness, instructing
 the root to read the shared Task Lead contract and run `execute-task`.
 Before edits, require confirmation of Task, role source, working directory,

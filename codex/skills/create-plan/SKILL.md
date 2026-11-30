@@ -144,8 +144,7 @@ Include:
 - complete Feature Contract coverage, including integration-only obligations;
 - a Review context;
 - a separate complete Review policy;
-- a default model/effort allocation table, Task-specific overrides and their
-  required-quality/risk/cost rationale for engineer confirmation at approval;
+- the fixed model/effort allocation table for engineer confirmation at approval;
 - independent Herdr Task-session startup bindings and the shared Task Lead role
   source, with native Task-local checks rather than a shared Feature agent tree;
 - Task Contracts ordered by dependency;
@@ -173,8 +172,8 @@ For each Task Contract include:
   resolution rule, ownership, concurrency eligibility, and staleness triggers;
 - explicit non-goals;
 - local implementation decisions delegated to the Task Lead;
-- effective Task Lead and selected-leaf allocations, inherited defaults or exact
-  overrides, and required-quality/risk/cost rationale;
+- effective Task Lead and selected-leaf allocations, by reference to the plan's
+  fixed role table;
 - discipline: the material property, reliable verification oracle,
   `test-driven-development` applicability decision and reason, or the explicit
   non-TDD baseline and validation discipline;
@@ -352,14 +351,12 @@ passes after current required coverage and qualified findings are resolved.
 
 ## Fix model allocations at plan approval
 
-Read [model-allocation.md](references/model-allocation.md) for the GPT-6.2 Sol/xhigh
-Task Lead baseline and the conditions for selecting Astra/xhigh. Record defaults
-once and only Task-specific overrides, while showing every Task's effective
-allocation and required-quality/risk/cost rationale. The engineer confirms
-these with this plan's approval; do not add a startup approval question or a
-runtime promotion/fallback mechanism. Feature Lead uses session defaults and
-is never assigned by this plan. Resolve native profile bindings and independent
-Task root launch settings separately.
+Read [model-allocation.md](references/model-allocation.md) for the fixed role
+allocations for new plans. Record the table once and reference the applicable
+roles from each Task. Every new Task Lead uses GPT-6.2 Sol/xhigh. The engineer
+confirms allocations at plan approval. The Feature Lead uses session defaults.
+Resolve native profile bindings and independent Task root launch settings
+separately, and carry the approved bindings through execution and correction.
 
 ## Execution concurrency
 

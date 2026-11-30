@@ -232,7 +232,7 @@ profiles:
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
-| Task Lead | GPT-6.2 Sol/xhigh; Astra/xhigh when justified in the approved plan | Independent Herdr session; sole Task writer |
+| Task Lead | GPT-6.2 Sol/xhigh | Independent Herdr session; sole Task writer |
 | verification-runner | GPT-6 Luna/low | Declared commands/observations only |
 | focused-reviewer | GPT-6.2 Sol/xhigh | Lightweight spec, implementation and tests |
 | spec-reviewer | GPT-6.2 Sol/xhigh | Planned contract compliance |
@@ -253,21 +253,16 @@ perspective uses a separate invocation of the same `risk-reviewer`; these are
 not additional native profiles or mandatory reviews for every change. See
 [risk perspective guidance](skills/review/references/risk-perspectives.md).
 
-For new Task Leads, assess the whole Task before confirming the GPT-6.2 Sol/xhigh
-default. Select Astra/xhigh when concrete unresolved implementation or evidence
-interpretation difficulty supports that choice, not from the Task category alone. Record
-the concrete Task evidence and expected quality/total completion cost; follow the
+New plans record the fixed role allocations for engineer confirmation at plan
+approval. Previously approved plans retain their recorded allocations. An
+unavailable allocation is `BLOCKED`. See the
 [plan-time allocation guidance](skills/create-plan/references/model-allocation.md).
 
-The shared Task root instructions live at
-`skills/execute-task/references/task-lead.md` and install with that Skill.
-They are supplied to both Sol and Astra roots through the launch handoff, not
-through a fictitious native Task Lead profile. Herdr forwards explicit Codex
-model, normal/Plan-mode effort and worktree arguments. Startup cannot silently
-inherit the global Feature allocation. The plan records defaults and Task
-overrides with required-quality/risk/cost rationale; the engineer confirms them
-at plan approval. No extra startup approval, runtime promotion or fallback is
-introduced. Feature Lead itself uses session defaults, not a plan binding.
+The shared Task root instructions at `skills/execute-task/references/task-lead.md`
+install with that Skill. The launch handoff gives these instructions to each
+independent Task root. Herdr forwards the approved model, both normal/Plan-mode
+effort settings and the exact worktree as explicit Codex arguments. The Feature
+Lead uses its session defaults.
 
 Every safe `agents/*.toml` source is installer-managed. The seven source
 profiles and their model/sandbox contracts install together with the Skills.

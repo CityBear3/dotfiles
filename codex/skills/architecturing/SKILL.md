@@ -1,6 +1,6 @@
 ---
 name: architecturing
-description: Explore architecture and coauthor an evolving Design Doc after model alignment, finalize its approval, then derive the Feature Contract.
+description: Explore architecture and coauthor the Draft Design Doc after the shared working model is aligned. Finalize Design Doc approval, then derive the Feature Contract.
 ---
 
 # Architecturing
