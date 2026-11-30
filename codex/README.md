@@ -225,14 +225,13 @@ native leaf has empty inherited history and no descendants.
 
 The tracked session defaults are GPT-6.2 Sol/xhigh for both normal and Plan
 mode, supporting the Feature Lead's design discussions and coordination.
-Task Leads use explicit GPT-6.2 Sol/xhigh startup settings, and native reviewers
-and finding integration use their GPT-6.2 Sol/xhigh profiles; they do not inherit
-the Feature Lead's effort. There are eight logical roles, but only seven native
-profiles:
+Task Leads in new plans use explicit GPT-6.2 Sol/xhigh startup settings. Native
+reviewers and finding integration use their GPT-6.2 Sol/xhigh profiles with a
+fixed effort. The eight logical roles include seven native profiles.
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
-| Task Lead | GPT-6.2 Sol/xhigh | Independent Herdr session; sole Task writer |
+| Task Lead (new plans) | GPT-6.2 Sol/xhigh | Independent Herdr session; sole Task writer |
 | verification-runner | GPT-6 Luna/low | Declared commands/observations only |
 | focused-reviewer | GPT-6.2 Sol/xhigh | Lightweight spec, implementation and tests |
 | spec-reviewer | GPT-6.2 Sol/xhigh | Planned contract compliance |
