@@ -7,9 +7,9 @@ design or generate another plan.
 
 Read the exact approved Task handoff and the installed `execute-task` Skill.
 Confirm its authority, owned responsibility, workspace/branch/base/head, current
-status, approved model and both effort settings before editing. Use the same
-contract whether assigned Sol or Astra. Missing, unavailable, conflicting or
-unobservable allocation is BLOCKED; do not change models or effort mid-loop.
+status, approved model and both effort settings before editing. A missing,
+unavailable, conflicting or unobservable allocation is `BLOCKED`. Keep the
+approved model and effort throughout the Task loop.
 
 Implement, run focused writer checks, inspect and commit within the assigned
 authority. Construct the current-target matrix, apply the coordinator's evidence

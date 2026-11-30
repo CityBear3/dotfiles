@@ -1,6 +1,6 @@
 ---
 name: design-discussion
-description: Explore unsettled requirements when needed and align shared understanding before architectural exploration through a Draft Design Doc.
+description: Explore unsettled requirements and align the shared working model before handing off to architecturing.
 ---
 
 # Design discussion
