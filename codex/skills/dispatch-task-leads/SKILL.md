@@ -39,7 +39,7 @@ left/right position or names as guessed identity.
 Pass native Codex arguments after Herdr's `--`. For a Task in a new plan, use:
 
 ~~~sh
-herdr agent start <task-agent-name> --kind codex --pane <validated-task-lead-pane> -- \
+herdr --session <task-server> agent start <task-agent-name> --kind codex --pane <validated-task-lead-pane> -- \
   --cd <absolute-task-worktree> --model gpt-6.2-sol \
   -c 'model_reasoning_effort="xhigh"' \
   -c 'plan_mode_reasoning_effort="xhigh"'
@@ -48,7 +48,7 @@ herdr agent start <task-agent-name> --kind codex --pane <validated-task-lead-pan
 For a previously approved plan, use its recorded model and both effort settings.
 Set startup arguments on the independent Task root and preserve the configured
 sandbox and approval settings. Supply the complete Task
-handoff through `herdr agent prompt` only after startup readiness, instructing
+handoff through `herdr --session <task-server> agent prompt` only after startup readiness, instructing
 the root to read the shared Task Lead contract and run `execute-task`.
 Before edits, require confirmation of Task, role source, working directory,
 branch/base/head, effective allocation, and ownership. Missing or contradictory
@@ -65,6 +65,17 @@ quotas, leases, or a global scheduler.
 Retain the Task session through implementation, verification, review and bounded
 correction. It dispatches and waits for its native leaves itself. Feature-level
 messages are dispatch, Task result, cross-Task effect, or genuine escalation.
+
+Address every Task call, including reads and resume, to its recorded named
+server. Pane IDs and agent names are server-local. From the visible Feature
+session, use `herdr --session <task-server> agent wait <agent> --timeout <ms>`
+to observe settled states. On `blocked`, inspect `agent get` and `agent read`
+on that same server. Present the actual question or approval to the engineer
+in the Feature session. Recheck that the same Task and dialog are waiting,
+then relay the engineer's answer using
+`herdr --session <task-server> agent send-keys <agent> <keys...>` for that
+dialog. Confirm the Task continued. A blocked dialog rejects `agent prompt`.
+Return design decisions through the original planning conversation.
 
 Use Herdr's bounded, event-responsive wait/read facilities within the active
 tool and responsiveness limits. Avoid repeated unchanged polling. A lifecycle

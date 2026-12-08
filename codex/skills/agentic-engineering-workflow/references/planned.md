@@ -264,7 +264,9 @@ coordination checkout, an operation outside the approved plan, or a destructive,
 history-rewriting, external, publication, merge, or cleanup action. Preserve the
 observed state and stop at the applicable authority or correction boundary.
 
-Pass exact authority paths and approval/currentness evidence, applicable Feature
+Once both gates hold, the initiating Astra session follows the
+[Feature Lead handoff](feature-lead-handoff.md) to start or resume one visible
+Sol session. Pass exact authority paths and approval/currentness evidence, applicable Feature
 Contract clauses and Task Contracts, Review context, complete policy,
 coordination workspace, Task DAG, PR topology, task workspace rules, retained
 decisions, the explicit execution-start authorization, and any promoted
@@ -280,7 +282,7 @@ Lead is sole writer and local `execute-task` loop owner, dispatching its native
 check leaves itself. Feature Lead consumes Accepted under the [Accepted consumption boundary](execution.md#consume-accepted-as-a-completed-task-decision),
 releases dependencies and alone accepts the Feature. Lightweight work remains
 directly Feature-Lead-written without planned artifacts. Task and leaf allocations are
-engineer-confirmed with plan approval; Feature defaults are not copied into the
+engineer-confirmed with plan approval; the Feature Lead startup binding is set by the workflow, outside the
 plan, and no runtime promotion/fallback is allowed.
 
 ### Continue an eligible legacy plan

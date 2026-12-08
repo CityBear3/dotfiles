@@ -187,8 +187,10 @@ Automatic selection uses logical CPU count and physical memory:
 
 ### Agent hierarchy and inventory
 
-The Feature Lead owns Feature authority, Task readiness, dependency release,
-cross-Task staleness, integration and Feature Acceptance. Each new planned Task
+For new planned work the engineer and Astra own design and planning. After
+plan approval and permission to start, a separate Sol Feature Lead coordinates
+Task readiness, dependency release, cross-Task staleness, integration and
+Feature Acceptance in the engineer's visible Herdr workspace. Each new planned Task
 uses an independent Codex root session in its approved Herdr worktree. That
 Task Lead is both sole writer and local implementation/check/correction loop
 owner; there is no separate implementer.
@@ -207,24 +209,32 @@ coordinating saves with the Task Lead. Dispatch and re-entry use the recorded
 Task Lead pane ID rather than its screen position or current focus.
 
 ~~~text
-Feature Lead (session defaults)
+Engineer + Astra (design and planning)
   |
-  +-- Herdr --> Task session A / worktree A
+  | approved plan + permission to execute
+  v
+Feature Lead (Sol, visible Herdr tab)
+  |
+  +-- named Task server --> Task session A / worktree A
   |               +-- native verification-runner
   |               +-- native spec + implementation-quality review
   |               `-- conditional native risk/integration
   |
-  `-- Herdr --> Task session B / worktree B
+  `-- same Task server ---> Task session B / worktree B
                   `-- native checks owned by Task Lead B
 ~~~
 
-Lightweight work is written directly by the Feature Lead and uses independent
+Task workspaces appear only on the named Task server. Sol monitors them and
+relays blocked questions to the engineer. Design changes go back to the
+original Astra conversation. See the [Feature Lead handoff](skills/agentic-engineering-workflow/references/feature-lead-handoff.md).
+
+Lightweight work stays in the initiating session and uses independent
 native verification-runner and focused-reviewer gates. Feature integration and
 standalone checks are also native leaves of the Feature session. Every new
 native leaf has empty inherited history and no descendants.
 
-The tracked session defaults are GPT-6.2 Sol/xhigh for both normal and Plan
-mode, supporting the Feature Lead's design discussions and coordination.
+The default for `codex` is GPT-6.2 Astra with `xhigh` effort in both normal
+and Plan mode. New planned Feature Leads start explicitly on Sol/xhigh.
 Task Leads in new plans use explicit GPT-6.2 Sol/xhigh startup settings. Native
 reviewers and finding integration use their GPT-6.2 Sol/xhigh profiles with a
 fixed effort. The eight logical roles include seven native profiles.
@@ -260,8 +270,7 @@ unavailable allocation is `BLOCKED`. See the
 The shared Task root instructions at `skills/execute-task/references/task-lead.md`
 install with that Skill. The launch handoff gives these instructions to each
 independent Task root. Herdr forwards the approved model, both normal/Plan-mode
-effort settings and the exact worktree as explicit Codex arguments. The Feature
-Lead uses its session defaults.
+effort settings and the exact worktree as explicit Codex arguments.
 
 Every safe `agents/*.toml` source is installer-managed. The seven source
 profiles and their model/sandbox contracts install together with the Skills.
