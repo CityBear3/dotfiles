@@ -10,6 +10,9 @@ feature success, or task responsibility from the conversation.
 
 ## Entry
 
+For planning or replanning under the current workflow, confirm the active
+[Astra design and planning session](../agentic-engineering-workflow/references/planned.md#use-approval-gates-on-the-planned-path).
+
 Require the coordinator to supply:
 
 - the exact approved, current Feature Contract and its workspace path;

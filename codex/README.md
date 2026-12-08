@@ -356,7 +356,8 @@ Feature Accepted.
 The optional `search-cache.md` shares costly discoveries worth reusing across
 independent Task Lead sessions. Create it only when that reuse is likely; use a
 Task handoff directly for one-off sharing. It is not a same-session memory log
-or a record of every search. The Feature Lead is its only writer. Consumers use
+or a record of every search. Astra owns the cache during planning and transfers
+it to the Sol Feature Lead at handoff. Consumers use
 applicable findings and their sources only as navigation, rechecking changed
 sources or assumptions. No empty cache, routine lookup, or miss report is
 required, and cache absence or staleness never blocks progress. If created,
