@@ -28,7 +28,7 @@ Require a compact, complete handoff from the Feature Lead:
 - material property, reliable oracle, development discipline and TDD
   applicability/reason, verification obligations and exact commands only when
   their identity is contractually significant;
-- coordination directory, exact Herdr workspace/pane/agent routing identity,
+- coordination directory, exact Herdr server/workspace/pane/agent routing identity,
   Task worktree/branch/PR, starting ref, planned base ref/commit, current head,
   merge base, range/diff, starting index/worktree/relevant untracked state;
 - candidate or authoritative mode, dependency evidence and commit intent with

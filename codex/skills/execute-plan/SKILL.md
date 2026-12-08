@@ -20,6 +20,11 @@ contract-centered plan, does not inherit this topology merely because its
 artifact format matches. Use its exact prior assets or stop for recovery or
 explicit owner-selected migration.
 
+For a plan approved under the current workflow, run this loop only in the
+engineer's visible Sol/xhigh Feature Lead session. Confirm the
+[handoff and return routes](../agentic-engineering-workflow/references/feature-lead-handoff.md)
+before dispatch and use them on interruption or a design change.
+
 For new-format work, require:
 
 - the approved, current Feature Contract and its design sources;
@@ -115,8 +120,8 @@ repair a mismatched workspace implicitly.
 
 Resolve the engineer-confirmed model and effort for each Task and all selected
 leaves. The plan must identify the shared Task Lead role source and explicit
-Codex startup binding, including normal and Plan-mode effort. Feature Lead
-uses session defaults and is not assigned by the plan. Unavailable allocations
+Codex startup binding, including normal and Plan-mode effort. The workflow
+binds the Feature Lead at handoff. Unavailable allocations
 are BLOCKED, not fallback or runtime promotion.
 
 Use `dispatch-task-leads` for Herdr launch/resume of each selected Task
@@ -135,8 +140,8 @@ Native admission is local to each session; preserve selected pending work and
 do not infer unlimited service capacity across independent sessions. Do not
 calculate leases or build another scheduler.
 
-Keep each Task session through ordinary correction. Record each Task's Herdr
-agent, Task Lead pane, worktree and exact allocation. Reuse those identities on
+Keep each Task session through ordinary correction. Record each Task's named
+Herdr server, workspace, agent, Task Lead pane, worktree and exact allocation. Reuse those identities on
 re-entry instead of assuming the initial or UI-focused pane hosts the Task Lead.
 Preserve the engineer's manually opened editors and pane arrangement.
 Herdr waits/reads are routing

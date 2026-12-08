@@ -2,7 +2,7 @@
 
 ## Share costly discovery across independent sessions when useful
 
-For new-format planned work, the Feature Lead may create
+For new-format planned work, the design session or, after handoff, the Feature Lead may create
 `.work/YYYY-MM-DD-<feature>/search-cache.md` when another independent Task
 Lead or session is likely to reuse a finding that would be costly to rediscover.
 It is an optional shared discovery memo, not a same-session memory log or a
@@ -16,7 +16,8 @@ to identify the source and decide whether the finding still applies. Changed
 sources or assumptions and contradictory observations require rechecking;
 reuse is navigation, not a prohibition on searching again.
 
-The Feature Lead is the only writer. Task Leads and leaves may return useful
+Only the current owner writes the cache. Astra transfers it to Sol with the
+approved plan. Task Leads and leaves may return useful
 cross-session findings for inclusion instead of editing the file. Pass only
 relevant entries or directly readable references to consumers. Do not require
 cache creation, an empty file, a lookup before every search, or a cache-miss

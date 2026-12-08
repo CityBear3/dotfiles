@@ -10,6 +10,9 @@ feature success, or task responsibility from the conversation.
 
 ## Entry
 
+For planning or replanning under the current workflow, confirm the active
+[Astra design and planning session](../agentic-engineering-workflow/references/planned.md#use-approval-gates-on-the-planned-path).
+
 Require the coordinator to supply:
 
 - the exact approved, current Feature Contract and its workspace path;
@@ -119,7 +122,7 @@ execution artifacts. Do not force-add, stage, or commit either file unless the
 user explicitly chooses archival.
 
 Do not require a search cache or cache-policy section in every plan. When
-costly discoveries merit reuse across independent sessions, the Feature Lead
+costly discoveries merit reuse across independent sessions, the planning session
 may keep an optional `search-cache.md` beside the plan, following
 `agentic-engineering-workflow`'s sharing and retention rules. Reference its path
 and relevant consumers only if it exists and is useful. One-off findings can go
@@ -354,7 +357,9 @@ passes after current required coverage and qualified findings are resolved.
 Read [model-allocation.md](references/model-allocation.md) for the fixed role
 allocations for new plans. Record the table once and reference the applicable
 roles from each Task. Every new Task Lead uses GPT-6.2 Sol/xhigh. The engineer
-confirms allocations at plan approval. The Feature Lead uses session defaults.
+confirms allocations at plan approval. For new plans, Astra prepares the plan
+with the engineer. The workflow starts the Sol/xhigh Feature Lead after approval
+and authorization to execute that revision.
 Resolve native profile bindings and independent Task root launch settings
 separately, and carry the approved bindings through execution and correction.
 

@@ -15,7 +15,9 @@ criteria for each Task.
 | finding-integrator | `gpt-6.2-sol` | `xhigh` | Native profile; conditional |
 | design-alignment-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
 
-The Feature Lead runs on the user's session defaults. Record the fixed table
+The workflow binds the new planned Feature Lead to a separate GPT-6.2 Sol/xhigh
+root at handoff. The planning session defaults to GPT-6.2 Astra/xhigh.
+Record the fixed Task and check table
 once and reference each Task's effective Task Lead and selected-leaf allocations.
 Use repository evidence about implementation, verification and correction to
 define Task boundaries and proof obligations. Resolve outstanding user-owned

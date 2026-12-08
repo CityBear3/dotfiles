@@ -16,7 +16,8 @@
   pending and retry after progress without weakening selected gates.
 - Fix Task-session and leaf model/effort allocations before execution; the
   engineer confirms planned allocations at Implementation Plan approval.
-  Feature Lead uses its session defaults. No runtime promotion or fallback.
+  New planned work starts a separate Sol/xhigh Feature Lead. Lightweight work
+  keeps the initiating session and its defaults. No runtime promotion or fallback.
 - Keep verification mechanical and independent review mandatory for Task
   Acceptance. Integrate findings only for overlap, conflict, authority defects,
   scope-sensitive remedies, or non-trivial attribution; simple clear findings

@@ -151,8 +151,8 @@ results and this stack are current.
 
 ## Model and session allocations
 
-Plan approval confirms these fixed allocations. The Feature Lead uses its
-session defaults.
+Plan approval confirms these Task and check allocations. Once the engineer
+authorizes execution, a separate Sol/xhigh Feature Lead coordinates this plan.
 
 | Role | Model | Effort |
 | --- | --- | --- |

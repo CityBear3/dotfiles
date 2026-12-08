@@ -19,7 +19,8 @@ next phase.
 
 | Role | Responsibility |
 | --- | --- |
-| Feature Lead | Own Feature authority, planning, Task coordination and integration; implement lightweight changes directly. |
+| Design and planning session | For new planned work, the engineer and the initiating Astra session own design, the Feature Contract and the Implementation Plan through approval. |
+| Feature Lead | For new plans, a separate Sol session coordinates authorized execution, dependencies, integration and Feature Acceptance. For lightweight work, the initiating session implements directly. |
 | Task Lead | Implement and correct one planned Task as its sole writer in an independent Codex session; own its verification and review loop. |
 | Check agents (native leaves) | Execute declared verification, review, or conditional finding integration; return evidence without editing source. |
 

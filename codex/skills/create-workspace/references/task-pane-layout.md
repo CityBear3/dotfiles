@@ -8,7 +8,8 @@ process-readiness rules.
 
 Retain the initial pane returned by worktree creation as the Task Lead pane.
 Confirm its workspace, exact Task worktree cwd and interactive shell readiness
-using live Herdr state. The shell must be in the foreground and ready for
+using live Herdr state on the recorded named Task server. Qualify pane
+lookups with `herdr --session <task-server>`. The shell must be in the foreground and ready for
 `dispatch-task-leads`. Keep the engineer's focus unchanged.
 
 Do not split an editor pane or start Vim/Neovim during this preparation. The

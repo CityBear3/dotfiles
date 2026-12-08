@@ -54,8 +54,9 @@ Resolve these separately before changing Git state:
   starting tree and ordered accepted inputs for integration evidence.
 
 For every new planned Task PR governed by the current workflow, workspace mode
-is contractually Herdr-managed. Require the repository root, exact Task branch,
-explicit starting ref for a new branch, `--no-focus`, and `--json`. Herdr
+is contractually Herdr-managed. Require the named Task server from the Feature
+handoff, repository root, exact Task branch, explicit starting ref for a new
+branch, `--no-focus`, and a structured response with the new identities. Herdr
 creation or returned-identity validation failure is `BLOCKED`; do not silently
 substitute a raw Git worktree, Codex-managed worktree, user-prepared checkout,
 or another launch path. This requirement does not add planned Task artifacts or
@@ -140,9 +141,15 @@ work branch.
 ### Herdr-managed worktree
 
 Use this for every new planned Task worktree and for another persistent worktree
-when the user selects Herdr and the CLI is available. Always pass the repository
-root through `--cwd`, keep focus in the current session with `--no-focus`, and
-request structured output with `--json`.
+when the user selects Herdr and the CLI is available. Read `herdr --skill`.
+For new planned Tasks, inspect the recorded Task server by name. It must be
+distinct from the engineer's visible server. If absent, start
+`herdr --session <task-server> server` as a persistent background process
+and wait for `herdr --session <task-server> workspace list` to succeed.
+An empty server can create a worktree directly from the repository root.
+Use the explicit selector on every Task workspace, pane and agent operation,
+including re-entry. For other Herdr work, use its selected server context.
+Herdr 0.9.5 returns JSON for these create commands by default.
 
 For a planned Task, accept creation only after `execute-plan` reports the Task
 dependency-ready and supplies its approved workspace mode, branch, resolved
@@ -153,22 +160,20 @@ for mismatch repair or any other Git operation.
 If the work branch already exists locally, omit `--base`:
 
 ```sh
-herdr worktree create \
+herdr --session <task-server> worktree create \
   --cwd <repository-root> \
   --branch <existing-local-branch> \
-  --no-focus \
-  --json
+  --no-focus
 ```
 
 If the work branch is new, pass its starting ref explicitly:
 
 ```sh
-herdr worktree create \
+herdr --session <task-server> worktree create \
   --cwd <repository-root> \
   --branch <new-work-branch> \
   --base <base-ref> \
-  --no-focus \
-  --json
+  --no-focus
 ```
 
 For a branch that exists only as `origin/<name>`, use a local work-branch name
@@ -180,7 +185,7 @@ Before branch-backed creation, check whether the local work branch is already
 checked out in another worktree. After creation, report and verify:
 
 - the coordination, Task PR, or integration composition identity;
-- the returned worktree path, Herdr workspace ID, and initial pane ID;
+- the selected server, returned worktree path, Herdr workspace ID, and initial pane ID;
 - the checked-out branch and `HEAD`;
 - the starting ref and planned PR base or composition inputs;
 - the worktree status;
