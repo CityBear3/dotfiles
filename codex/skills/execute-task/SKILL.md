@@ -89,7 +89,7 @@ returning operational BLOCKED. A new or changed
 scope, responsibility, public/shared interface, contract meaning, invariant,
 failure/compatibility guarantee, verification obligation or Review policy is
 Escalate to the Feature Lead. A private file/helper inside delegated ownership
-is not a deviation by itself. Astra provides no extra design authority.
+is not a deviation by itself.
 
 ## Implement and commit locally
 

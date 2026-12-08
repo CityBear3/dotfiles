@@ -151,10 +151,10 @@ results and this stack are current.
 
 ## Model and session allocations
 
-These are proposals until the engineer approves this plan, including the quality
-and cost rationale. Feature Lead is not assigned; it uses its session defaults.
+Plan approval confirms these fixed allocations. The Feature Lead uses its
+session defaults.
 
-| Default role | Model | Effort |
+| Role | Model | Effort |
 | --- | --- | --- |
 | Task Lead | gpt-6.2-sol | xhigh |
 | verification-runner | gpt-6-luna | low |
@@ -164,15 +164,8 @@ and cost rationale. Feature Lead is not assigned; it uses its session defaults.
 | finding-integrator | gpt-6.2-sol | xhigh |
 | design-alignment-reviewer | gpt-6.2-sol | xhigh |
 
-| Task | Task Lead override / effective allocation | Quality and cost rationale |
-| --- | --- | --- |
-| 1 | Astra/xhigh | Preserving accepted forms and public errors requires compatibility judgment; the implementation and correction difficulty is not fully known |
-| 2 | None: GPT-6.2 Sol/xhigh | Investigation found an existing field-rendering pattern that can be extended locally without changing dispatch or escaping; exact new and compatibility outputs exercise that path, supporting an expectation of lower completion cost at the same quality |
-| 3 | Astra/xhigh | End-to-end failure behavior and correction require judgment across the parser, renderer and process boundary; real-process tests supply evidence but do not remove that implementation uncertainty |
-
-These are illustrative Task findings, not model choices to copy by Task type.
-Use the actual repository evidence in a real plan; the cost expectations above
-are estimates, not measured savings.
+Tasks 1–3 use the Task Lead allocation above. Each Task uses the listed native
+profiles for the checks selected by its Review policy.
 
 Native checks use the fixed profiles above. Each independent Task root receives
 the installed `execute-task/references/task-lead.md` contract and explicit model,
