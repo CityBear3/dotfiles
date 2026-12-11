@@ -10,7 +10,7 @@ branch, or worktree mode and does not require Herdr, a Task Contract, DAG, or
 PR topology.
 
 The root owns the standalone target and its native verification-runner,
-reviewer and conditional finding-integrator leaves directly. Runtime admission determines which selected
+reviewer leaves and any independent finding session directly. Runtime admission determines which selected
 roles start; retain a rejected spawn as pending and retry after a completion or
 mailbox event without reducing selected scope. When the user explicitly
 prohibits agents, the lead may run compatible checks and perspectives

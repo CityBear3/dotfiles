@@ -24,7 +24,8 @@ and any attributable prior commits, reports, pending leaves, findings and
 re-entry state. Fix exact files/commands only when contractually significant.
 
 The runner is GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh, and conditional
-finding-integrator GPT-6.2 Sol/xhigh. Resolve effective bindings before the first edit.
+finding-integrator GPT-6.2 Sol/xhigh in a separate read-only session. Resolve
+effective bindings before the first edit.
 Feature Lead remains on its session defaults. No runtime promotion or fallback.
 
 Hold phase entry for planned-only authority, unexplained state, missing or
@@ -100,8 +101,8 @@ Require independent gates; writer self-checks, lead prose or unmapped standalone
 results cannot replace them. Rejected native spawns stay pending in order, and leaves
 never spawn descendants. Keep source edits separate from active checks.
 
-For FINDINGS, `review` supplies either required finding-integrator evidence or
-an explicit simple-finding direct-triage eligibility record. Apply
+For FINDINGS, retain each assessment in the task record or record that
+finding’s direct-triage eligibility. Apply
 `receiving-code-review` for Fix/Push back/Escalate. Correct only bounded
 authorized Fix items, preserve justified Push back and non-blocking independent
 out-of-scope concerns, and immediately return user-owned authority defects.

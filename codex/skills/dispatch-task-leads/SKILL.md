@@ -18,7 +18,8 @@ Herdr workspace/pane/worktree and Git identity, sole-writer ownership, and the
 engineer-approved Task model/effort. Require fresh/resume/replacement intent and
 prior routing identities where applicable. The Task Lead role source is
 [task-lead.md](../execute-task/references/task-lead.md); supply its resolved
-absolute installed path in every launch handoff.
+absolute path from the approved workflow in every launch handoff. Use the
+installed copy only when it matches that revision.
 
 Only dependency-ready, ownership-disjoint Tasks in separate checkouts may run
 concurrently. Do not create artificial DAG edges from PR stack order; a

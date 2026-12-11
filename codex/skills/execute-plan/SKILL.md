@@ -15,7 +15,9 @@ proxy their ordinary leaf calls, publish, merge or run integration checks here.
 
 Before execution, require one approved authority form.
 Resolve the workflow revision approved for that plan before applying the
-new-session rules below. An older approved plan, including an older
+new-session rules below. Resolve the plan’s workflow reference and compare the
+active assets before dispatch or resume. For older plans lacking a reference,
+recover the original version from existing evidence. An older approved plan, including an older
 contract-centered plan, does not inherit this topology merely because its
 artifact format matches. Use its exact prior assets or stop for recovery or
 explicit owner-selected migration.
@@ -133,7 +135,7 @@ optional cache references only when useful. Keep sources directly readable and
 omit unrelated conversation or unchanged unassigned prose. Each new Task
 session starts without inherited Feature conversation.
 
-The Task Lead implements and owns native runner/reviewer/integrator dispatch,
+The Task Lead implements and owns native runner/reviewer dispatch and conditional independent finding sessions,
 triage and bounded correction. Do not start a separate implementer, build
 routine Task matrices, or relay each local transition through the Feature Lead.
 Native admission is local to each session; preserve selected pending work and

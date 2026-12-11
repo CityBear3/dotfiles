@@ -12,7 +12,7 @@ criteria for each Task.
 | spec-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
 | implementation-quality-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
 | risk-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile; one perspective |
-| finding-integrator | `gpt-6.2-sol` | `xhigh` | Native profile; conditional |
+| finding-integrator | `gpt-6.2-sol` | `xhigh` | Independent read-only Codex session with the finding-integrator role instructions |
 | design-alignment-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
 
 The workflow binds the new planned Feature Lead to a separate GPT-6.2 Sol/xhigh

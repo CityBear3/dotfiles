@@ -102,7 +102,7 @@ already given for that exact text or edit without asking again. This authorizes
 the presented edit; holistic design approval remains the exact whole-document
 approval below. Keep previews focused on the affected sections rather than
 regenerating the whole document each turn. Reconnect changes to the whole-system
-view, major paths and related sections. Headings may split, merge or move; a
+view, major paths and related sections. Detailed design subsections may split, merge or move; a
 section can remain tentative while related work proceeds. This adds no
 chapter-level design approval or fixed writing round.
 
@@ -197,7 +197,8 @@ choices visible instead of filling them in with plausible type names.
 ## Template
 
 Use [assets/design-doc-template-ja.md](assets/design-doc-template-ja.md) as an
-output scaffold, adapting its language and headings to the project. Keep useful
+output scaffold for new Drafts. Follow its chapter structure and adapt the
+language and design subsections to the project. Keep useful
 guidance visible while drafting a section, using labeled blockquotes or another
 clearly distinct annotation for temporary writing aids. Follow the writing
 guide's distinction between these aids and design content. For Detailed design,

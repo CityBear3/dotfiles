@@ -133,6 +133,11 @@ Include:
 
 - goal, authorities and precedence, architecture summary, technologies, working
   directory, branch, and observed baseline;
+- one recoverable workflow reference shared by all handoffs. Record the source
+  repository, full commit and asset paths after matching the active skills
+  and role profiles to that revision. For local changes, preserve the exact
+  active assets as a workspace-only snapshot and record its path and digest.
+  Keep this reference distinct from the implementation baseline;
 - fixed decisions and explicit non-goals;
 - shared interface contracts and their owners and consumers;
 - the Task dependency DAG, deterministic ready order, PR topology, planned
@@ -299,8 +304,8 @@ reviewer.
 
 Record conditional `finding-integrator` use for overlapping/conflicting
 findings, authority defects, scope-sensitive remedies or non-trivial
-reproduction/origin. All-clean reports and a single clear, bounded finding with
-no trigger need no integrator; the latter still requires evidence-based triage.
+reproduction/origin. Use review’s independent session for triggered findings.
+Directly triage each independently supported finding without a trigger.
 Ordinary required integration uses complete reports after reviewer completion.
 An authority-defect claim pauses unstarted reviewers for priority integration;
 a confirmed Design Doc defect returns to the engineer before queued review or

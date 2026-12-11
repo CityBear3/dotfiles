@@ -8,7 +8,8 @@ description: Independently review a verified Task or integration target, or a us
 Remain read-only. Do not edit source/Git/authority, triage, authorize corrections
 or advance phases. Planned Task review belongs to its independent Task Lead;
 Feature Lead owns lightweight, integration-only and standalone review. Selected
-reviewers and integrators are native leaves of that owner with no descendants.
+source reviewers are native leaves. The owner launches a separate read-only
+Codex session for conditional finding integration.
 
 If you are already a dispatched reviewer, apply only your supplied perspective,
 current-target checks, correction scope, finding threshold and leaf report.
@@ -152,7 +153,7 @@ Task gate until the engineer resolves policy; a lead pass cannot substitute.
 
 ## Dispatch relevant evidence
 
-Use `dispatch-check-agents` with each already-selected profile and
+Use `dispatch-check-agents` with each selected native reviewer profile and
 its exact approved allocation. Independent normal reviewers may run
 concurrently only after current verification covers the target. Apply the
 coordinator's evidence-applicability rule first; with complete applicable review
@@ -259,11 +260,14 @@ scope-sensitive/shared-interface remedy; or non-trivial reproduction/origin
 attribution. Any finding not safely eligible for direct triage requires its
 concrete integration reason, not automatic invocation because review ran.
 
-All-clean reports run no integrator. A single clear finding with exact
-authority, concrete evidence, known origin and bounded remedy, and none of
-these triggers, may go directly to `receiving-code-review`. Record eligibility
-and preserve the original finding; direct eligibility is not triage or permission
-to correct. Do not bypass integration when any trigger exists.
+Assess eligibility per finding after checking for interactions across reports.
+Send each clear, independently supported finding with exact authority, known
+origin, bounded remedy and no integration trigger directly to
+`receiving-code-review`. Record its eligibility alongside the original report.
+Launch no integrator for clean reports or when all findings qualify for direct
+triage. For findings that need reconciliation, use the
+[independent finding session](references/finding-session.md). Preserve both
+direct and integrated evidence in mixed batches.
 
 For ordinary findings, wait for all selected reviewers to finish, then integrate
 complete relevant reports once if needed. For an authority-defect claim, pause
@@ -304,8 +308,8 @@ discovery candidates and exact re-entry conditions.
   fresh or explicitly non-invalidated,
   no unexplained source state exists, verification is current, and no policy,
   design or evidence gap remains.
-- FINDINGS: complete source findings plus required integration evidence or
-  explicit direct-triage eligibility; priority authority escalation includes
+- FINDINGS: complete source findings with the required integration evidence
+  or explicit direct-triage eligibility for each finding; priority authority escalation includes
   the paused queue. Triage remains with receiving-code-review.
 - BLOCKED (owning Task/integration review): stale target, missing required
   coverage/input, policy conflict, unavailable

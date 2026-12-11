@@ -167,8 +167,8 @@ substitute.
 
 `review` returns CLEAN, FINDINGS or BLOCKED and owns perspective coverage and
 conditional finding integration. For FINDINGS require complete source reports
-and either the required finding-integrator result or an explicit simple-finding
-direct-triage eligibility record. Use `receiving-code-review` to verify and
+and, for each finding, a task-recorded integration result or explicit
+direct-triage eligibility. Use `receiving-code-review` to verify and
 classify Fix, Push back or Escalate; raw findings alone do not authorize edits.
 
 Qualifying implementation improvements use the same triage and correction route

@@ -20,6 +20,9 @@ topology, task acceptance, integration evidence, and publication boundaries.
 - Working directory: `.`
 - Coordination branch: `feature/input-form`
 - Implementation base: the observed current `main` commit.
+- Workflow reference: the dotfiles repository and full commit matching the
+  installed `codex/skills/` and `codex/agents/` trees (record the actual
+  repository and commit here at approval).
 - Baseline: authoritative Rust checks pass.
 
 Task workspaces use separate Herdr-managed worktrees. They are materialized
@@ -127,8 +130,7 @@ results and this stack are current.
   condition is a verified issue or bounded inspection with no finding.
 - **Conditional integration:** Use `finding-integrator` for overlap/conflict,
   authority defects, scope-sensitive remedies or non-trivial attribution. No
-  integrator for all-clean or a single clear bounded finding eligible for
-  direct triage. Prioritize authority-defect evidence before unstarted review.
+  integrator for clean reports or findings that each qualify for direct triage. Prioritize authority-defect evidence before unstarted review.
 - **Skipped perspectives:** Skip architecture and performance because approved
   ownership and measured hot paths do not change; skip communication API
   contracts because no wire or messaging contract changes; skip
@@ -165,10 +167,11 @@ authorizes execution, a separate Sol/xhigh Feature Lead coordinates this plan.
 | design-alignment-reviewer | gpt-6.2-sol | xhigh |
 
 Tasks 1–3 use the Task Lead allocation above. Each Task uses the listed native
-profiles for the checks selected by its Review policy.
+profiles for verification and source review. Conditional finding integration
+runs in its own read-only Codex session.
 
 Native checks use the fixed profiles above. Each independent Task root receives
-the installed `execute-task/references/task-lead.md` contract and explicit model,
+the approved workflow’s `execute-task/references/task-lead.md` contract and explicit model,
 normal effort, Plan-mode effort and exact worktree through Herdr startup.
 Both effort settings match its approved effort. No separate native Task Lead
 profile, implicit global default, runtime promotion/fallback or startup approval.

@@ -22,7 +22,8 @@ next phase.
 | Design and planning session | For new planned work, the engineer and the initiating Astra session own design, the Feature Contract and the Implementation Plan through approval. |
 | Feature Lead | For new plans, a separate Sol session coordinates authorized execution, dependencies, integration and Feature Acceptance. For lightweight work, the initiating session implements directly. |
 | Task Lead | Implement and correct one planned Task as its sole writer in an independent Codex session; own its verification and review loop. |
-| Check agents (native leaves) | Execute declared verification, review, or conditional finding integration; return evidence without editing source. |
+| Finding integrator | Challenge related findings in an on-demand, read-only Codex session. The calling task retains its report and decides the disposition. |
+| Check agents (native leaves) | Execute verification and source review; return evidence without editing source. |
 
 The Feature Lead uses [dispatch-task-leads](../dispatch-task-leads/SKILL.md)
 through `execute-plan` to start or resume independent Herdr Task sessions.
@@ -34,7 +35,10 @@ dispatch responsibilities; check agents never become another Task implementer.
 
 ## Classify the request
 
-Inspect the relevant repository state before selecting a route.
+Classify the whole request against the active phase, prior agreements and the
+user’s requested sequence before separating work items. Inspect the relevant repository state. A bounded fix assigned
+to later implementation stays there while design is in progress. Apply the
+lightweight eligibility criteria to an independently requested fix on its own.
 
 - For an explanation, diagnosis, review, planning, or other read-only request,
   inspect and report without implementing.

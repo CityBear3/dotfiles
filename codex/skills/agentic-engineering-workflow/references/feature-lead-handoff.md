@@ -9,7 +9,8 @@ has also authorized execution of that exact revision.
 
 Read `herdr --skill`. Resolve the engineer's visible Herdr server and workspace,
 the approved coordination checkout and Git identity. Identify the originating
-Astra conversation for design questions. Keep these identities, the plan revision
+Astra conversation for design questions. Pass the plan’s workflow reference
+through launch and resume so each session uses the approved assets. Keep these identities, the plan revision
 and the chosen Feature agent name in the coordination workspace beside the plan
 (`feature-session.md`, ignored). Add the Sol workspace, pane, agent and named
 Task server as they become known. Record Codex thread IDs when available.

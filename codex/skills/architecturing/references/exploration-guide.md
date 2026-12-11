@@ -31,7 +31,7 @@ outline is a navigation aid, not proof of shared understanding.
 
 Use a heading, subheading or related group of sections as the normal work unit.
 Pick a coherent design question with enough context to connect it to the whole.
-Split, merge, rename or reorder headings as the design develops; do not make
+Split, merge, rename or reorder design subsections as the design develops; do not make
 template sections a fixed sequence or require each to be finished before the
 next can be explored.
 

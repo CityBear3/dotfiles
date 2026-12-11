@@ -159,38 +159,10 @@ production implementation or supply an alternative final design authority.
 
 ## Assess Design Readiness
 
-`architecturing` owns the readiness assessment inside the integrated Draft loop.
-The coordinator requires an aligned shared model and every applicable condition:
-
-1. repository-discoverable facts have been investigated;
-2. purpose and observable completion conditions are settled;
-3. scope, non-goals, constraints, and invariants are settled;
-4. significant responsibilities, dependency direction, model relationships and
-   ownership, and interface semantics are settled;
-5. expected behavior and its verification obligations are settled;
-6. applicable failure/recovery, migration, concurrency, authorization,
-   performance, and comparable concerns are settled;
-7. material design branches and dependencies are resolved with appropriate
-   evidence and its limits for consequential assumptions;
-8. unavailable discovery has explicit questions, handoffs, and re-entry
-   conditions; unfinished material discovery blocks readiness unless the user
-   explicitly accepts its deferral and impact;
-9. no other material question remains unresolved; and
-10. choices, rationale, alternatives, evidence, input sources, and accepted
-    deferrals are consolidated in the working Draft.
-
-Also require a coherent model and explanation connecting applicable whole paths,
-responsibilities and interactions to their guarantees. Address material gaps
-exposed by scenarios, failures, or changed conditions under the readiness rules,
-including explicitly accepted deferrals and their impacts. Agreement and branch
-coverage alone are insufficient. Use the collaborative work and evidence;
-require no user exam, teach-back, score, or separate understanding approval.
-
-Apply the [exploration granularity](../../architecturing/references/exploration-guide.md#granularity).
-Private implementation choices preserving the design do not block readiness or
-need approved deferrals. These are applicability dimensions, not mandatory user
-questions or code PoCs for every choice. Reuse exact current approved coverage
-and applicable evidence rather than duplicating discovery or documentation.
+Consume [the readiness assessment from architecturing](../../architecturing/SKILL.md#assess-readiness-for-final-approval).
+Use its result for the current Draft revision. Continue exploration for open
+design choices, route missing inputs to the relevant earlier phase, and send a
+ready Draft for finalization and whole-document approval.
 
 ## Coordinate handoffs and re-entry
 

@@ -15,8 +15,8 @@ policy, write source, or decide acceptance.
 Require the exact target/workspace, selected logical role, complete bounded
 role message, approved effective model/effort, deterministic pending order,
 fresh/follow-up/replacement intent, prior identity when relevant, and output
-contract. A leaf is a runner, reviewer, or conditional finding integrator, never
-a second writer. Missing or conflicting input is `BLOCKED`.
+contract. A native leaf is a verification runner or source reviewer. For finding
+integration the owner uses the [independent session](../review/references/finding-session.md). Missing or conflicting input is `BLOCKED`.
 
 Resolve the selected installed profile and effective instructions before
 dispatch. Use its exact approved model/effort; do not assume inheritance from
@@ -54,10 +54,7 @@ checks, not a request to choose tests or interpret failures. Reviewers receive
 the verified target, selected perspective, relevant authority, Review context
 and policy with effective coverage and source-review depth, the supplied depth
 reference, raw observations and relevant prior evidence. Preserve legacy policy
-meaning; do not insert a new depth default into an old approved handoff. The
-integrator gets complete relevant source findings and the evidence needed to
-resolve its specific trigger. Do not relay ordinary Task-local transitions to the Feature
-Lead.
+meaning; do not insert a new depth default into an old approved handoff. Do not relay ordinary Task-local transitions to the Feature Lead.
 
 ## Interruption and return
 
