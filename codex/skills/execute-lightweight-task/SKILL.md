@@ -23,10 +23,10 @@ untracked state; commit intent and message authority; verification obligations;
 and any attributable prior commits, reports, pending leaves, findings and
 re-entry state. Fix exact files/commands only when contractually significant.
 
-The runner is GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh, and
-finding-integrator GPT-6.2 Astra/xhigh in independent read-only sessions. Resolve
-effective bindings before the first edit.
-Feature Lead remains on its session defaults. No runtime promotion or fallback.
+Before the first edit, check the effective runner, focused-reviewer and
+independent read-only finding-integrator bindings against the
+[lightweight policy](../agentic-engineering-workflow/references/lightweight.md#prepare-the-lightweight-task).
+Keep the Feature Lead's session defaults. No runtime promotion or fallback.
 
 Hold phase entry for planned-only authority, unexplained state, missing or
 unrecoverable contract, or a starting HEAD mismatch. Apply the coordinator's

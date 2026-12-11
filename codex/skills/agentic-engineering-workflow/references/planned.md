@@ -8,13 +8,15 @@ Track planned discussion as `Investigating`, `Requirements Exploration`,
 separately implemented state engine. Never infer a later phase from conversation
 history or artifact existence.
 
-When starting or resuming design or planning under this workflow, confirm the
-active session is GPT-6.2 Astra with `xhigh` effort in both normal and Plan
-mode. An already running session can differ from the configured default. If
-the binding differs, return the feature context to its original Astra session
-or, for a new feature, open one with those settings. Keep an executing Sol
-Feature Lead available for its approved plan. For a previously approved plan,
-first resolve its [original workflow](#continue-an-eligible-legacy-plan).
+For a previously approved plan, first resolve its
+[original workflow](#continue-an-eligible-legacy-plan) and retain its recorded
+allocations. Keep an executing Sol Feature Lead available for its approved plan.
+
+For design and planning under the current workflow, check the active session
+at entry and resume. It must use GPT-6.3 Astra with `xhigh` effort in both
+normal and Plan mode. A configured default alone does not establish the active
+binding. On a mismatch, return an existing feature to its original Astra
+session or start a new feature with those settings.
 
 Resolve planned-path entry in this order:
 

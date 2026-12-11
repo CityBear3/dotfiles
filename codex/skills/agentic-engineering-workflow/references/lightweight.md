@@ -85,7 +85,7 @@ Use `comprehensive` coverage + `deep` source-review depth as the lightweight def
   reviewers or change integration, triage or correction boundaries;
 - a mechanical `verification-runner` before review;
 - fixed runner GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh and
-  finding-integrator GPT-6.2 Astra/xhigh bindings; Feature Lead retains session defaults;
+  finding-integrator GPT-6.3 Astra/xhigh bindings; Feature Lead retains session defaults;
 - no second feature review when that one Task PR covers the complete contract;
 - a result for every perspective, citing the actual target inspected when a
   perspective has no applicable surface and identifying any missing evidence;
