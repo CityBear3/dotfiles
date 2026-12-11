@@ -196,11 +196,21 @@ findings and triage, prior reports, current verification and full base..H2
 access. The owner's impact estimate can guide inspection but cannot excuse a
 perspective from reading the delta.
 
-For each corrected finding, its owning role also rechecks the conditions
-that exposed it and reports whether it is resolved. Do this in the
-same assignment as the delta inspection. A compatible reviewer session may be
-reused; a replacement for that role receives the prior finding and evidence.
-Lightweight review keeps one focused reviewer for all perspectives.
+Recheck each corrected finding in the review where its original conditions
+apply. Its source-review role checks those conditions in the same assignment
+as the delta inspection and reports whether the finding is resolved. For
+direct human feedback, the loop owner passes the original comment and
+conditions to an already assigned reviewer who covers that behavior.
+A compatible reviewer session may be reused; a replacement for that role
+receives the prior finding and evidence. Lightweight Task review keeps one
+focused reviewer for all perspectives.
+
+A Task correction prompted by integration feedback still receives a full
+Task delta review. The Feature Lead retains the integration finding through
+Task acceptance. Once the corrected integration target has current verification
+PASS, every perspective assigned to that named obligation inspects the change
+between the reviewed and corrected integration targets. The role responsible
+for the finding also rechecks the original integration conditions there.
 
 Each reviewer follows the delta into callers, contracts, tests or dependencies
 as needed. For each perspective record the inspected change, its effect or the
@@ -212,7 +222,8 @@ reports for unchanged work outside the delta. A new authority question goes
 to its owner.
 
 Complete the correction review only when each perspective has its own
-observation of this delta and each corrected finding has a recheck result.
+observation of this delta and each corrected finding owned by this review has
+a recheck result.
 On resuming the same H1/H2 and relevant inputs, retain those observations and
 finish pending coverage. Identify pending or blocked perspectives explicitly.
 
@@ -301,7 +312,7 @@ discovery candidates and exact re-entry conditions.
 - CLEAN (owning Task/integration review): verification is current, all required
   coverage is accounted for, and no unexplained source state or policy, design
   or evidence gap remains. A correction requires each perspective's delta
-  observation and each corrected finding's recheck.
+  observation and the rechecks owned by this review.
 - FINDINGS: complete source findings with an assessment for each reported item;
   priority authority escalation includes
   the paused queue. Triage remains with receiving-code-review.

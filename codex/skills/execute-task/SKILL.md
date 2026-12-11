@@ -207,8 +207,9 @@ Revalidate base/head/range/status, update the matrix and run fresh affected
 verification on H2, explicitly carrying unaffected verification rows. Give every
 assigned perspective H1/H2, the complete correction delta, full current
 range, prior reports/triage, exact authority and current verification.
-Collect each perspective's observation and each finding owner's recheck under
+Collect each perspective's observation and the rechecks owned by this Task under
 [review's correction rules](../review/SKILL.md#review-the-correction-delta).
+Return the accepted Task input to the Feature Lead for any integration recheck.
 Apply review's finding assessment to current findings, then triage the current target.
 A changed reviewed base/context, authority or shared surface invalidates all
 affected evidence and may require Feature-level re-entry. A confirmed compatible
@@ -241,7 +242,7 @@ evidence directly accessible; send compact result plus references, not repeated
 local transcripts.
 
 Accepted requires the exact authoritative range, all obligations proved by
-current verification and independent review coverage, and every finding closed
+current verification and independent review coverage, and every Task finding closed
 by verified correction or current justified Push back. Task Lead reports this
 evidence-backed result despite being its writer; it is not self-approval.
 Only the Feature Lead validates cross-Task currentness, releases dependents and

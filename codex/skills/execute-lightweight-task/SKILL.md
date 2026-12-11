@@ -134,8 +134,10 @@ qualified findings are resolved and required coverage is complete.
 Update the matrix, run fresh affected rows and explicitly carry unaffected
 verification under the coordinator's applicability rule. Give the single focused
 reviewer the complete H1..H2 delta, full current target and prior reports/triage.
-It rechecks the original findings and reports an observation for every
-perspective, including why an inspected change has no impact. Apply
+It rechecks findings owned by the Task and reports an observation for every
+perspective, including why an inspected change has no impact. The Feature
+Lead retains integration findings for recheck on the verified integration
+target after Task acceptance. Apply
 [review's correction rules](../review/SKILL.md#review-the-correction-delta).
 
 Stop repeated correction without progress with its attempts and gap. Re-entry
@@ -150,7 +152,7 @@ Return to `agentic-engineering-workflow`:
 
 - Accepted only for the exact current authoritative range with every obligation
   covered, current verification, required independent review evidence and no
-  unresolved Fix/Escalate;
+  unresolved Task Fix/Escalate;
 - BLOCKED for missing safe state, command, permission, allocation, evidence or
   required independent role after available authorized recovery cannot resolve
   the gap;

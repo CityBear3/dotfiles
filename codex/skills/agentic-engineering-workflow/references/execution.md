@@ -217,7 +217,12 @@ Advance automatically within approved local scope:
    evidence. For lightweight work, route the `Fix` directly to its
    combined-contract Task through `execute-lightweight-task`, then establish
    complete current task coverage and refresh affected named integration
-   evidence. Preserve
+   evidence. The Feature Lead retains the original integration finding until
+   the corrected Task inputs are Accepted and the rebuilt integration target
+   (or accepted lightweight tree) has current verification PASS. Give every
+   perspective assigned to the named obligation both integration targets and
+   their delta. Its finding owner also checks the original conditions there.
+   Preserve
    `Push back` while its target and controlling evidence remain unchanged.
    Retain an independent out-of-scope valid problem as a non-blocking concern
    without expanding the current Task or creating a backlog. Return a

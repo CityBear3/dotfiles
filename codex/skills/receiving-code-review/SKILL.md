@@ -173,8 +173,10 @@ For `Fix`, return one bounded plain-language correction handoff:
 - current planned Task PR base or integration target, verification obligations,
   and contractually required exact commands;
 - prior reviewed head `H1`, reports and triage, the complete policy-selected
-  coverage set, the roles owning the corrected findings and the conditions
-  those roles must recheck;
+  coverage set, each finding's source and original conditions, and the
+  reviewer responsible for rechecking them on the applicable target. For
+  direct human feedback, preserve the comment and its anchor; the loop owner
+  names an already assigned reviewer whose perspective covers the conditions;
 - observed prior attempts, concerns, and gaps.
 
 Bound Fix to the smallest sufficient change for the verified owned problem or
@@ -238,13 +240,13 @@ remains within scope. A Task PR fix still requires bounded implementation, a
 single correction commit and new head `H2`, a current-target Verification Matrix
 and fresh affected verification with explicit carry-forward for unaffected rows
 under the coordinator's applicability rule. Every assigned perspective receives
-the `H1..H2` delta, prior evidence and full `base..H2` access; finding owners
-also recheck their original findings. [Review](../review/SKILL.md#review-the-correction-delta)
+the `H1..H2` delta, prior evidence and full `base..H2` access; the responsible
+reviewers also recheck findings owned by that target. [Review](../review/SKILL.md#review-the-correction-delta)
 owns correction-review scope and escalation; this
 skill authorizes the bounded fix but does not redefine traversal. An integration
 finding routes to its owning Task Contract, invalidates affected descendants
-through both topologies, and then requires fresh affected task and integration
-evidence.
+through both topologies, and remains with the Feature Lead for recheck on the
+verified integration target after Task acceptance.
 
 A `Design Escalation` stops unstarted review and correction work for the
 affected target and returns to the engineer immediately. After an approved
