@@ -93,18 +93,18 @@ unresolved. Hold writes and replacement dispatch for that worktree until the
 [resume checks](../../execute-plan/SKILL.md#resume-only-attributable-work) pass.
 Continue independent ready work under its existing authority.
 
-The phase/Task owner performs recovery within its existing responsibility;
-check-only leaves still return evidence without repairing inputs or source.
-Use the same approved allocations and preserve sole-writer and unchanged-target
-guarantees. Temporary runtime rejection stays pending and retries after relevant
-progress or availability evidence. Do not repeat an unchanged failed action,
-busy-poll, or silently restart uncertain state. Exhausted safe recovery is a
-reported blocker, not permission to weaken a gate.
+The phase/Task owner carries out the next authorized recovery step. Check-only
+leaves return evidence without repairing inputs or source. Preserve the approved
+allocations, sole writer and exact target. If a check cannot run, distinguish
+an unavailable tool from a restriction on the operation. An authorized local
+tool can supply equivalent evidence where the contract allows it. If a write
+requires approval, use the applicable approval path even when another tool
+could perform it. Keep the check pending if the evidence proves a weaker result.
 
-Select and carry out the next authorized recovery action instead of ending the
-turn merely to announce a procedural problem. These rules do not authorize
-reopening completed work, publication, destructive changes, policy changes or
-scope expansion; their existing boundaries still apply.
+Do not repeat an unchanged failed action, busy-poll or restart uncertain state.
+Keep a temporary runtime rejection pending until progress or availability
+evidence warrants a retry. Report exhausted recovery with the unmet obligation
+and what would allow work to resume.
 
 ### Consume Accepted as a completed Task decision
 

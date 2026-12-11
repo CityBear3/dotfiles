@@ -161,7 +161,7 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             "read-only",
         ),
         ("risk-reviewer", "gpt-6.2-sol", "xhigh", "read-only"),
-        ("finding-integrator", "gpt-6.2-astra", "xhigh", "read-only"),
+        ("finding-integrator", "gpt-6.3-astra", "xhigh", "read-only"),
         (
             "design-alignment-reviewer",
             "gpt-6.2-sol",
@@ -194,6 +194,9 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
         fs::read_to_string(codex_home.join("config.toml")).expect("read installed configuration");
     assert!(config.contains("# operator-owned configuration\nmodel_verbosity = \"low\"\n"));
     let config: toml::Table = toml::from_str(&config).expect("installed configuration is TOML");
+    assert_eq!(config["model"].as_str(), Some("gpt-6.3-astra"));
+    assert_eq!(config["model_reasoning_effort"].as_str(), Some("xhigh"));
+    assert_eq!(config["plan_mode_reasoning_effort"].as_str(), Some("xhigh"));
     let declared_config: toml::Table = toml::from_str(
         &fs::read_to_string(source_root.join("config.toml")).expect("read declared configuration"),
     )

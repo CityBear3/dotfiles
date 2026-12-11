@@ -156,7 +156,7 @@ authorizes execution, a separate Sol/xhigh Feature Lead coordinates this plan.
 | spec-reviewer | gpt-6.2-sol | xhigh |
 | implementation-quality-reviewer | gpt-6.2-sol | xhigh |
 | risk-reviewer | gpt-6.2-sol | xhigh |
-| finding-integrator | gpt-6.2-astra | xhigh |
+| finding-integrator | gpt-6.3-astra | xhigh |
 | design-alignment-reviewer | gpt-6.2-sol | xhigh |
 
 Tasks 1–3 use the Task Lead allocation above. Each Task uses the listed native

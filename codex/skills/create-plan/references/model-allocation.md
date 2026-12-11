@@ -12,11 +12,12 @@ criteria for each Task.
 | spec-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
 | implementation-quality-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
 | risk-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile; one perspective |
-| finding-integrator | `gpt-6.2-astra` | `xhigh` | Independent read-only Codex session with the finding-integrator role instructions |
+| finding-integrator | `gpt-6.3-astra` | `xhigh` | Independent read-only Codex session with the finding-integrator role instructions |
 | design-alignment-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
 
 The workflow binds the new planned Feature Lead to a separate GPT-6.2 Sol/xhigh
-root at handoff. The planning session defaults to GPT-6.2 Astra/xhigh.
+root at handoff. The [design and planning session](../../agentic-engineering-workflow/references/planned.md#use-approval-gates-on-the-planned-path)
+uses GPT-6.3 Astra/xhigh in both normal and Plan mode.
 Record the fixed Task and check table
 once and reference each Task's effective Task Lead and selected-leaf allocations.
 Use repository evidence about implementation, verification and correction to

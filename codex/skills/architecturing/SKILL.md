@@ -113,14 +113,18 @@ an idea quota, or a requirement to end every reply with a question. Reason about
 whole paths, composed guarantees and changed conditions, not just assent or
 settled branch lists. Grilling is a supporting tool, not the central format.
 
-Validate uncertain claims frequently: concrete scenarios, source/API checks,
-isolated PoCs, traces, or measurements as appropriate. Run available lightweight
-checks within authorized scope without a new approval for every routine probe.
-For consequential checks share the prediction, actual observations,
-interpretation, and limits. Support the user's own prototypes without taking
-them over. Reuse current evidence and stop repeating checks that do not reduce
-the uncertainty. A PoC is design evidence, not production acceptance or adoption
-of the proposed architecture.
+Test uncertain claims frequently with scenarios, source/API checks, isolated
+PoCs, traces or measurements. Choose a check that can distinguish the competing
+explanations. Run routine authorized checks directly. Keep experiments isolated
+when changing methods. For example, if a local test port is busy, try another
+loopback port when the port number is immaterial. Leave the existing process
+and network exposure unchanged.
+
+Share consequential predictions, observations, interpretations and limits.
+If a substitute check answers only part of the question, keep the remaining
+uncertainty explicit. Reuse current evidence and stop when another check would
+teach nothing new. Respect the user's ownership of their prototypes. A PoC
+alone establishes neither production acceptance nor design approval.
 
 Update the affected Draft sections as the design changes: selected approaches
 and reasons, alternatives, model/API relationships, invariants, evidence and

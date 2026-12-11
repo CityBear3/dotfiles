@@ -234,11 +234,12 @@ native verification-runner and focused-reviewer gates. Feature integration and
 standalone source reviewers are also native leaves of the Feature session. Every new
 native leaf has empty inherited history and no descendants.
 
-The default for `codex` is GPT-6.2 Astra with `xhigh` effort in both normal
+The default for `codex` is GPT-6.3 Astra with `xhigh` effort in both normal
 and Plan mode. New planned Feature Leads start explicitly on Sol/xhigh.
 Task Leads in new plans use explicit GPT-6.2 Sol/xhigh startup settings. Native
 reviewers use GPT-6.2 Sol/xhigh. Independent [finding sessions](skills/review/references/finding-session.md)
-use GPT-6.2 Astra/xhigh. The task keeps each assessment and records its own disposition.
+use GPT-6.3 Astra/xhigh. The task keeps each assessment and records its own disposition.
+Previously approved plans retain their recorded model and effort assignments.
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
@@ -248,7 +249,7 @@ use GPT-6.2 Astra/xhigh. The task keeps each assessment and records its own disp
 | spec-reviewer | GPT-6.2 Sol/xhigh | Planned contract compliance |
 | implementation-quality-reviewer | GPT-6.2 Sol/xhigh | Implementation and test quality |
 | risk-reviewer | GPT-6.2 Sol/xhigh | One selected risk perspective per invocation |
-| finding-integrator | GPT-6.2 Astra/xhigh | Read-only challenge of every source finding |
+| finding-integrator | GPT-6.3 Astra/xhigh | Read-only challenge of every source finding |
 | design-alignment-reviewer | GPT-6.2 Sol/xhigh | Design authority for the assigned target |
 
 Risk review distinguishes communication API contracts, function/type API
