@@ -31,7 +31,7 @@ stdin (include the role instructions), capturing the JSONL thread ID and
 completed response in the owning task's evidence:
 
 ```sh
-codex exec --sandbox read-only --model gpt-6.2-sol \
+codex exec --sandbox read-only --model gpt-6.2-astra \
   -c 'model_reasoning_effort="xhigh"' -c 'approval_policy="never"' --json -
 ```
 
@@ -39,7 +39,7 @@ Use the same thread ID only for an immediate follow-up on that same task,
 target and batch. Run from the same checkout with the same restrictions:
 
 ```sh
-codex exec --sandbox read-only --model gpt-6.2-sol \
+codex exec --sandbox read-only --model gpt-6.2-astra \
   -c 'model_reasoning_effort="xhigh"' -c 'approval_policy="never"' \
   --json resume "$thread_id" -
 ```

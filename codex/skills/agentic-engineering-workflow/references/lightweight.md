@@ -70,23 +70,25 @@ and realistic failures, approved non-problems, and inapplicable assumptions.
 Keep it separate from the Review policy.
 
 Materialize the complete lightweight policy before implementation. If completing
-that policy requires a material user-owned choice, or observed risk makes
-`focused` inappropriate, return to the planned path before invoking
+that policy requires a material user-owned choice, or observed risk requires
+independent specialists beyond a combined reviewer, return to the planned path before invoking
 `execute-lightweight-task`. Do not silently select or strengthen policy to keep the
 lightweight path.
 
-Use `focused` coverage + `deep` source-review depth as the lightweight default:
+Use `comprehensive` coverage + `deep` source-review depth as the lightweight default:
 
 - one independent `focused-reviewer` covering specification, implementation
-  and test quality, with the Feature Lead as direct sole writer;
+  and test quality, design alignment and [all nine risk perspectives](../../review/SKILL.md#select-fixed-policy-coverage)
+  within the combined contract, with the Feature Lead as direct sole writer;
 - the [source-review depth](../../review/references/review-depth.md) contract
   supplied to that reviewer within its combined assignment; depth does not add
   reviewers or change integration, triage or correction boundaries;
 - a mechanical `verification-runner` before review;
 - fixed runner GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh and
-  finding-integrator GPT-6.2 Sol/xhigh bindings; Feature Lead retains session defaults;
+  finding-integrator GPT-6.2 Astra/xhigh bindings; Feature Lead retains session defaults;
 - no second feature review when that one Task PR covers the complete contract;
-- explicit reasons for skipped perspectives;
+- a result for every perspective, citing the actual target inspected when a
+  perspective has no applicable surface and identifying any missing evidence;
 - direct root dispatch of phase-valid leaves with no descendants;
 - runtime-managed thread admission, preserving selected roles as pending in
   policy order when admission is temporarily unavailable;
@@ -106,8 +108,8 @@ objections to approved decisions are not findings. New user-owned design choices
 or material scope expansion remain `Escalate`. Correct qualified improvements
 through normal triage, without improvement-only repeat passes after completion.
 
-When the required risk or independence makes focused lightweight review
-inappropriate, return to planned discussion before editing. Planned adaptive
+When the required independence makes one combined reviewer inappropriate,
+return to planned discussion before editing. Planned adaptive
 and comprehensive coverage policies retain separate specification and
 implementation-quality review. If any required independent reviewer cannot be
 established, report BLOCKED; do not substitute a lead pass. A no-agent instruction conflicting with

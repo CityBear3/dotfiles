@@ -161,7 +161,7 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             "read-only",
         ),
         ("risk-reviewer", "gpt-6.2-sol", "xhigh", "read-only"),
-        ("finding-integrator", "gpt-6.2-sol", "xhigh", "read-only"),
+        ("finding-integrator", "gpt-6.2-astra", "xhigh", "read-only"),
         (
             "design-alignment-reviewer",
             "gpt-6.2-sol",

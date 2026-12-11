@@ -1,10 +1,10 @@
 # Risk perspective guidance
 
-Use this guidance for the selected `risk-reviewer` perspective. Run one
-perspective per invocation, with its exact trigger, authority, surface,
-threat/failure model, expected evidence and stop condition. Select only applicable
-required/triggered coverage under the owning Review policy; do not add reviews
-or invent guarantees independently.
+Use this guidance within the perspective assigned by the owning review policy.
+Each risk reviewer inspects one perspective. Under comprehensive coverage, start
+from the target and its authority even when the plan names no specific threat
+or failure. Cite the surface inspected when it has no applicable contract.
+Where a risk exists, describe the failure model and decisive evidence.
 
 ## Communication API contracts — 通信 API 契約
 

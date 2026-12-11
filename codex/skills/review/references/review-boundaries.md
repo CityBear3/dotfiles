@@ -1,8 +1,8 @@
 # Improvement and incomplete-coverage boundaries
 
 Review for better implementation within the contract, project rules and approved
-scope. Coverage mode (`adaptive`, `comprehensive`, or eligible lightweight
-`focused`) selects perspectives; [source-review depth](review-depth.md) governs
+scope. New reviews default to `comprehensive` coverage across all perspectives;
+[source-review depth](review-depth.md) governs
 investigation within them. There is no separate improvement or reporting mode.
 Preserve already-approved and in-flight policies rather than silently migrating
 their coverage, allocations or Acceptance. Honor an explicitly narrowed review
