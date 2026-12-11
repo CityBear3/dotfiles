@@ -158,7 +158,9 @@ Task gate until the engineer resolves policy; a lead pass cannot substitute.
 Use `dispatch-check-agents` with each selected native reviewer profile and
 its exact approved allocation. Independent normal reviewers may run
 concurrently only after current verification covers the target. Apply the
-coordinator's evidence-applicability rule first; with complete applicable review
+coordinator's evidence-applicability rule first. On a changed correction target,
+complete coverage includes the [correction delta review](#review-the-correction-delta)
+from each assigned perspective. On an unchanged target with complete applicable
 coverage, return its mapping without another reviewer invocation. Runtime
 rejection retains the same role pending in policy order; bounded responsive
 waiting and retry after progress never lowers coverage.
@@ -171,7 +173,7 @@ Keep full diff and surrounding sources directly available; do not trust the
 writer's verdict. Resolve a complete equivalent role contract only when its
 approved model/effort and read-only boundary can be enforced; otherwise BLOCKED.
 
-## Invalidate correction coverage explicitly
+## Review the correction delta
 
 These rules apply within active approved correction or engineer-authorized
 re-entry. Completion/publication currentness checks belong directly to the
@@ -185,37 +187,45 @@ record the comparison without dispatching a reviewer. Keep original reports
 and targets. A changed relied-on base/context needs impact assessment even
 when the patch text is identical.
 
-The policy-selected coverage set and source-review depth stay fixed. A bounded
-H1-to-H2 correction requires fresh affected verification and current complete
-coverage, not a fresh invocation of every check or reviewer. Require the loop
-owner's impact map connecting correction files and
-behaviors to perspectives, plus H1/H2, exact correction/triage, prior reports,
-full current range or snapshot and completed current coverage matrix.
+After each content-changing correction, every perspective in the approved
+review scope inspects the complete delta from the last reviewed target (H1) to
+the corrected target (H2). Comprehensive review includes all perspectives,
+even those previously clean or inapplicable. Keep the approved depth and role
+assignments. The loop owner supplies both targets, the delta, the original
+findings and triage, prior reports, current verification and full base..H2
+access. The owner's impact estimate can guide inspection but cannot excuse a
+perspective from reading the delta.
 
-Always rerun finding-owning reviewers and every affected perspective. Carry
-prior clean evidence only when its exact original target/report exists and concrete
-non-invalidation evidence shows unchanged owned behavior, tests, interfaces,
-responsibilities, authority, verification strategy and relied-on callers or
-shared boundaries. Record the original report/head and reason as carried
-coverage, never as a new H2 inspection. Missing/incomplete evidence or uncertain
-impact requires rerun. Reviewer selection is not recalculated from diff size.
+Recheck each corrected finding in the review where its original conditions
+apply. Its source-review role checks those conditions in the same assignment
+as the delta inspection and reports whether the finding is resolved. For
+direct human feedback, the loop owner passes the original comment and
+conditions to an already assigned reviewer who covers that behavior.
+A compatible reviewer session may be reused; a replacement for that role
+receives the prior finding and evidence. Lightweight Task review keeps one
+focused reviewer for all perspectives.
 
-Changes to the reviewed base/context, public/shared interfaces, schema, errors,
-concurrency, security, data integrity, migration, dependencies, test strategy or authority
-invalidate all perspectives that can observe the changed surface. New meaning
-may also require Feature/engineer re-entry. Do not treat an invalidation map as
-permission to repair authority.
+A Task correction prompted by integration feedback still receives a full
+Task delta review. The Feature Lead retains the integration finding through
+Task acceptance. Once the corrected integration target has current verification
+PASS, every perspective assigned to that named obligation inspects the change
+between the reviewed and corrected integration targets. The role responsible
+for the finding also rechecks the original integration conditions there.
 
-Rerun reviewers start with corrected findings and H1..H2, following affected
-callers, tests and obligations, with full base..H2 access. Use full current
-target traversal when the correction escapes its bounded scope, authority/base
-or an owned shared/risky surface materially changes, prior evidence is missing,
-impact cannot be bounded, or targeted inspection reveals another regression.
-A changed head alone does not require any reviewer invocation.
+Each reviewer follows the delta into callers, contracts, tests or dependencies
+as needed. For each perspective record the inspected change, its effect or the
+concrete reason it has no impact, and any evidence gap. Use the full current
+range when the correction escapes its scope, inspection reveals a regression,
+the impact cannot be bounded, the relied-on base, shared boundary or authority
+has materially changed, or the prior evidence is insufficient. Preserve the original
+reports for unchanged work outside the delta. A new authority question goes
+to its owner.
 
-Return a coverage map identifying each selected perspective as fresh, explicitly
-carried, pending or blocked, with attributable reports and reasons. Do not
-report complete review while any required coverage is missing.
+Complete the correction review only when each perspective has its own
+observation of this delta and each corrected finding owned by this review has
+a recheck result.
+On resuming the same H1/H2 and relevant inputs, retain those observations and
+finish pending coverage. Identify pending or blocked perspectives explicitly.
 
 ## Admit grounded, proportionate findings
 
@@ -299,10 +309,10 @@ carried evidence; each original finding and its recorded assessment;
 findings, separate authority/policy gaps, concerns, any useful cross-session
 discovery candidates and exact re-entry conditions.
 
-- CLEAN (owning Task/integration review): all required applicable coverage is
-  fresh or explicitly non-invalidated,
-  no unexplained source state exists, verification is current, and no policy,
-  design or evidence gap remains.
+- CLEAN (owning Task/integration review): verification is current, all required
+  coverage is accounted for, and no unexplained source state or policy, design
+  or evidence gap remains. A correction requires each perspective's delta
+  observation and the rechecks owned by this review.
 - FINDINGS: complete source findings with an assessment for each reported item;
   priority authority escalation includes
   the paused queue. Triage remains with receiving-code-review.

@@ -73,9 +73,9 @@ finding quota, repeated passes until a defect appears, or a transcript of every
 discarded hypothesis. Report effective depth, material paths or hypotheses
 examined, decisive evidence and limitations concisely.
 
-Correction review keeps this depth within corrected findings and affected
-coverage. Existing impact and carry-forward rules decide targeted versus full
-traversal; deep alone never restarts discovery over unaffected code or reopens
+In [correction review](../SKILL.md#review-the-correction-delta), every assigned
+perspective starts at the delta and follows its effects as far as needed.
+Deep alone never restarts discovery over unaffected code or reopens
 resolved Push back without materially new evidence. Finish the loop when
 required coverage is complete and qualified findings are resolved.
 

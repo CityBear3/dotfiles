@@ -149,9 +149,9 @@ corrections in this coordinator.
 When an authorized lightweight correction re-enters `execute-lightweight-task`,
 retain H1, reports/triage and the complete selected coverage. Require a bounded
 H2 commit and a current matrix with fresh affected checks and explicitly carried
-unaffected verification. The loop owner supplies
-review's impact map; finding owners and affected reviewers rerun, while carried
-coverage needs explicit non-invalidation evidence. Uncertainty means rerun.
-`review` owns those rules. Ordinary planned corrections stay inside the
+unaffected verification. The focused reviewer checks the correction delta
+from every perspective and rechecks the findings owned by the Task under
+[review's correction rules](../../review/SKILL.md#review-the-correction-delta).
+Ordinary planned corrections stay inside the
 independent Task Lead's `execute-task`; Feature-level/integration feedback
 routes to the owning Task through `execute-plan`.

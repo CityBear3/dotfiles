@@ -39,8 +39,9 @@ authority. Independent out-of-scope concerns remain non-blocking, not a backlog.
 Correct only triaged authorized findings with the smallest sufficient change
 and necessary proof, including qualified improvements. Do not bundle unrelated
 cleanup, extra mechanisms or tests without a concrete justified purpose.
-Re-review corrected findings and affected coverage under the existing impact
-rules. Investigate newly exposed regressions or evidence gaps, but do not use
+Use [correction review](../SKILL.md#review-the-correction-delta) to check
+the delta from every assigned perspective and recheck the original findings.
+Investigate newly exposed regressions or evidence gaps, but do not use
 correction review to restart improvement discovery over unaffected code, revisit
 settled Push back without new evidence, or seek an ideal implementation. Once
 required coverage is complete and qualified findings are resolved, finish the

@@ -269,10 +269,11 @@ concrete in-scope finding through its owning Task Contract; return semantic or
 topology changes to approval. For a bounded correction from `H1` to `H2`, create
 one correction commit, update the matrix and run fresh affected verification,
 carrying unaffected rows with their original results and applicability reasons.
-Rerun finding-owning and affected reviewers; supply explicit non-invalidation
-evidence for other carried coverage, with uncertainty requiring rerun. `review`
-owns coverage and traversal; supply its impact map, prior reports/triage, exact
-delta, current target and current coverage matrix without duplicating the rules here.
+Send the same H1..H2 delta to every perspective. For example, after fixing a
+parser error, its finding owner retries the original malformed input and the
+communication reviewer checks whether the CLI's error output changed. Each
+perspective records what it inspected and why the correction affects it or has
+no impact. The full current range and prior reports remain available.
 
 ## Publication
 

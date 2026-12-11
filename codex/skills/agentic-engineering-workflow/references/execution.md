@@ -24,7 +24,8 @@
   when their content, dependencies, requirements and execution conditions remain
   applicable; HEAD or history changes alone do not trigger reruns. Preserve
   original evidence and explicit applicability reasons. For actual corrections,
-  rerun affected checks and finding-owning/affected reviewers.
+  rerun affected verification and give every assigned source-review perspective
+  the correction delta.
 - Keep source-review depth within the selected perspectives. It does not
   broaden findings integration, change Fix/Push back/Escalate criteria, or
   restart discovery during correction or Accepted consumption.
@@ -42,8 +43,8 @@
   and approved scope alongside defects. Qualified Should Improve findings use
   normal triage and can be Fix under existing bounded implementation authority;
   no per-item approval is needed. Apply the smallest sufficient change and proof,
-  without unrelated cleanup or mechanisms. Correction review follows affected
-  coverage rather than restarting improvement discovery over unaffected code;
+  without unrelated cleanup or mechanisms. Every perspective inspects the
+  correction delta and follows its consequences within the approved scope;
   finish when required coverage is complete and qualified findings are resolved.
 
 ## Recover within the authorized loop
@@ -72,7 +73,7 @@ actual obstacle before returning control:
 - **Recoverable input or evidence gap:** inspect directly available authority,
   Git state and original reports, complete the missing handoff or matrix, and
   resume the pending phase. The responsible owner obtains missing observations
-  or reruns only uncovered/invalidated checks and affected review under the
+  or completes uncovered verification and missing review observations under the
   existing policy. If the information belongs to another Task/Feature owner,
   return the precise gap to that owner for recovery; this is not automatically
   an engineer escalation. Keep valid evidence, failed observations and pending
@@ -216,7 +217,12 @@ Advance automatically within approved local scope:
    evidence. For lightweight work, route the `Fix` directly to its
    combined-contract Task through `execute-lightweight-task`, then establish
    complete current task coverage and refresh affected named integration
-   evidence. Preserve
+   evidence. The Feature Lead retains the original integration finding until
+   the corrected Task inputs are Accepted and the rebuilt integration target
+   (or accepted lightweight tree) has current verification PASS. Give every
+   perspective assigned to the named obligation both integration targets and
+   their delta. Its finding owner also checks the original conditions there.
+   Preserve
    `Push back` while its target and controlling evidence remain unchanged.
    Retain an independent out-of-scope valid problem as a non-blocking concern
    without expanding the current Task or creating a backlog. Return a

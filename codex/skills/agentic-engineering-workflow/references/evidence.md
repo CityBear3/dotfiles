@@ -38,8 +38,11 @@ recover the original evidence or review only the missing coverage within active
 authorized work. Do not retroactively add depth to an old approved policy or
 reopen an unchanged Accepted result merely because new defaults exist.
 
-During active approved work, actual input or requirement changes require an
-impact map and fresh affected checks/review under the phase skills. Uncertain
+For a content-changing correction, H1 reports remain evidence for unchanged
+work. Every assigned source-review perspective still needs an observation
+of the H1..H2 delta under [review's correction rules](../../review/SKILL.md#review-the-correction-delta).
+Verification rows retain their existing applicability rules. Other changes to
+relied-on inputs or requirements need an impact comparison. Uncertain
 applicability or missing evidence is a gap to resolve, not proof of equivalence.
 Preserve unaffected evidence with explicit reasons and the full required
 coverage. Evidence applicability does not authorize execution: at completion

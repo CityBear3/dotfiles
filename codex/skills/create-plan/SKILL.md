@@ -326,12 +326,10 @@ Correction policy must retain prior head `H1`, create one bounded correction
 commit to `H2`, update the Verification Matrix, run fresh affected checks and
 explicitly carry unaffected verification under the coordinator's applicability
 rule. HEAD or history changes alone do not trigger verification or review.
-Keep policy coverage and depth fixed, rerun finding-owning and affected
-reviewers, and carry prior clean evidence only with explicit non-invalidation
-reasons.
-Uncertainty requires rerun. Record that `review` owns the impact map, evidence
-coverage and correction traversal rules; supply prior reports, exact delta,
-current target and current coverage matrix without copying those rules.
+Keep policy coverage and depth fixed. Assign the complete correction delta
+to every source-review perspective and the original finding checks to their
+owning roles. Supply prior reports, both targets and current verification for
+[correction review](../review/SKILL.md#review-the-correction-delta).
 
 Use the same proportional finding criteria in every mode. Require artifact and
 consumer applicability, concrete evidence and a proportionate remedy. Must Fix
