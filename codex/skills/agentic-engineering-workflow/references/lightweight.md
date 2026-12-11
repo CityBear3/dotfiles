@@ -83,17 +83,16 @@ Use `focused` coverage + `deep` source-review depth as the lightweight default:
   supplied to that reviewer within its combined assignment; depth does not add
   reviewers or change integration, triage or correction boundaries;
 - a mechanical `verification-runner` before review;
-- fixed runner GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh and conditional
+- fixed runner GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh and
   finding-integrator GPT-6.2 Sol/xhigh bindings; Feature Lead retains session defaults;
 - no second feature review when that one Task PR covers the complete contract;
 - explicit reasons for skipped perspectives;
 - direct root dispatch of phase-valid leaves with no descendants;
 - runtime-managed thread admission, preserving selected roles as pending in
   policy order when admission is temporarily unavailable;
-- conditional finding integration for overlap, conflict, authority defects,
-  scope-sensitive remedies or non-trivial attribution; no integrator for
-  all-clean reports or independent findings that each qualify for direct triage.
-  Use review’s independent session for the remaining triggered findings;
+- an independent assessment of every original finding before task triage, using
+  [review's grouping rule](../../review/SKILL.md#challenge-every-source-finding);
+  clean reports need no finding sessions;
 - the common Acceptance threshold.
 
 Follow the [review boundaries](../../review/references/review-boundaries.md)

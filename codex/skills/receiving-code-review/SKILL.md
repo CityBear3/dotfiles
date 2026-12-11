@@ -45,8 +45,8 @@ Require:
   human review feedback attributable to the target, retaining its original
   anchor and any explicit applicability comparison;
 - for workflow `FINDINGS`, complete source reports with each item covered by the
-  applicable task-recorded `finding-integrator` assessment or its explicit
-  direct-triage eligibility; direct human feedback does
+  applicable task-recorded `finding-integrator` assessment, including separate
+  results for claims assessed together. Direct human feedback does
   not fabricate workflow evidence, but still requires problem/remedy and
   authority checks before classification;
 - each ordinary finding's severity, file and line, concrete behavior,
@@ -133,7 +133,8 @@ For each item:
 6. Evaluate the proposed remedy separately: whether it achieves the demonstrated
    correction or benefit, justifies its costs, is in current scope, and is
    authorized without an unresolved design choice.
-7. Classify each integrated item as exactly one:
+7. Give each original finding a disposition, including when several share
+   evidence or none survives assessment. Classify each item as exactly one:
    - **Fix** — the current-target problem or worthwhile improvement is verified,
      the current authority owns it, and one bounded proportionate correction is
      already authorized without an unresolved design choice.

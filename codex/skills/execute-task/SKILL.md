@@ -21,7 +21,7 @@ Require a compact, complete handoff from the Feature Lead:
   decisions;
 - separate Review context and complete policy: coverage mode, source-review
   depth, selected/conditional roles and
-  triggers, skips and reasons, pending order, finding-integration conditions,
+  triggers, skips and reasons, pending order, per-finding assessment,
   correction invalidation and Acceptance threshold;
 - approved Task and leaf model/effort allocations, effective startup settings,
   and the shared Task Lead role source;
@@ -166,9 +166,9 @@ standalone results. No-agent conflicts require owner policy authority, not a sil
 substitute.
 
 `review` returns CLEAN, FINDINGS or BLOCKED and owns perspective coverage and
-conditional finding integration. For FINDINGS require complete source reports
-and, for each finding, a task-recorded integration result or explicit
-direct-triage eligibility. Use `receiving-code-review` to verify and
+finding assessment. For FINDINGS require complete source reports and a
+task-recorded independent assessment for every original finding.
+Use `receiving-code-review` to verify and
 classify Fix, Push back or Escalate; raw findings alone do not authorize edits.
 
 Qualifying implementation improvements use the same triage and correction route
@@ -213,7 +213,7 @@ evidence cannot carry.
 Give rerun reviewers H1/H2, correction delta, full current range, prior
 report/triage, exact authority and current coverage matrix. `review` owns targeted/full
 traversal and carry-forward validation; do not duplicate its rules here.
-Reintegrate only when its triggers hold, then triage the current target.
+Apply review's finding assessment to current findings, then triage the current target.
 A changed reviewed base/context, authority or shared surface invalidates all
 affected evidence and may require Feature-level re-entry. A confirmed compatible
 base-tip advance preserves existing acceptance without entering this correction

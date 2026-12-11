@@ -11,7 +11,7 @@
   cross-Task effects, integration, and Feature Acceptance. Each new planned
   Task uses one independent Codex session in its Herdr worktree. Its Task Lead
   is the sole writer and local loop owner, and dispatches native verification and source review,
-  and owns conditional independent finding sessions. Lightweight work is written directly by the
+  and owns the independent finding sessions. Lightweight work is written directly by the
   Feature Lead. Leaves never spawn descendants. Runtime-rejected checks stay
   pending and retry after progress without weakening selected gates.
 - Fix Task-session and leaf model/effort allocations before execution; the
@@ -19,9 +19,8 @@
   New planned work starts a separate Sol/xhigh Feature Lead. Lightweight work
   keeps the initiating session and its defaults. No runtime promotion or fallback.
 - Keep verification mechanical and independent review mandatory for Task
-  Acceptance. Integrate findings only for overlap, conflict, authority defects,
-  scope-sensitive remedies, or non-trivial attribution; simple clear findings
-  may proceed directly to evidence-based triage. Reuse verification and review
+  Acceptance. Apply [review's per-finding assessment](../../review/SKILL.md#challenge-every-source-finding)
+  before the owning task decides each disposition. Reuse verification and review
   when their content, dependencies, requirements and execution conditions remain
   applicable; HEAD or history changes alone do not trigger reruns. Preserve
   original evidence and explicit applicability reasons. For actual corrections,
@@ -207,8 +206,8 @@ Advance automatically within approved local scope:
    triggers a targeted integration perspective. Pass the same exact integration
    authority and evidence to every selected reviewer. Do not invoke ordinary
    full-feature `$review`.
-6. Require integration evidence or explicit direct-triage eligibility for
-   each finding in an integration review.
+6. Require a recorded independent assessment for each original finding in an
+   integration review.
    Send the unchanged target and complete evidence to `receiving-code-review`.
    Raw reviewer output never authorizes correction.
    For planned work, route an authorized `Fix` to its owning Task Contract
