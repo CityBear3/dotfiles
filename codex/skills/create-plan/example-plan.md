@@ -98,7 +98,7 @@ results and this stack are current.
 
 ## Review policy
 
-- **Coverage mode (`mode`):** `adaptive`.
+- **Coverage mode (`mode`):** `comprehensive`.
 - **Source-review depth (`depth`):** `deep`, using the
   [depth contract](../review/references/review-depth.md) within each assigned
   perspective. Trace material parser/renderer paths and actual caller
@@ -110,38 +110,30 @@ results and this stack are current.
   integration review.
 - **Risk surfaces:** Parser compatibility, exact output, stacked-range
   currentness, and library-to-CLI composition.
-- **Per-task gate:** Independent `spec-reviewer` and
-  `implementation-quality-reviewer` after mechanical verification against each
-  exact Task PR range.
-- **Integration required reviewers:** `design-alignment-reviewer` for the
-  composed compatibility journey against the named Feature obligation.
-- **Integration conditional reviewers:** `risk-reviewer`, function/type API
-  contracts perspective, only if a changed public parser seam admits ambiguous
-  caller usage. Its authority is the approved parser contract; surface is that
-  seam, failure
-  model is realistic caller misuse, evidence is a concrete failing call, and
-  stop condition is a verified issue or bounded inspection with no finding.
-  A separate `risk-reviewer` invocation covers behavioral
-  responsibilities/guarantees if CLI composition duplicates library-owned
-  parsing/rendering decisions or bypasses validation. Authority is the approved
-  library/CLI responsibility contract; surface is the composed operation;
-  failure model is leaked decisions or inconsistent guarantees across entry
-  points; evidence is a concrete path and resulting contract violation; stop
-  condition is a verified issue or bounded inspection with no finding.
+- **Per-task gate:** After verification, assign independent specification,
+  implementation/test quality, design alignment and all nine
+  [risk perspectives](../review/SKILL.md#select-fixed-policy-coverage) to the
+  exact Task range. One risk reviewer per perspective. For example, the API
+  reviewer traces a malformed argument from its caller to the returned error.
+  The recovery reviewer checks what the CLI has written when parsing fails.
+- **Integration review:** Cover the same perspectives on the composed
+  compatibility journey. The specification reviewer checks that named obligation
+  against the exact composition, accepted Task inputs and integration verification.
+  Design alignment checks the library/CLI boundary
+  against the approved responsibility split. The communication reviewer checks
+  the actual process boundary for an exposed protocol and cites the inspected
+  entry points if none exists. Record each perspective's result or evidence
+  gap. Keep Task-local coverage with its original Task.
 - **Finding assessment:** Challenge every finding in a fresh read-only session.
   Compare duplicates or conflicting claims together when they depend on the
   same evidence. Record the result and task decision for each original finding.
   Skip finding sessions for clean reports. Prioritize authority-defect evidence before unstarted review.
-- **Skipped perspectives:** Skip architecture and performance because approved
-  ownership and measured hot paths do not change; skip communication API
-  contracts because no wire or messaging contract changes; skip
-  robustness unless recovery behavior changes; skip scope because each Task gate receives
-  exact clauses and ownership.
 - **Residual risk:** No exhaustive grammar fuzzing.
 - **Runtime admission and order:** Schedule ready Task 1 and Task 2 candidates
   in deterministic order in separate worktrees, then their Task gates, Task 3,
-  and integration review. Keep a runtime-rejected role pending in that order and
-  retry after progress without reducing reviewer breadth. Phase gates keep
+  and integration review. Within each review gate in this plan, use the
+  per-task role order above, then the nine perspectives in their linked list
+  order. Retry pending roles in that order after progress. Phase gates keep
   implementation, verification, findings integration, triage, and correction
   ordered; independent reviewers may run only after verifier `PASS`.
 - **Acceptance:** Keep artifact-applicable findings with concrete evidence and
@@ -164,7 +156,7 @@ authorizes execution, a separate Sol/xhigh Feature Lead coordinates this plan.
 | spec-reviewer | gpt-6.2-sol | xhigh |
 | implementation-quality-reviewer | gpt-6.2-sol | xhigh |
 | risk-reviewer | gpt-6.2-sol | xhigh |
-| finding-integrator | gpt-6.2-sol | xhigh |
+| finding-integrator | gpt-6.2-astra | xhigh |
 | design-alignment-reviewer | gpt-6.2-sol | xhigh |
 
 Tasks 1–3 use the Task Lead allocation above. Each Task uses the listed native
@@ -262,7 +254,7 @@ bounded correction and reports Task-level results with attributable evidence.
 
 Confirm all three exact Task PR results remain current. Materialize the approved
 stack and run only the integration-only compatibility route. Do not rerun the
-ordinary full task reviews. Run the approved targeted integration reviewer, then
+ordinary full task reviews. Run the assigned reviewers on that integration obligation, then
 report Feature Accepted only when coverage, topology, and integration evidence
 have no gap.
 

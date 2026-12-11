@@ -15,7 +15,7 @@ branches here.
 Require the complete recoverable in-memory Feature/Task Contract and original
 request/design authority; exact current identity, purpose, owned scope,
 observable/preserved behavior, constraints, non-goals and delegated decisions;
-Review context and complete policy with focused coverage and source-review
+Review context and complete policy with comprehensive coverage and source-review
 depth; fixed leaf allocations; material property, reliable oracle and
 discipline/TDD applicability; exact workspace,
 branch, base, starting head, merge base, range/diff and index/worktree/relevant
@@ -24,7 +24,7 @@ and any attributable prior commits, reports, pending leaves, findings and
 re-entry state. Fix exact files/commands only when contractually significant.
 
 The runner is GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh, and
-finding-integrator GPT-6.2 Sol/xhigh in independent read-only sessions. Resolve
+finding-integrator GPT-6.2 Astra/xhigh in independent read-only sessions. Resolve
 effective bindings before the first edit.
 Feature Lead remains on its session defaults. No runtime promotion or fallback.
 
@@ -91,11 +91,12 @@ coverage applicable to the target permits `review`.
 
 Dispatch the independent focused-reviewer with the combined contract, exact
 verified target, raw matrix observations, Review context/policy with effective
-coverage/depth and the source-review depth reference, and relevant
-prior evidence. It covers specification, implementation and tests together.
-Do not add a separate test reviewer merely because behavior changed.
-Additional perspectives require existing explicit policy authority; a risk that
-invalidates lightweight eligibility returns to planned discussion.
+coverage/depth, the depth reference and relevant prior evidence. Include
+[review's complete perspective list](../review/SKILL.md#select-fixed-policy-coverage)
+and its [risk guidance](../review/references/risk-perspectives.md). The one
+reviewer returns coverage for specification, implementation/test quality,
+design alignment and each risk perspective. A need for additional independent
+reviewers that invalidates lightweight eligibility returns to planned discussion.
 
 Require independent gates; writer self-checks, lead prose or unmapped standalone
 results cannot replace them. Rejected native spawns stay pending in order, and leaves

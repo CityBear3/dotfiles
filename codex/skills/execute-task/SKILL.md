@@ -157,7 +157,9 @@ policy. BLOCKED is not clean and does not by itself end this Task loop.
 
 Only after complete current PASS coverage for the target invoke `review`. Normally
 dispatch independent spec-reviewer and implementation-quality-reviewer
-concurrently, plus only plan-selected required or triggered perspectives.
+concurrently, plus design alignment and all risk perspectives under the new
+comprehensive default. Apply an explicitly narrower or previously approved
+policy according to its recorded coverage.
 Send each its own authority/target evidence, effective coverage and source-review
 depth with the depth reference, raw matrix observations and
 relevant prior reports; do not proxy this through the Feature Lead.

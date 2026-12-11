@@ -217,8 +217,8 @@ Feature Lead (Sol, visible Herdr tab)
   |
   +-- named Task server --> Task session A / worktree A
   |               +-- native verification-runner
-  |               +-- native spec + implementation-quality review
-  |               +-- conditional native risk reviewer
+  |               +-- native spec, implementation-quality and design-alignment reviews
+  |               +-- native risk reviewer for each of the nine perspectives
   |               `-- on-demand independent finding session
   |
   `-- same Task server ---> Task session B / worktree B
@@ -237,19 +237,19 @@ native leaf has empty inherited history and no descendants.
 The default for `codex` is GPT-6.2 Astra with `xhigh` effort in both normal
 and Plan mode. New planned Feature Leads start explicitly on Sol/xhigh.
 Task Leads in new plans use explicit GPT-6.2 Sol/xhigh startup settings. Native
-reviewers and independent [finding sessions](skills/review/references/finding-session.md)
-use GPT-6.2 Sol/xhigh. The task keeps each assessment and records its own disposition.
+reviewers use GPT-6.2 Sol/xhigh. Independent [finding sessions](skills/review/references/finding-session.md)
+use GPT-6.2 Astra/xhigh. The task keeps each assessment and records its own disposition.
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
 | Task Lead (new plans) | GPT-6.2 Sol/xhigh | Independent Herdr session; sole Task writer |
 | verification-runner | GPT-6 Luna/low | Declared commands/observations only |
-| focused-reviewer | GPT-6.2 Sol/xhigh | Lightweight spec, implementation and tests |
+| focused-reviewer | GPT-6.2 Sol/xhigh | One combined reviewer for all lightweight perspectives |
 | spec-reviewer | GPT-6.2 Sol/xhigh | Planned contract compliance |
 | implementation-quality-reviewer | GPT-6.2 Sol/xhigh | Implementation and test quality |
 | risk-reviewer | GPT-6.2 Sol/xhigh | One selected risk perspective per invocation |
-| finding-integrator | GPT-6.2 Sol/xhigh | Read-only challenge of every source finding |
-| design-alignment-reviewer | GPT-6.2 Sol/xhigh | Composed/shared-boundary authority |
+| finding-integrator | GPT-6.2 Astra/xhigh | Read-only challenge of every source finding |
+| design-alignment-reviewer | GPT-6.2 Sol/xhigh | Design authority for the assigned target |
 
 Risk review distinguishes communication API contracts, function/type API
 contracts (including module boundaries), behavioral responsibilities/guarantees,
@@ -258,9 +258,10 @@ operation's meaning, invariants and state transitions in business applications
 or infrastructure. Security review traces realistic threats across protection
 boundaries in code the user owns or is authorized to have reviewed; it is
 read-only, does not require exploitation proof or Daybreak merely to select the
-perspective, and reports any restricted or unverified coverage. Each selected
-perspective uses a separate invocation of the same `risk-reviewer`; these are
-not additional native profiles or mandatory reviews for every change. See
+perspective, and reports any restricted or unverified coverage. Planned and
+standalone reviews assign each risk perspective to its own invocation of the
+same `risk-reviewer` by default. The lightweight reviewer covers the same
+perspectives in one assignment. See
 [risk perspective guidance](skills/review/references/risk-perspectives.md).
 
 New plans record the fixed role allocations for engineer confirmation at plan
@@ -302,11 +303,14 @@ Task obligations after explicit content, authority, coverage and independence
 mapping; a label change or writer self-check does not supply a Task gate.
 
 Normal planned review uses independent spec and implementation-quality reviewers
-in parallel after PASS. Risk review is policy-selected and parameterized.
+in parallel after PASS. New plans assign design alignment and all nine risk
+perspectives, including when planning surfaced no specific risk. Each review
+reports the evidence from the target or why the inspected surface does not apply.
 New policies separate coverage mode (`mode`) from source-review depth (`depth`).
-Planned work defaults to `adaptive` + `deep`; `comprehensive` coverage includes
-every applicable perspective, and eligible lightweight work uses `focused` +
-`deep`. The [depth contract](skills/review/references/review-depth.md) guides
+New planned, lightweight and standalone reviews default to `comprehensive` +
+`deep`. Lightweight review assigns all perspectives to one independent
+reviewer. Standalone review covers the requested target and honors explicit
+narrowing. The [depth contract](skills/review/references/review-depth.md) guides
 premise checks, concrete paths, counterexamples and disconfirming evidence
 within each source reviewer's assignment. Depth does not change model effort,
 source reviewer count, finding thresholds, assessment coverage or triage authority.

@@ -68,9 +68,11 @@ or explicit bounded fileset and relevant fingerprints. Use available authority,
 verification and policy; disclose missing/stale evidence and assumptions.
 No implementation authorization, Herdr workspace or plan is required.
 
-Without policy, choose only perspectives justified by observed risk: a focused
-general pass for the bounded target, plus appropriate named risk or design
-alignment perspectives. Record reasons and limitations. Label every result
+Without a supplied policy, use comprehensive coverage within the requested
+target. Assign a `focused-reviewer` for specification and implementation/test
+quality, a design-alignment reviewer and one risk reviewer for each perspective
+below. A request for specific perspectives narrows that assignment. Use the
+available authority for that scope and disclose any evidence gaps. Label every result
 `standalone-only`; it is not Task or Feature Acceptance. Later Task use requires
 the coordinator's mapping of actual authority, coverage, independence and
 allocations; preserve the original report and record applicability separately.
@@ -81,17 +83,19 @@ bounds unless explicitly narrowed. This does not impose planned Task coverage.
 
 ## Select fixed policy coverage
 
-For new planned Tasks, normal coverage is independent `spec-reviewer` and
-`implementation-quality-reviewer`. The latter owns both implementation and
-test quality. Adaptive adds only selected/triggered risks; comprehensive includes
-every perspective applicable to the approved actual surface, not every configured
-agent. Eligible lightweight coverage is one independent `focused-reviewer`
-covering specification, implementation and tests.
+New planned, lightweight and standalone reviews default to `comprehensive`
+coverage and `deep` source-review depth. Cover specification, implementation/test
+quality, design alignment and all nine risk perspectives listed below.
+For planned Tasks, keep the specification and implementation-quality reviews
+independent. Apply all perspectives within a named integration review's
+approved obligation. An explicitly selected `adaptive` policy adds only its
+required or triggered perspectives to the planned pair.
 
-Coverage mode (`mode`) selects perspectives; source-review depth (`depth`)
-selects how each source reviewer investigates its assigned perspective. New
-planned policy defaults to `adaptive` + `deep`; eligible lightweight policy uses
-`focused` + `deep`. Read [source-review depth](references/review-depth.md) and
+In lightweight review one independent `focused-reviewer` covers the full list
+against the combined contract in one assignment. Include
+the full list and the [risk guidance](references/risk-perspectives.md) in the
+handoff. Coverage mode governs breadth and depth governs investigation within
+each assigned perspective. Read [source-review depth](references/review-depth.md) and
 pass it to source reviewers. Depth does not change role ownership, allocations,
 finding thresholds, assessment coverage, triage authority or correction scope.
 An old approved `mode: deep` still means its original broad coverage; do not
@@ -113,37 +117,35 @@ Use `risk-reviewer` for one selected perspective per invocation:
 - robustness/recovery: reachable failure, concurrency and partial state;
 - tests/faults: concrete escaping defects, mocks, isolation and required proof.
 
-Each invocation needs its exact trigger, authority, surface, threat/failure
-model, expected evidence and stop condition. Preserve independent invocations
-when multiple perspectives need independence. A triggered risk role alone does
-not require an integrator.
+For comprehensive reviews, assign every perspective at the start. Give each
+reviewer the target, applicable authority, scope and any known risks. The
+reviewer inspects the target even when no risk was predicted, then returns
+evidence of a finding, a clean inspection, or the specific surface inspected
+and why the perspective does not apply. Record essential missing evidence as
+a coverage gap. Account for every perspective before reporting complete coverage.
 
 For the API, behavioral or security perspectives, read
-[risk perspective guidance](references/risk-perspectives.md) when selecting
-coverage and pass its path to the selected reviewer. Distinguish communication
-from function/type contracts rather than external/internal visibility. Select
-behavioral responsibilities/guarantees when operation meaning, invariants,
-state transitions or responsibility boundaries change. These are independently
-selected perspectives, not mandatory passes for every change. Derive
+[risk perspective guidance](references/risk-perspectives.md) and pass its path
+to the reviewer. Distinguish communication from function/type contracts.
+Trace operation meaning, invariants, state transitions and responsibility
+boundaries for behavioral responsibilities/guarantees. Derive
 guarantees and responsibility placement from applicable authority; do not invent
 requirements. Consolidate overlapping findings without claiming one invocation
 covered another selected perspective.
 
 For security coverage, ground the handoff in actual review authorization, the
 bounded code surface, protected assets, entry points, trust boundaries and
-realistic attacker capabilities. Select it when the change affects those
-boundaries; retain read-only source investigation and the security reference's
+realistic attacker capabilities when present. Retain read-only source
+investigation and the security reference's
 evidence and stop conditions. Do not make Daybreak a prerequisite solely because
 this perspective is selected, or claim that a bounded clean result proves the
 absence of security risks.
 
-`design-alignment-reviewer` primarily checks integration/shared boundaries.
-Run it on a Task only when explicitly selected for that boundary, not every
-local change. Integration runs only its named required/triggered roles.
+`design-alignment-reviewer` checks the Task against its own design authority.
+For integration review, check alignment within the named cross-Task obligation.
 
 Policy fixes coverage mode, source-review depth and rationale, Task and
-integration coverage, required and conditional perspectives/triggers, skipped
-perspectives/reasons, allocations,
+integration assignments, any explicit narrowing or approved conditional triggers, allocations,
 pending order, per-finding assessment, correction invalidation, residual risk
 and Acceptance threshold before implementation. A newly discovered material
 risk outside policy returns BLOCKED for owner policy/design resolution; do not

@@ -1,10 +1,10 @@
 # Risk perspective guidance
 
-Use this guidance for the selected `risk-reviewer` perspective. Run one
-perspective per invocation, with its exact trigger, authority, surface,
-threat/failure model, expected evidence and stop condition. Select only applicable
-required/triggered coverage under the owning Review policy; do not add reviews
-or invent guarantees independently.
+Use this guidance within the perspective assigned by the owning review policy.
+Each risk reviewer inspects one perspective. Under comprehensive coverage, start
+from the target and its authority even when the plan names no specific threat
+or failure. Cite the surface inspected when it has no applicable contract.
+Where a risk exists, describe the failure model and decisive evidence.
 
 ## Communication API contracts — 通信 API 契約
 
@@ -37,8 +37,8 @@ or hypothetical consumers as requirements.
 
 ## Behavioral responsibilities/guarantees — 振る舞いの責任と保証
 
-Select this perspective when operation meaning, invariants, state transitions
-or responsibility boundaries change. It applies to business applications and
+Inspect the target for changes to operation meaning, invariants, state transitions
+or responsibility boundaries. This applies to business applications and
 infrastructure such as runtimes, parsers and storage components.
 
 From the supplied specification or approved design, identify what an operation
@@ -65,10 +65,10 @@ Do not invent a domain layer, new state machine or ideal responsibility placemen
 
 ## Security/trust boundaries — セキュリティと信頼境界
 
-Select this perspective when the change affects authentication, authorization,
-untrusted inputs, secrets or sensitive data, process permissions, dependencies,
-or memory-safety boundaries such as `unsafe` and FFI. Select from the actual
-surface and threat model, not merely because an API or dependency exists.
+Inspect whether the target affects authentication, authorization, untrusted
+inputs, sensitive data, process permissions, dependencies or memory-safety
+boundaries such as `unsafe` and FFI. Ground the outcome in the actual surface
+and threat model.
 
 The handoff identifies the code the user owns or is authorized to have reviewed,
 the bounded target and relevant surrounding sources, protected assets, entry

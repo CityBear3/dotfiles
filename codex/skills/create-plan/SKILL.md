@@ -249,23 +249,19 @@ Include a separate `Review policy` section in every plan. The policy controls
 breadth, independence, and Acceptance; it references the Review
 context without repeating it.
 
-Use `adaptive` coverage and `deep` source-review depth as the default for new
-planned work, or `comprehensive` coverage when approved risk justifies broader
-applicable perspectives. `focused` belongs to eligible lightweight work, not a
-way to remove independent planned specification and quality gates. Never select
-breadth from file count or apparent diff size.
+Use `comprehensive` coverage and `deep` source-review depth by default for new
+planned work. For each Task PR, assign the independent specification and
+implementation/test-quality reviewers, design alignment and every
+[risk perspective](../review/SKILL.md#select-fixed-policy-coverage). A risk
+identified during planning gives a reviewer a lead. Absence of a predicted
+risk does not remove that perspective. Plan an inspection of the actual target
+and record the evidence a reviewer can use to establish whether it applies.
+Each risk reviewer covers one perspective. Apply the same breadth within any
+named integration review's own obligation.
 
-Apply these mode contracts:
-
-- `adaptive`: independent `spec-reviewer` and
-  `implementation-quality-reviewer` for each Task PR, including test quality;
-  add only recorded required/triggered Task and integration perspectives.
-- `comprehensive`: the same independent pair plus every perspective applicable
-  to the approved Task/integration surface and concrete risk. Each `risk-reviewer`
-  invocation gets one perspective, exact trigger, authority, failure model,
-  surface, expected evidence and stop condition. Separate perspectives remain
-  independent invocations when needed. Use `design-alignment-reviewer` mainly
-  for composed/shared-boundary authority, not routine local changes.
+An explicitly requested narrower policy can use `adaptive` with its independent
+specification and quality pair plus named required or triggered perspectives.
+Use the policy and workflow revision of an already approved plan.
 
 Record source-review depth (`depth`) separately from coverage mode (`mode`).
 Use the [source-review depth](../review/references/review-depth.md) contract for
@@ -283,24 +279,20 @@ Qualifying Should Improve findings enter normal triage; bounded improvements
 within existing implementation authority may be corrected without per-item
 approval. Broader coverage never grants new design or scope authority.
 
-When selecting API risks, distinguish communication API contracts from
-function/type API contracts, including non-public module boundaries. Separately
-consider behavioral responsibilities/guarantees when operation meaning,
-invariants, state transitions or responsibility boundaries change. Use the
-[risk perspective guidance](../review/references/risk-perspectives.md) for
-selection and boundaries with specification, architecture and robustness.
-Consider security/trust boundaries when the change affects authentication,
-authorization, untrusted input, sensitive data, privileges, dependencies or
-memory safety. Bind the actual review authorization, protected assets, entry
+When assigning API reviews, distinguish communication API contracts from
+function/type API contracts, including non-public module boundaries. Ask the
+behavioral reviewer to trace operation meaning, invariants, state transitions
+and responsibility boundaries. Use the
+[risk perspective guidance](../review/references/risk-perspectives.md) to
+distinguish these assignments from specification, architecture and robustness. Ask the
+security reviewer to inspect the actual trust surface. Bind the review
+authorization, protected assets, entry
 points, trust boundaries and realistic attacker capabilities, with read-only
 source-review evidence and stop conditions from that same reference. This
 perspective alone requires neither Daybreak nor executable exploitation proof.
-Record the applicable authority and concrete risk for each selected perspective;
-none is a mandatory extra pass solely because an API exists.
-
-For every mode, name explicitly skipped perspectives and why they are
-inapplicable. `Comprehensive` means broad applicable coverage, not every configured
-reviewer.
+Use an evidence-backed inapplicability conclusion from inspection for a
+perspective with no surface. Missing evidence is a coverage gap. Record any
+explicit narrowing and its authority separately.
 
 Record [review's per-finding assessment](../review/SKILL.md#challenge-every-source-finding)
 for every source finding. Each independently testable finding gets a fresh
@@ -316,8 +308,8 @@ Record:
 - **Per-task gate**
 - **Integration required reviewers and reasons**, using `none` when task gates
   fully cover the feature
-- **Integration conditional reviewers with exact triggers**
-- **Explicitly skipped perspectives and reasons**
+- **All perspective assignments within each review's scope** (include triggers
+  and omitted perspectives with their authority for an explicitly narrower policy)
 - **Residual risk**
 - **Deterministic reviewer order under runtime admission**
 - **Assessment of every finding and Design Escalation priority**
