@@ -21,7 +21,7 @@ Stop when there is nothing to commit. Preserve unrelated changes and never stage
 ## Select the commit scope
 
 - Follow an approved plan's explicit file list and message when present.
-- Otherwise stage exact paths that form one coherent change.
+- Otherwise select the paths and hunks that form one coherent change.
 - Do not use `git add .` or `git add -A` when unrelated changes exist.
 - If ownership of a changed file cannot be determined from the request, plan, or history, ask before staging it.
 
@@ -30,7 +30,14 @@ Stop when there is nothing to commit. Preserve unrelated changes and never stage
 Establish the validation required by the repository or approved plan before
 committing. Reuse applicable observed results under the coordinator's
 evidence-applicability rule; do not rerun checks solely to make a commit.
-Inspect the staged diff and run `git diff --cached --check`.
+Compare the complete proposed commit patch against the authorized changes,
+including hunks within mixed files and changes staged before this task.
+Use path-limited commits only when the entire working-file changes on those
+paths belong to this commit. For mixed files, isolate the intended hunks and
+preserve the user’s staged and unstaged changes separately. Check whitespace
+on the candidate (e.g. `git diff --cached --check` against its index). After
+committing, inspect the resulting commit and remaining staged and unstaged diffs.
+If ownership of a hunk is unclear, resolve it before committing.
 
 ## Commit
 

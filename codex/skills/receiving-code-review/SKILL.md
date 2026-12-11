@@ -44,9 +44,9 @@ Require:
 - current verification `PASS` and either workflow review `FINDINGS` or complete
   human review feedback attributable to the target, retaining its original
   anchor and any explicit applicability comparison;
-- for workflow `FINDINGS`, complete source reports plus either the required
-  `finding-integrator` report for the unchanged target or review's explicit
-  simple-finding direct-triage eligibility record; direct human feedback does
+- for workflow `FINDINGS`, complete source reports with each item covered by the
+  applicable task-recorded `finding-integrator` assessment or its explicit
+  direct-triage eligibility; direct human feedback does
   not fabricate workflow evidence, but still requires problem/remedy and
   authority checks before classification;
 - each ordinary finding's severity, file and line, concrete behavior,
@@ -181,6 +181,10 @@ qualified improvement and its necessary proof. Do not bundle unrelated cleanup
 or mechanisms. Once qualified findings are resolved and coverage is complete,
 do not restart improvement discovery over unaffected code merely to keep the loop
 running.
+
+Return the assessment and proposed classification to the task owner. The owner
+records its decision, rationale and links to the original assessment in the
+task evidence before acting on the finding.
 
 Do not choose the builder here. The Task Lead applies an authorized Task-local
 Fix in its existing `execute-task` loop. The Feature Lead applies lightweight

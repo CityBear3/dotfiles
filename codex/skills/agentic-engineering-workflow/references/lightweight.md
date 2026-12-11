@@ -92,7 +92,8 @@ Use `focused` coverage + `deep` source-review depth as the lightweight default:
   policy order when admission is temporarily unavailable;
 - conditional finding integration for overlap, conflict, authority defects,
   scope-sensitive remedies or non-trivial attribution; no integrator for
-  all-clean reports or a simple clear finding eligible for direct triage;
+  all-clean reports or independent findings that each qualify for direct triage.
+  Use review’s independent session for the remaining triggered findings;
 - the common Acceptance threshold.
 
 Follow the [review boundaries](../../review/references/review-boundaries.md)

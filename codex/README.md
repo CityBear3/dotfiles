@@ -218,7 +218,8 @@ Feature Lead (Sol, visible Herdr tab)
   +-- named Task server --> Task session A / worktree A
   |               +-- native verification-runner
   |               +-- native spec + implementation-quality review
-  |               `-- conditional native risk/integration
+  |               +-- conditional native risk reviewer
+  |               `-- on-demand independent finding session
   |
   `-- same Task server ---> Task session B / worktree B
                   `-- native checks owned by Task Lead B
@@ -230,14 +231,15 @@ original Astra conversation. See the [Feature Lead handoff](skills/agentic-engin
 
 Lightweight work stays in the initiating session and uses independent
 native verification-runner and focused-reviewer gates. Feature integration and
-standalone checks are also native leaves of the Feature session. Every new
+standalone source reviewers are also native leaves of the Feature session. Every new
 native leaf has empty inherited history and no descendants.
 
 The default for `codex` is GPT-6.2 Astra with `xhigh` effort in both normal
 and Plan mode. New planned Feature Leads start explicitly on Sol/xhigh.
 Task Leads in new plans use explicit GPT-6.2 Sol/xhigh startup settings. Native
-reviewers and finding integration use their GPT-6.2 Sol/xhigh profiles with a
-fixed effort. The eight logical roles include seven native profiles.
+reviewers use GPT-6.2 Sol/xhigh. Conditional finding integration runs at the
+same allocation in a separate [read-only Codex session](skills/review/references/finding-session.md).
+The task keeps the assessment and records its disposition.
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
@@ -332,8 +334,8 @@ can disclose partial bounded coverage; required Task/integration gates still
 need complete coverage. See the [review boundaries](skills/review/references/review-boundaries.md).
 Finding integration runs for overlap/conflict, authority defects, scope-sensitive
 remedies or non-trivial attribution, not merely because a risk reviewer ran.
-All-clean reports and a single clear bounded finding need no extra integrator;
-the latter still requires evidence-based triage.
+Each clear independent finding proceeds to evidence-based triage. Clean reports
+and batches with only directly eligible findings need no integrator.
 
 A correction retains the Task Lead session and creates H2 with fresh affected
 verification and explicitly carried unaffected rows.

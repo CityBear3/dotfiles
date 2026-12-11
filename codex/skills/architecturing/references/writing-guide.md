@@ -46,7 +46,7 @@ material before adding it to the Draft. Preview the proposed wording and
 structure as affected sections or a useful diff before writing, following the skill's
 [preview and write-confirmation rule](../SKILL.md#explore-validate-and-write-together).
 Do not make rereading a complete generated document the normal editing
-interaction. Connect changes back to the whole; split, merge or reorder headings
+interaction. Connect changes back to the whole; split, merge or reorder design subsections
 when helpful. Write confirmation adds no chapter-level design approval, fixed
 writing round or requirement that the engineer draft before AI can help. Honor
 an explicit request for the complete document, including final approval.

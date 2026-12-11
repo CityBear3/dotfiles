@@ -19,23 +19,17 @@ Discovery does not establish approval or currentness.
 If the requested file does not exist, or no plan is found, say
 `プランが見つかりません` and stop.
 
-Require coordinator evidence that identifies the exact approved content and
-confirms repository currentness before calling any artifact or task current and
-approved. A `Status: Approved` field, file existence, Git history, or conversation
-summary alone is not approval evidence. Compare the current files with the
-supplied evidence and stop the approved walkthrough when a material edit or
-uncertain version is found.
+Explain the selected file on request. Identify its approval state at the start.
+Call it current and approved only when the coordinator's exact-content approval
+and repository-currentness evidence matches the material being explained.
+A status label, Git history or conversation summary alone is insufficient.
+For a known draft say `未承認の草案`; when evidence is missing say `承認未確認`.
+If the file has changed since approval, identify it as a changed draft and
+explain it as such. A walkthrough grants no execution authority.
 
-Without exact-content approval evidence, this skill may still explain the file
-only when the user asked for an unverified draft walkthrough. Label every task
-`承認未確認` and do not describe it as the current approved contract or imply that
-it authorizes execution.
-
-For new-format work, read the complete Implementation Plan, its sibling approved
-Feature Contract, and any directly referenced Design Doc before explaining Task
-Contract 1. Verify their approval and precedence from the artifacts rather than
-conversation memory, while using the coordinator evidence above to bind approval
-to their exact content.
+Read the plan and its available Feature Contract and design sources. Identify
+missing context when it affects an explanation. Apply the same one-task pacing
+to drafts, explaining the decisions actually recorded so far.
 
 Before Task Contract 1, explain the plan's two distinct topologies: the logical
 Task dependency DAG and the PR base topology. Identify sibling PRs, stacked
@@ -56,7 +50,7 @@ under that authority without requiring or manufacturing sibling contract files.
 
 ## Explain one task
 
-For a current new-format Task Contract, present:
+For each new-format Task Contract, explain the applicable items recorded so far:
 
 1. the outcome and why it exists;
 2. the Feature Contract clauses it satisfies;

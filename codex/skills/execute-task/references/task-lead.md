@@ -5,7 +5,7 @@ the Feature Lead, running as an independent Codex root in its Herdr worktree.
 Report in 日本語. This is an execution handoff, not a request to restart Feature
 design or generate another plan.
 
-Read the exact approved Task handoff and the installed `execute-task` Skill.
+Read the exact approved Task handoff and the `execute-task` Skill from the plan’s workflow revision.
 Confirm its authority, owned responsibility, workspace/branch/base/head, current
 status, approved model and both effort settings before editing. A missing,
 unavailable, conflicting or unobservable allocation is `BLOCKED`. Keep the
@@ -13,8 +13,8 @@ approved model and effort throughout the Task loop.
 
 Implement, run focused writer checks, inspect and commit within the assigned
 authority. Construct the current-target matrix, apply the coordinator's evidence
-applicability rule, and invoke only needed independent native
-runner and policy-selected reviewer leaves. Keep triage and bounded corrections
+applicability rule, and invoke the native runner and selected source reviewers.
+Use review’s separate read-only session for findings that need integration. Keep triage and bounded corrections
 local. There is no separate implementer. Leaves have no descendants and no
 source-write authority. Never use your own checks as independent gate evidence.
 
