@@ -106,6 +106,23 @@ Keep a temporary runtime rejection pending until progress or availability
 evidence warrants a retry. Report exhausted recovery with the unmet obligation
 and what would allow work to resume.
 
+### Retry a sandboxed operation
+
+If an essential command fails and the evidence points to a sandbox filesystem
+or network restriction, request escalation only if the task authorizes the
+action and its effects, the role permits it and the runtime allows a request.
+Use the runtime's approval mechanism directly. Explain why access is needed
+and request only the access required to retry the same command against the
+same target. Proceed only on approval. A retry with approved access changes
+the execution conditions and is a valid recovery step.
+
+If approval is unavailable (for example, `approval_policy = "never"`) or
+denied by the user or Auto-review, do not resubmit the same request, weaken
+the sandbox or route the action through another tool or agent. Use a
+materially safer authorized alternative if one exists. Otherwise hold the
+affected step, report the restriction and what would allow resumption, and
+continue independent authorized work.
+
 ### Consume Accepted as a completed Task decision
 
 The Task-loop owner issues `Accepted` only after its required independent
