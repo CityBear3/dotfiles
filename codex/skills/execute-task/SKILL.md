@@ -199,22 +199,16 @@ No new implementer session or repeated writer handoff is needed.
 
 Apply the smallest sufficient authorized change for the verified finding or
 qualified improvement and its necessary proof. Do not bundle unrelated cleanup
-or mechanisms. Re-review corrected findings and affected coverage; do not restart
+or mechanisms. Review the correction delta; do not restart
 improvement discovery over unaffected code or add improvement-only passes after
 qualified findings are resolved and required coverage is complete.
 
 Revalidate base/head/range/status, update the matrix and run fresh affected
-verification on H2, explicitly carrying unaffected rows. Prepare the `review`
-impact map: correction files/behaviors, finding
-owners, affected perspectives and concrete evidence for each proposed
-carry-forward. Always rerun finding-owning and semantically affected reviewers;
-uncertainty means rerun. The selected policy coverage and source-review depth
-are unchanged even when only a subset needs a fresh invocation. Missing prior
-evidence cannot carry.
-
-Give rerun reviewers H1/H2, correction delta, full current range, prior
-report/triage, exact authority and current coverage matrix. `review` owns targeted/full
-traversal and carry-forward validation; do not duplicate its rules here.
+verification on H2, explicitly carrying unaffected verification rows. Give every
+assigned perspective H1/H2, the complete correction delta, full current
+range, prior reports/triage, exact authority and current verification.
+Collect each perspective's observation and each finding owner's recheck under
+[review's correction rules](../review/SKILL.md#review-the-correction-delta).
 Apply review's finding assessment to current findings, then triage the current target.
 A changed reviewed base/context, authority or shared surface invalidates all
 affected evidence and may require Feature-level re-entry. A confirmed compatible
@@ -239,8 +233,9 @@ still current. Re-entry relies on Git, authority and reports, not memory.
 Return Candidate, Accepted, BLOCKED or Escalate with exact Task/authority and
 workspace/Herdr routing identity, allocation, branch/base/merge base/head/range,
 starting/final source state, commits, changes, discipline and command evidence,
-completed matrix/raw observations, every selected perspective's report or
-explicit non-invalidation evidence, integration/triage, pending roles, attempts,
+completed matrix/raw observations, every selected perspective's report (including
+its correction-delta observation when applicable), carried evidence and its
+applicability, integration/triage, pending roles, attempts,
 concerns, any useful cross-session discovery candidates, and gaps. Keep
 evidence directly accessible; send compact result plus references, not repeated
 local transcripts.

@@ -173,8 +173,8 @@ For `Fix`, return one bounded plain-language correction handoff:
 - current planned Task PR base or integration target, verification obligations,
   and contractually required exact commands;
 - prior reviewed head `H1`, reports and triage, the complete policy-selected
-  coverage set, finding-owning perspectives and known impact for correction
-  invalidation; do not require every selected reviewer to rerun automatically;
+  coverage set, the roles owning the corrected findings and the conditions
+  those roles must recheck;
 - observed prior attempts, concerns, and gaps.
 
 Bound Fix to the smallest sufficient change for the verified owned problem or
@@ -237,11 +237,10 @@ An authorized coordinator-managed `Fix` does not need another approval when it
 remains within scope. A Task PR fix still requires bounded implementation, a
 single correction commit and new head `H2`, a current-target Verification Matrix
 and fresh affected verification with explicit carry-forward for unaffected rows
-under the coordinator's applicability rule. The owner supplies review's impact map;
-finding owners and affected perspectives rerun, while other prior clean
-evidence needs concrete non-invalidation reasons. Uncertainty means rerun.
-Rerun reviewers receive prior evidence, the `H1..H2` delta, and full
-`base..H2` access. `review` owns correction-review scope and escalation; this
+under the coordinator's applicability rule. Every assigned perspective receives
+the `H1..H2` delta, prior evidence and full `base..H2` access; finding owners
+also recheck their original findings. [Review](../review/SKILL.md#review-the-correction-delta)
+owns correction-review scope and escalation; this
 skill authorizes the bounded fix but does not redefine traversal. An integration
 finding routes to its owning Task Contract, invalidates affected descendants
 through both topologies, and then requires fresh affected task and integration

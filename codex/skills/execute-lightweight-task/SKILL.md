@@ -127,18 +127,16 @@ route it through execute-plan or create planned cache artifacts.
 
 Apply the smallest sufficient authorized change for the verified finding or
 qualified improvement and its necessary proof. Do not bundle unrelated cleanup
-or mechanisms. Re-review corrected findings and affected coverage; do not restart
+or mechanisms. Review the correction delta; do not restart
 improvement discovery over unaffected code or add improvement-only passes after
 qualified findings are resolved and required coverage is complete.
 
 Update the matrix, run fresh affected rows and explicitly carry unaffected
-verification under the coordinator's applicability rule. Supply `review` the H1..H2
-delta, full current target, prior reports/triage and explicit impact map.
-Rerun finding owners and affected perspectives; carry other coverage only with
-concrete non-invalidation evidence. Uncertainty requires rerun. The selected
-policy, including source-review depth, remains intact; only fresh invocation
-breadth may shrink. The focused reviewer normally reruns because it owns the
-corrected finding or changed behavior. Let review own traversal and finding assessment.
+verification under the coordinator's applicability rule. Give the single focused
+reviewer the complete H1..H2 delta, full current target and prior reports/triage.
+It rechecks the original findings and reports an observation for every
+perspective, including why an inspected change has no impact. Apply
+[review's correction rules](../review/SKILL.md#review-the-correction-delta).
 
 Stop repeated correction without progress with its attempts and gap. Re-entry
 requires direct Git/authority validation, attributable edits/commits and no

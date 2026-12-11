@@ -331,7 +331,7 @@ require every suggested pattern, and research does not grant broader scope.
 Every mode evaluates worthwhile implementation improvements within the contract,
 project rules and approved scope. Concrete benefits must justify change,
 complexity and verification cost; qualifying Should Improve findings enter normal
-triage and authorized correction. Correction review follows affected coverage
+triage and authorized correction. Correction review starts at the changed delta
 without restarting improvement discovery over unaffected code. Source reviews
 can disclose partial bounded coverage; required Task/integration gates still
 need complete coverage. See the [review boundaries](skills/review/references/review-boundaries.md).
@@ -343,9 +343,10 @@ sessions.
 
 A correction retains the Task Lead session and creates H2 with fresh affected
 verification and explicitly carried unaffected rows.
-Finding-owning and affected reviewers rerun; prior clean coverage carries only
-with exact prior reports/heads and concrete non-invalidation reasons. Uncertain
-impact reruns. Carried evidence is never represented as a new-head inspection.
+Every source-review perspective inspects the delta from the last reviewed target
+and records its effect or why it has no impact. The original finding owner also
+checks that the correction resolves it. Lightweight review covers all perspectives
+in one assignment. See [correction review](skills/review/SKILL.md#review-the-correction-delta).
 
 Task results carry exact Git/authority and independent gate evidence or direct
 references. Herdr readiness/lifecycle, terminal output, agent identity and

@@ -288,11 +288,9 @@ Task-local corrections stay in the existing Task Lead session; only integration,
 feedback re-entry and cross-Task effects need Feature coordination. Require a
 bounded correction commit H2, current matrix and fresh affected verification
 with explicitly carried unaffected rows under the coordinator's applicability
-rule, then
-finding-owner/affected-perspective reruns with explicit non-invalidation
-evidence for any carried coverage. `review` owns
-correction-review scope and escalation; pass its required correction evidence
-without restating traversal rules here.
+rule. Require a delta observation from every assigned perspective and a
+resolution check from each finding owner, following the
+[correction review](../review/SKILL.md#review-the-correction-delta).
 
 When the same concrete problem repeats without progress, or the next action would
 repeat an observed failed correction, stop and return the attempt evidence. Do
