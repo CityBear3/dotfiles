@@ -42,6 +42,10 @@ codex exec --sandbox read-only --model gpt-6.2-sol \
   --json resume "$thread_id" -
 ```
 
+For a standalone review of explicitly named files outside Git, start in their
+agreed workspace and add `--skip-git-repo-check` to both commands. Bind the
+handoff and the returned evidence to the file paths and content fingerprints.
+
 The task owner saves the returned assessment outside the thread in its existing
 durable task record. If no such record exists, use a task-scoped report in
 the ignored workspace area (for example, `.work/<task>/finding-assessments.md`).

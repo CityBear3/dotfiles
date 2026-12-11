@@ -31,6 +31,10 @@ Read the plan and its available Feature Contract and design sources. Identify
 missing context when it affects an explanation. Apply the same one-task pacing
 to drafts, explaining the decisions actually recorded so far.
 
+If a draft lists work items without Task Contracts or topology, explain the
+first listed item immediately and wait for `次へ`. Include the following
+orientation only to the extent the plan defines it.
+
 Before Task Contract 1, explain the plan's two distinct topologies: the logical
 Task dependency DAG and the PR base topology. Identify sibling PRs, stacked
 chains, any fan-in linearization, tasks allowed to produce a candidate before
