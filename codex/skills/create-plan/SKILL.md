@@ -280,14 +280,13 @@ within existing implementation authority may be corrected without per-item
 approval. Broader coverage never grants new design or scope authority.
 
 When assigning API reviews, distinguish communication API contracts from
-function/type API contracts, including non-public module boundaries. Separately
-consider behavioral responsibilities/guarantees when operation meaning,
-invariants, state transitions or responsibility boundaries change. Use the
-[risk perspective guidance](../review/references/risk-perspectives.md) for
-selection and boundaries with specification, architecture and robustness.
-Consider security/trust boundaries when the change affects authentication,
-authorization, untrusted input, sensitive data, privileges, dependencies or
-memory safety. Bind the actual review authorization, protected assets, entry
+function/type API contracts, including non-public module boundaries. Ask the
+behavioral reviewer to trace operation meaning, invariants, state transitions
+and responsibility boundaries. Use the
+[risk perspective guidance](../review/references/risk-perspectives.md) to
+distinguish these assignments from specification, architecture and robustness. Ask the
+security reviewer to inspect the actual trust surface. Bind the review
+authorization, protected assets, entry
 points, trust boundaries and realistic attacker capabilities, with read-only
 source-review evidence and stop conditions from that same reference. This
 perspective alone requires neither Daybreak nor executable exploitation proof.

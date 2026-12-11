@@ -217,8 +217,8 @@ Feature Lead (Sol, visible Herdr tab)
   |
   +-- named Task server --> Task session A / worktree A
   |               +-- native verification-runner
-  |               +-- native spec + implementation-quality review
-  |               +-- conditional native risk reviewer
+  |               +-- native spec, implementation-quality and design-alignment reviews
+  |               +-- native risk reviewer for each of the nine perspectives
   |               `-- on-demand independent finding session
   |
   `-- same Task server ---> Task session B / worktree B
@@ -249,7 +249,7 @@ use GPT-6.2 Astra/xhigh. The task keeps each assessment and records its own disp
 | implementation-quality-reviewer | GPT-6.2 Sol/xhigh | Implementation and test quality |
 | risk-reviewer | GPT-6.2 Sol/xhigh | One selected risk perspective per invocation |
 | finding-integrator | GPT-6.2 Astra/xhigh | Read-only challenge of every source finding |
-| design-alignment-reviewer | GPT-6.2 Sol/xhigh | Composed/shared-boundary authority |
+| design-alignment-reviewer | GPT-6.2 Sol/xhigh | Design authority for the assigned target |
 
 Risk review distinguishes communication API contracts, function/type API
 contracts (including module boundaries), behavioral responsibilities/guarantees,
@@ -258,9 +258,10 @@ operation's meaning, invariants and state transitions in business applications
 or infrastructure. Security review traces realistic threats across protection
 boundaries in code the user owns or is authorized to have reviewed; it is
 read-only, does not require exploitation proof or Daybreak merely to select the
-perspective, and reports any restricted or unverified coverage. Each selected
-perspective uses a separate invocation of the same `risk-reviewer`; these are
-not additional native profiles or mandatory reviews for every change. See
+perspective, and reports any restricted or unverified coverage. Planned and
+standalone reviews assign each risk perspective to its own invocation of the
+same `risk-reviewer` by default. The lightweight reviewer covers the same
+perspectives in one assignment. See
 [risk perspective guidance](skills/review/references/risk-perspectives.md).
 
 New plans record the fixed role allocations for engineer confirmation at plan

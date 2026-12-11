@@ -117,7 +117,9 @@ results and this stack are current.
   reviewer traces a malformed argument from its caller to the returned error.
   The recovery reviewer checks what the CLI has written when parsing fails.
 - **Integration review:** Cover the same perspectives on the composed
-  compatibility journey. Design alignment checks the library/CLI boundary
+  compatibility journey. The specification reviewer checks that named obligation
+  against the exact composition, accepted Task inputs and integration verification.
+  Design alignment checks the library/CLI boundary
   against the approved responsibility split. The communication reviewer checks
   the actual process boundary for an exposed protocol and cites the inspected
   entry points if none exists. Record each perspective's result or evidence
@@ -129,8 +131,9 @@ results and this stack are current.
 - **Residual risk:** No exhaustive grammar fuzzing.
 - **Runtime admission and order:** Schedule ready Task 1 and Task 2 candidates
   in deterministic order in separate worktrees, then their Task gates, Task 3,
-  and integration review. Keep a runtime-rejected role pending in that order and
-  retry after progress without reducing reviewer breadth. Phase gates keep
+  and integration review. Within each review gate in this plan, use the
+  per-task role order above, then the nine perspectives in their linked list
+  order. Retry pending roles in that order after progress. Phase gates keep
   implementation, verification, findings integration, triage, and correction
   ordered; independent reviewers may run only after verifier `PASS`.
 - **Acceptance:** Keep artifact-applicable findings with concrete evidence and

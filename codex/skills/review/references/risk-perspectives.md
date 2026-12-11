@@ -37,8 +37,8 @@ or hypothetical consumers as requirements.
 
 ## Behavioral responsibilities/guarantees — 振る舞いの責任と保証
 
-Select this perspective when operation meaning, invariants, state transitions
-or responsibility boundaries change. It applies to business applications and
+Inspect the target for changes to operation meaning, invariants, state transitions
+or responsibility boundaries. This applies to business applications and
 infrastructure such as runtimes, parsers and storage components.
 
 From the supplied specification or approved design, identify what an operation
@@ -65,10 +65,10 @@ Do not invent a domain layer, new state machine or ideal responsibility placemen
 
 ## Security/trust boundaries — セキュリティと信頼境界
 
-Select this perspective when the change affects authentication, authorization,
-untrusted inputs, secrets or sensitive data, process permissions, dependencies,
-or memory-safety boundaries such as `unsafe` and FFI. Select from the actual
-surface and threat model, not merely because an API or dependency exists.
+Inspect whether the target affects authentication, authorization, untrusted
+inputs, sensitive data, process permissions, dependencies or memory-safety
+boundaries such as `unsafe` and FFI. Ground the outcome in the actual surface
+and threat model.
 
 The handoff identifies the code the user owns or is authorized to have reviewed,
 the bounded target and relevant surrounding sources, protected assets, entry
