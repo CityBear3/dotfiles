@@ -1,23 +1,25 @@
 # Run an independent finding assessment
 
-The review owner starts one read-only Codex session on demand when findings
-meet the integration criteria in [review](../SKILL.md#integrate-conditionally).
-Group related findings for the same verified target. Native source reviewers
-finish their reports before ordinary integration.
+The review owner uses [review's grouping rule](../SKILL.md#challenge-every-source-finding)
+to assign each independently testable finding to a fresh read-only Codex thread.
+A joint session receives all original claims whose evidence needs comparison.
 
 ## Hand off the evidence
 
 Give the session the exact checkout and base/head or verified snapshot, the
 applicable requirements and design sources, the review policy and boundaries,
-the full relevant reports, verification observations, and the question that
-needs reconciliation. Include prior assessments and the change since their
-target when relevant. Provide readable source paths and the instructions from
+the original text and source reference for each assigned finding, its supporting
+observations, and the question to test. Make the underlying reports and
+sources accessible. Keep unrelated findings and the writer's reasoning out of
+the handoff. Include prior assessments and the change since their target when
+rechecking. Provide readable source paths and the instructions from
 the approved `finding-integrator.toml` profile
 (installed under `${CODEX_HOME:-$HOME/.codex}/agents/` for the current bundle). A fresh root does not inherit
 the role or the writer's conversation.
 
-The reviewer checks the target, tests each disputed claim against the source,
-and returns supporting evidence, counterevidence or a specific evidence gap.
+The reviewer checks the target, tries to disprove each assigned claim against
+the source, and returns support, counterevidence or a specific evidence gap
+for each original finding, even if multiple claims share one observation.
 Assess the problem and the suggested remedy separately. The reviewer supplies
 evidence to the task and has no authority to accept a fix or change a file.
 
@@ -50,17 +52,18 @@ The task owner saves the returned assessment outside the thread in its existing
 durable task record. If no such record exists, use a task-scoped report in
 the ignored workspace area (for example, `.work/<task>/finding-assessments.md`).
 Keep earlier assessments when appending a new target or decision.
-Bind it to the target, original findings and sources. Record support,
+Bind each result to the target, original finding and source. Record support,
 counterevidence and unresolved questions even if no finding survives. The
 task owner then uses [receiving-code-review](../../receiving-code-review/SKILL.md)
-and records its own Fix, Push back or Escalate decision and rationale alongside
-the assessment. For an integration or standalone review, the calling owner
-retains the report under that review's scope and authority.
+and records its own Fix, Push back or Escalate decision and rationale for each
+original finding alongside the assessment. For an integration or standalone
+review, the calling owner retains the report under that review's scope and authority.
 
 Finish the session when the report and any immediate clarifications have been
-captured. Keep the task evidence available after the process exits. A correction,
-new target or later batch starts a fresh session only if integration is needed;
-pass the prior record and the relevant delta. Recheck target identity before
-using any result. On interruption, reconcile the exact invocation and any
+captured. Keep the task evidence available after the process exits. Start a fresh
+thread for a different finding or later batch. On a corrected target, start
+fresh threads for findings that need rechecking, with their prior records and
+the relevant delta. Recheck target identity before using any result.
+On interruption, reconcile the exact invocation and any
 completed report before retrying. A missing or stale report leaves the
 affected assessment pending.

@@ -128,9 +128,10 @@ results and this stack are current.
   failure model is leaked decisions or inconsistent guarantees across entry
   points; evidence is a concrete path and resulting contract violation; stop
   condition is a verified issue or bounded inspection with no finding.
-- **Conditional integration:** Use `finding-integrator` for overlap/conflict,
-  authority defects, scope-sensitive remedies or non-trivial attribution. No
-  integrator for clean reports or findings that each qualify for direct triage. Prioritize authority-defect evidence before unstarted review.
+- **Finding assessment:** Challenge every finding in a fresh read-only session.
+  Compare duplicates or conflicting claims together when they depend on the
+  same evidence. Record the result and task decision for each original finding.
+  Skip finding sessions for clean reports. Prioritize authority-defect evidence before unstarted review.
 - **Skipped perspectives:** Skip architecture and performance because approved
   ownership and measured hot paths do not change; skip communication API
   contracts because no wire or messaging contract changes; skip
@@ -167,8 +168,8 @@ authorizes execution, a separate Sol/xhigh Feature Lead coordinates this plan.
 | design-alignment-reviewer | gpt-6.2-sol | xhigh |
 
 Tasks 1–3 use the Task Lead allocation above. Each Task uses the listed native
-profiles for verification and source review. Conditional finding integration
-runs in its own read-only Codex session.
+profiles for verification and source review. The task dispatches read-only
+finding sessions using the assessment policy above.
 
 Native checks use the fixed profiles above. Each independent Task root receives
 the approved workflow’s `execute-task/references/task-lead.md` contract and explicit model,

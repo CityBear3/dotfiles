@@ -237,9 +237,8 @@ native leaf has empty inherited history and no descendants.
 The default for `codex` is GPT-6.2 Astra with `xhigh` effort in both normal
 and Plan mode. New planned Feature Leads start explicitly on Sol/xhigh.
 Task Leads in new plans use explicit GPT-6.2 Sol/xhigh startup settings. Native
-reviewers use GPT-6.2 Sol/xhigh. Conditional finding integration runs at the
-same allocation in a separate [read-only Codex session](skills/review/references/finding-session.md).
-The task keeps the assessment and records its disposition.
+reviewers and independent [finding sessions](skills/review/references/finding-session.md)
+use GPT-6.2 Sol/xhigh. The task keeps each assessment and records its own disposition.
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
@@ -249,7 +248,7 @@ The task keeps the assessment and records its disposition.
 | spec-reviewer | GPT-6.2 Sol/xhigh | Planned contract compliance |
 | implementation-quality-reviewer | GPT-6.2 Sol/xhigh | Implementation and test quality |
 | risk-reviewer | GPT-6.2 Sol/xhigh | One selected risk perspective per invocation |
-| finding-integrator | GPT-6.2 Sol/xhigh | Conditional complex/conflicting findings |
+| finding-integrator | GPT-6.2 Sol/xhigh | Read-only challenge of every source finding |
 | design-alignment-reviewer | GPT-6.2 Sol/xhigh | Composed/shared-boundary authority |
 
 Risk review distinguishes communication API contracts, function/type API
@@ -310,7 +309,7 @@ every applicable perspective, and eligible lightweight work uses `focused` +
 `deep`. The [depth contract](skills/review/references/review-depth.md) guides
 premise checks, concrete paths, counterexamples and disconfirming evidence
 within each source reviewer's assignment. Depth does not change model effort,
-reviewer count, finding thresholds, integration triggers or triage authority.
+source reviewer count, finding thresholds, assessment coverage or triage authority.
 Existing approved policies retain their meaning: old `mode: deep` still names
 broad coverage, and missing depth is not an automatic upgrade. Reused evidence
 must actually support the receiving policy's depth without relabeling old reports.
@@ -332,10 +331,11 @@ triage and authorized correction. Correction review follows affected coverage
 without restarting improvement discovery over unaffected code. Source reviews
 can disclose partial bounded coverage; required Task/integration gates still
 need complete coverage. See the [review boundaries](skills/review/references/review-boundaries.md).
-Finding integration runs for overlap/conflict, authority defects, scope-sensitive
-remedies or non-trivial attribution, not merely because a risk reviewer ran.
-Each clear independent finding proceeds to evidence-based triage. Clean reports
-and batches with only directly eligible findings need no integrator.
+Every independently testable finding gets a fresh read-only Codex session.
+Only claims that need joint comparison, such as duplicate reports of one defect
+or conflicting claims about the same behavior, share a session. Each original
+finding gets its own assessment and task decision. Clean reviews start no finding
+sessions.
 
 A correction retains the Task Lead session and creates H2 with fresh affected
 verification and explicitly carried unaffected rows.

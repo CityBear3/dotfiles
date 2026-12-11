@@ -80,7 +80,7 @@ resolved Push back without materially new evidence. Finish the loop when
 required coverage is complete and qualified findings are resolved.
 
 This source-investigation instruction does not turn finding integration or
-triage into another source review. Integration reconciles supplied findings
-only when its existing triggers apply; triage independently decides problem and
+triage into another source review. Assessment challenges every supplied finding;
+triage independently decides problem and
 remedy validity, proportionality and authority. Their criteria and final action
 ownership remain unchanged.

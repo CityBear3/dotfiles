@@ -8,8 +8,8 @@ description: Independently review a verified Task or integration target, or a us
 Remain read-only. Do not edit source/Git/authority, triage, authorize corrections
 or advance phases. Planned Task review belongs to its independent Task Lead;
 Feature Lead owns lightweight, integration-only and standalone review. Selected
-source reviewers are native leaves. The owner launches a separate read-only
-Codex session for conditional finding integration.
+source reviewers are native leaves. The owner dispatches independent read-only
+Codex sessions to challenge every source finding before task triage.
 
 If you are already a dispatched reviewer, apply only your supplied perspective,
 current-target checks, correction scope, finding threshold and leaf report.
@@ -75,7 +75,7 @@ alignment perspectives. Record reasons and limitations. Label every result
 the coordinator's mapping of actual authority, coverage, independence and
 allocations; preserve the original report and record applicability separately.
 An explicit no-agent standalone request permits sequential lead perspectives
-and conditional integration, with no claim of independent evidence.
+and sequential assessment of each finding, with no claim of independent evidence.
 For a new standalone review, use `deep` source-review depth within the requested
 bounds unless explicitly narrowed. This does not impose planned Task coverage.
 
@@ -93,7 +93,7 @@ selects how each source reviewer investigates its assigned perspective. New
 planned policy defaults to `adaptive` + `deep`; eligible lightweight policy uses
 `focused` + `deep`. Read [source-review depth](references/review-depth.md) and
 pass it to source reviewers. Depth does not change role ownership, allocations,
-finding thresholds, integration triggers, triage authority or correction scope.
+finding thresholds, assessment coverage, triage authority or correction scope.
 An old approved `mode: deep` still means its original broad coverage; do not
 reinterpret it as depth or silently add depth to an existing approved policy.
 
@@ -144,7 +144,7 @@ local change. Integration runs only its named required/triggered roles.
 Policy fixes coverage mode, source-review depth and rationale, Task and
 integration coverage, required and conditional perspectives/triggers, skipped
 perspectives/reasons, allocations,
-pending order, integration triggers, correction invalidation, residual risk
+pending order, per-finding assessment, correction invalidation, residual risk
 and Acceptance threshold before implementation. A newly discovered material
 risk outside policy returns BLOCKED for owner policy/design resolution; do not
 silently select more roles or weaken coverage. No model promotion or fallback.
@@ -251,36 +251,29 @@ correction by itself. Preserve an
 evidence-backed authority-gap claim separately for priority integration;
 do not invent a code finding or quietly change the design.
 
-## Integrate conditionally
+## Challenge every source finding
 
-Run the single read-only `finding-integrator` only when source findings need
-reconciliation: potential overlap across reports; factual/authority/severity/
-origin/remedy conflict; alleged Design/Feature/Task authority defect;
-scope-sensitive/shared-interface remedy; or non-trivial reproduction/origin
-attribution. Any finding not safely eligible for direct triage requires its
-concrete integration reason, not automatic invocation because review ran.
+For ordinary findings, wait for all selected source reviews. Account for every
+original finding, including clear findings from a single reviewer. With zero findings, start no
+assessment session. For each independently testable finding, start a fresh
+[read-only finding session](references/finding-session.md). Independent
+sessions may run in parallel. Group findings from the same task and target
+only when their evidence must be compared to answer the same question, as
+with duplicate reports of one defect or conflicting claims about one behavior.
+A shared file, reviewer or commit alone does not establish that connection.
+Keep a result for each original finding, including duplicates and rejected claims.
 
-Assess eligibility per finding after checking for interactions across reports.
-Send each clear, independently supported finding with exact authority, known
-origin, bounded remedy and no integration trigger directly to
-`receiving-code-review`. Record its eligibility alongside the original report.
-Launch no integrator for clean reports or when all findings qualify for direct
-triage. For findings that need reconciliation, use the
-[independent finding session](references/finding-session.md). Preserve both
-direct and integrated evidence in mixed batches.
-
-For ordinary findings, wait for all selected reviewers to finish, then integrate
-complete relevant reports once if needed. For an authority-defect claim, pause
+For an authority-defect claim, pause
 only unstarted reviewers and prioritize integration of that claim; preserve
 already-running read-only reports. A confirmed missing, contradictory or
 materially ambiguous Design Doc returns FINDINGS immediately with authority
 evidence and paused queue for Design Escalation. Do not start correction or the
 paused queue. If the claim is rejected or becomes a local issue, resume the
-queue and reevaluate integration triggers on the complete reports; do not
-unconditionally add another integrator turn.
+queue. Retain its assessment and cover all remaining findings. If later evidence
+changes the same question, include the prior assessment in a fresh joint check.
 
-Supply exact unchanged target, full relevant reports, directly readable
-authority, Review context/policy, raw observations, prior triage and relevant
+Supply the exact unchanged target, the assigned original findings, directly
+readable authority, Review context/policy, raw observations, prior triage and relevant
 origin history. The integrator first checks evidence and finding eligibility,
 deduplicates and resolves contradictions without inventing issues. It assesses problem
 validity, remedy necessity/proportionality, origin, scope owner and design
@@ -300,7 +293,7 @@ inspected; context/policy, effective source-review depth and standalone
 limitations; current verification evidence; selected perspectives/allocations,
 reports, pending order and
 interruption evidence; coverage map including original heads and reasons for
-carried evidence; integration trigger/result or direct-triage eligibility;
+carried evidence; each original finding and its recorded assessment;
 findings, separate authority/policy gaps, concerns, any useful cross-session
 discovery candidates and exact re-entry conditions.
 
@@ -308,8 +301,8 @@ discovery candidates and exact re-entry conditions.
   fresh or explicitly non-invalidated,
   no unexplained source state exists, verification is current, and no policy,
   design or evidence gap remains.
-- FINDINGS: complete source findings with the required integration evidence
-  or explicit direct-triage eligibility for each finding; priority authority escalation includes
+- FINDINGS: complete source findings with an assessment for each reported item;
+  priority authority escalation includes
   the paused queue. Triage remains with receiving-code-review.
 - BLOCKED (owning Task/integration review): stale target, missing required
   coverage/input, policy conflict, unavailable

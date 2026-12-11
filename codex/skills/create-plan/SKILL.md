@@ -302,14 +302,12 @@ For every mode, name explicitly skipped perspectives and why they are
 inapplicable. `Comprehensive` means broad applicable coverage, not every configured
 reviewer.
 
-Record conditional `finding-integrator` use for overlapping/conflicting
-findings, authority defects, scope-sensitive remedies or non-trivial
-reproduction/origin. Use review’s independent session for triggered findings.
-Directly triage each independently supported finding without a trigger.
-Ordinary required integration uses complete reports after reviewer completion.
-An authority-defect claim pauses unstarted reviewers for priority integration;
-a confirmed Design Doc defect returns to the engineer before queued review or
-correction. A risk perspective alone does not trigger integration.
+Record [review's per-finding assessment](../review/SKILL.md#challenge-every-source-finding)
+for every source finding. Each independently testable finding gets a fresh
+read-only session. Claims requiring joint comparison share a session and keep
+their individual results. The task records and decides each disposition. Clean
+reports require no finding session. Preserve priority assessment of authority
+defects before unstarted review or correction.
 
 Record:
 
@@ -322,7 +320,7 @@ Record:
 - **Explicitly skipped perspectives and reasons**
 - **Residual risk**
 - **Deterministic reviewer order under runtime admission**
-- **Findings-only integration and Design Escalation priority**
+- **Assessment of every finding and Design Escalation priority**
 - **Acceptance threshold**
 
 Runtime admission does not change Review selection. Record the deterministic

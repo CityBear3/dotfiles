@@ -14,7 +14,7 @@ approved model and effort throughout the Task loop.
 Implement, run focused writer checks, inspect and commit within the assigned
 authority. Construct the current-target matrix, apply the coordinator's evidence
 applicability rule, and invoke the native runner and selected source reviewers.
-Use review’s separate read-only session for findings that need integration. Keep triage and bounded corrections
+Use review's independent finding sessions for every source finding. Keep triage and bounded corrections
 local. There is no separate implementer. Leaves have no descendants and no
 source-write authority. Never use your own checks as independent gate evidence.
 

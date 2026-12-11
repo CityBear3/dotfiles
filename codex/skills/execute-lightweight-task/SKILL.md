@@ -23,8 +23,8 @@ untracked state; commit intent and message authority; verification obligations;
 and any attributable prior commits, reports, pending leaves, findings and
 re-entry state. Fix exact files/commands only when contractually significant.
 
-The runner is GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh, and conditional
-finding-integrator GPT-6.2 Sol/xhigh in a separate read-only session. Resolve
+The runner is GPT-6 Luna/low, focused-reviewer GPT-6.2 Sol/xhigh, and
+finding-integrator GPT-6.2 Sol/xhigh in independent read-only sessions. Resolve
 effective bindings before the first edit.
 Feature Lead remains on its session defaults. No runtime promotion or fallback.
 
@@ -101,8 +101,8 @@ Require independent gates; writer self-checks, lead prose or unmapped standalone
 results cannot replace them. Rejected native spawns stay pending in order, and leaves
 never spawn descendants. Keep source edits separate from active checks.
 
-For FINDINGS, retain each assessment in the task record or record that
-finding’s direct-triage eligibility. Apply
+For FINDINGS, retain the independent assessment for each original finding
+in the task record. Apply
 `receiving-code-review` for Fix/Push back/Escalate. Correct only bounded
 authorized Fix items, preserve justified Push back and non-blocking independent
 out-of-scope concerns, and immediately return user-owned authority defects.
@@ -137,7 +137,7 @@ Rerun finding owners and affected perspectives; carry other coverage only with
 concrete non-invalidation evidence. Uncertainty requires rerun. The selected
 policy, including source-review depth, remains intact; only fresh invocation
 breadth may shrink. The focused reviewer normally reruns because it owns the
-corrected finding or changed behavior. Let review own traversal and conditional integration.
+corrected finding or changed behavior. Let review own traversal and finding assessment.
 
 Stop repeated correction without progress with its attempts and gap. Re-entry
 requires direct Git/authority validation, attributable edits/commits and no

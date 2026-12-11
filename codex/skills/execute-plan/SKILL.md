@@ -135,7 +135,7 @@ optional cache references only when useful. Keep sources directly readable and
 omit unrelated conversation or unchanged unassigned prose. Each new Task
 session starts without inherited Feature conversation.
 
-The Task Lead implements and owns native runner/reviewer dispatch and conditional independent finding sessions,
+The Task Lead implements and owns native runner/reviewer dispatch and independent finding assessments,
 triage and bounded correction. Do not start a separate implementer, build
 routine Task matrices, or relay each local transition through the Feature Lead.
 Native admission is local to each session; preserve selected pending work and
