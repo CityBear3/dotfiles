@@ -147,17 +147,17 @@ results and this stack are current.
 ## Model and session allocations
 
 Plan approval confirms these Task and check allocations. Once the engineer
-authorizes execution, a separate Sol/xhigh Feature Lead coordinates this plan.
+authorizes execution, a separate Astra/xhigh Feature Lead coordinates this plan.
 
 | Role | Model | Effort |
 | --- | --- | --- |
-| Task Lead | gpt-6.2-sol | xhigh |
+| Task Lead | gpt-6.3-astra | high |
 | verification-runner | gpt-6-luna | low |
-| spec-reviewer | gpt-6.2-sol | xhigh |
-| implementation-quality-reviewer | gpt-6.2-sol | xhigh |
-| risk-reviewer | gpt-6.2-sol | xhigh |
+| spec-reviewer | gpt-6.3-astra | high |
+| implementation-quality-reviewer | gpt-6.3-astra | high |
+| risk-reviewer | gpt-6.3-astra | high |
 | finding-integrator | gpt-6.3-astra | xhigh |
-| design-alignment-reviewer | gpt-6.2-sol | xhigh |
+| design-alignment-reviewer | gpt-6.3-astra | high |
 
 Tasks 1–3 use the Task Lead allocation above. Each Task uses the listed native
 profiles for verification and source review. The task dispatches read-only

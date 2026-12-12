@@ -16,7 +16,7 @@
   pending and retry after progress without weakening selected gates.
 - Fix Task-session and leaf model/effort allocations before execution; the
   engineer confirms planned allocations at Implementation Plan approval.
-  New planned work starts a separate Sol/xhigh Feature Lead. Lightweight work
+  New planned work starts a separate Astra/xhigh Feature Lead. Lightweight work
   keeps the initiating session and its defaults. No runtime promotion or fallback.
 - Keep verification mechanical and independent review mandatory for Task
   Acceptance. Apply [review's per-finding assessment](../../review/SKILL.md#challenge-every-source-finding)

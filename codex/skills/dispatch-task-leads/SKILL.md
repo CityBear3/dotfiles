@@ -41,9 +41,9 @@ Pass native Codex arguments after Herdr's `--`. For a Task in a new plan, use:
 
 ~~~sh
 herdr --session <task-server> agent start <task-agent-name> --kind codex --pane <validated-task-lead-pane> -- \
-  --cd <absolute-task-worktree> --model gpt-6.2-sol \
-  -c 'model_reasoning_effort="xhigh"' \
-  -c 'plan_mode_reasoning_effort="xhigh"'
+  --cd <absolute-task-worktree> --model gpt-6.3-astra \
+  -c 'model_reasoning_effort="high"' \
+  -c 'plan_mode_reasoning_effort="high"'
 ~~~
 
 For a previously approved plan, use its recorded model and both effort settings.

@@ -1,23 +1,23 @@
 # Plan-time role allocation
 
-Use these fixed allocations for new plans. Every Task Lead runs GPT-6.2 Sol at
-`xhigh` in both normal and Plan mode. Keep the required quality and Acceptance
+Use these fixed allocations for new plans. Every Task Lead runs GPT-6.3 Astra at
+`high` in both normal and Plan mode. Keep the required quality and Acceptance
 criteria for each Task.
 
 | Role | Model | Effort | Binding |
 | --- | --- | --- | --- |
-| Task Lead | `gpt-6.2-sol` | `xhigh` | Explicit independent Codex startup |
+| Task Lead | `gpt-6.3-astra` | `high` | Explicit independent Codex startup |
 | verification-runner | `gpt-6-luna` | `low` | Native profile |
-| focused-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile; lightweight |
-| spec-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
-| implementation-quality-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
-| risk-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile; one perspective |
+| focused-reviewer | `gpt-6.3-astra` | `high` | Native profile; lightweight |
+| spec-reviewer | `gpt-6.3-astra` | `high` | Native profile |
+| implementation-quality-reviewer | `gpt-6.3-astra` | `high` | Native profile |
+| risk-reviewer | `gpt-6.3-astra` | `high` | Native profile; one perspective |
 | finding-integrator | `gpt-6.3-astra` | `xhigh` | Independent read-only Codex session with the finding-integrator role instructions |
-| design-alignment-reviewer | `gpt-6.2-sol` | `xhigh` | Native profile |
+| design-alignment-reviewer | `gpt-6.3-astra` | `high` | Native profile |
 
-The workflow binds the new planned Feature Lead to a separate GPT-6.2 Sol/xhigh
-root at handoff. The [design and planning session](../../agentic-engineering-workflow/references/planned.md#use-approval-gates-on-the-planned-path)
-uses GPT-6.3 Astra/xhigh in both normal and Plan mode.
+The workflow binds the new planned Feature Lead to a separate root at handoff.
+Both the [design and planning session](../../agentic-engineering-workflow/references/planned.md#use-approval-gates-on-the-planned-path)
+and the Feature Lead use GPT-6.3 Astra/xhigh in both normal and Plan mode.
 Record the fixed Task and check table
 once and reference each Task's effective Task Lead and selected-leaf allocations.
 Use repository evidence about implementation, verification and correction to
