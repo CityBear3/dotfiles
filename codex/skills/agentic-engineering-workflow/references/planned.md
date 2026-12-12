@@ -10,7 +10,7 @@ history or artifact existence.
 
 For an approved or in-flight plan, follow its
 [original workflow](#continue-an-eligible-legacy-plan) and recorded allocations.
-Keep its executing Sol Feature Lead available. New defaults do not apply.
+Keep its existing Feature Lead session available. New defaults do not apply.
 
 For new work, start design and planning on GPT-6.3 Astra with `xhigh` effort
 in both normal and Plan mode. Before plan approval, resume in the original
@@ -250,9 +250,10 @@ history-rewriting, external, publication, merge, or cleanup action. Preserve the
 observed state and stop at the applicable authority or correction boundary.
 
 Once both gates hold, the initiating Astra session follows the
-[Feature Lead handoff](feature-lead-handoff.md) to start or resume one visible
-Sol session. Pass exact authority paths and approval/currentness evidence, applicable Feature
-Contract clauses and Task Contracts, Review context, complete policy,
+[Feature Lead handoff](feature-lead-handoff.md) to start or resume a separate,
+visible Astra/xhigh Feature Lead session. Pass exact authority paths and
+approval/currentness evidence, applicable Feature Contract clauses and Task
+Contracts, Review context, complete policy,
 coordination workspace, Task DAG, PR topology, task workspace rules, retained
 decisions, the explicit execution-start authorization, and any promoted
 unaccepted range to `execute-plan`. Apply [discovery-sharing.md](discovery-sharing.md) only when another independent

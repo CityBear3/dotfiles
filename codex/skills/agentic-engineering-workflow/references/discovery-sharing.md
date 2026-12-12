@@ -16,8 +16,8 @@ to identify the source and decide whether the finding still applies. Changed
 sources or assumptions and contradictory observations require rechecking;
 reuse is navigation, not a prohibition on searching again.
 
-Only the current owner writes the cache. Astra transfers it to Sol with the
-approved plan. Task Leads and leaves may return useful
+Only the current owner writes the cache. The planning session transfers it to
+the Feature Lead with the approved plan. Task Leads and leaves may return useful
 cross-session findings for inclusion instead of editing the file. Pass only
 relevant entries or directly readable references to consumers. Do not require
 cache creation, an empty file, a lookup before every search, or a cache-miss

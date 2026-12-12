@@ -41,9 +41,9 @@ chains, any fan-in linearization, tasks allowed to produce a candidate before
 their final base exists, concurrency exclusions, and integration-only
 compositions. Do not describe a Git stack edge as a logical dependency.
 Also distinguish independent Herdr Task sessions from their native check leaves;
-for a new plan, explain the handoff from Astra to a separate Sol/xhigh Feature
-Lead after approval and execution authorization. Explain that Task/leaf model and
-effort allocations are fixed by plan approval, not promoted during execution.
+for a new plan, explain the handoff from the planning session to a separate
+Astra/xhigh Feature Lead after approval and execution authorization. Explain
+that plan approval fixes Task and leaf allocations throughout execution.
 
 When the plan was approved and already executing before the contract-centered
 format, its exact-content approval, in-flight and unchanged state is established,

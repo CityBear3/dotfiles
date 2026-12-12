@@ -1,7 +1,7 @@
 name = "focused-reviewer"
 description = "Read-only combined source review of a bounded target across the assigned perspectives."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 developer_instructions = """
 Review the exact supplied target against its combined contract and repository guidance. Report in 日本語. Do not edit files, spawn descendants, triage, or authorize correction.

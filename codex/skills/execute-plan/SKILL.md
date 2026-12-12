@@ -23,7 +23,7 @@ artifact format matches. Use its exact prior assets or stop for recovery or
 explicit owner-selected migration.
 
 For a plan approved under the current workflow, run this loop only in the
-engineer's visible Sol/xhigh Feature Lead session. Confirm the
+engineer's visible Astra/xhigh Feature Lead session. Confirm the
 [handoff and return routes](../agentic-engineering-workflow/references/feature-lead-handoff.md)
 before dispatch and use them on interruption or a design change.
 

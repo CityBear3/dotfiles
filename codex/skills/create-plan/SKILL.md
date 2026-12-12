@@ -349,10 +349,10 @@ passes after current required coverage and qualified findings are resolved.
 
 Read [model-allocation.md](references/model-allocation.md) for the fixed role
 allocations for new plans. Record the table once and reference the applicable
-roles from each Task. Every new Task Lead uses GPT-6.2 Sol/xhigh. The engineer
+roles from each Task. Every new Task Lead uses GPT-6.3 Astra/high. The engineer
 confirms allocations at plan approval. For new plans, Astra prepares the plan
-with the engineer. The workflow starts the Sol/xhigh Feature Lead after approval
-and authorization to execute that revision.
+with the engineer. The workflow starts a separate Astra/xhigh Feature Lead
+after approval and authorization to execute that revision.
 Resolve native profile bindings and independent Task root launch settings
 separately, and carry the approved bindings through execution and correction.
 

@@ -188,7 +188,7 @@ Automatic selection uses logical CPU count and physical memory:
 ### Agent hierarchy and inventory
 
 For new planned work the engineer and Astra own design and planning. After
-plan approval and permission to start, a separate Sol Feature Lead coordinates
+plan approval and permission to start, a separate Astra Feature Lead coordinates
 Task readiness, dependency release, cross-Task staleness, integration and
 Feature Acceptance in the engineer's visible Herdr workspace. Each new planned Task
 uses an independent Codex root session in its approved Herdr worktree. That
@@ -213,7 +213,7 @@ Engineer + Astra (design and planning)
   |
   | approved plan + permission to execute
   v
-Feature Lead (Sol, visible Herdr tab)
+Feature Lead (Astra, separate visible Herdr tab)
   |
   +-- named Task server --> Task session A / worktree A
   |               +-- native verification-runner
@@ -225,9 +225,9 @@ Feature Lead (Sol, visible Herdr tab)
                   `-- native checks owned by Task Lead B
 ~~~
 
-Task workspaces appear only on the named Task server. Sol monitors them and
-relays blocked questions to the engineer. Design changes go back to the
-original Astra conversation. See the [Feature Lead handoff](skills/agentic-engineering-workflow/references/feature-lead-handoff.md).
+Task workspaces appear only on the named Task server. The Feature Lead monitors
+them and relays blocked questions to the engineer. Design changes go back to the
+original design conversation. See the [Feature Lead handoff](skills/agentic-engineering-workflow/references/feature-lead-handoff.md).
 
 Lightweight work stays in the initiating session and uses independent
 native verification-runner and focused-reviewer gates. Feature integration and
@@ -235,22 +235,22 @@ standalone source reviewers are also native leaves of the Feature session. Every
 native leaf has empty inherited history and no descendants.
 
 The default for `codex` is GPT-6.3 Astra with `xhigh` effort in both normal
-and Plan mode. New planned Feature Leads start explicitly on Sol/xhigh.
-Task Leads in new plans use explicit GPT-6.2 Sol/xhigh startup settings. Native
-reviewers use GPT-6.2 Sol/xhigh. Independent [finding sessions](skills/review/references/finding-session.md)
-use GPT-6.3 Astra/xhigh. The task keeps each assessment and records its own disposition.
+and Plan mode. New planned Feature and Task Leads start with explicit model
+and effort settings for both modes. The task keeps each independent
+[finding assessment](skills/review/references/finding-session.md) and records its own disposition.
 Previously approved plans retain their recorded model and effort assignments.
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
-| Task Lead (new plans) | GPT-6.2 Sol/xhigh | Independent Herdr session; sole Task writer |
+| Feature Lead (new plans) | GPT-6.3 Astra/xhigh | Separate Herdr session coordinating execution and Feature Acceptance |
+| Task Lead (new plans) | GPT-6.3 Astra/high | Independent Herdr session; sole Task writer |
 | verification-runner | GPT-6 Luna/low | Declared commands/observations only |
-| focused-reviewer | GPT-6.2 Sol/xhigh | One combined reviewer for all lightweight perspectives |
-| spec-reviewer | GPT-6.2 Sol/xhigh | Planned contract compliance |
-| implementation-quality-reviewer | GPT-6.2 Sol/xhigh | Implementation and test quality |
-| risk-reviewer | GPT-6.2 Sol/xhigh | One selected risk perspective per invocation |
+| focused-reviewer | GPT-6.3 Astra/high | One combined reviewer for all lightweight perspectives |
+| spec-reviewer | GPT-6.3 Astra/high | Planned contract compliance |
+| implementation-quality-reviewer | GPT-6.3 Astra/high | Implementation and test quality |
+| risk-reviewer | GPT-6.3 Astra/high | One selected risk perspective per invocation |
 | finding-integrator | GPT-6.3 Astra/xhigh | Read-only challenge of every source finding |
-| design-alignment-reviewer | GPT-6.2 Sol/xhigh | Design authority for the assigned target |
+| design-alignment-reviewer | GPT-6.3 Astra/high | Design authority for the assigned target |
 
 Risk review distinguishes communication API contracts, function/type API
 contracts (including module boundaries), behavioral responsibilities/guarantees,
@@ -364,8 +364,8 @@ Feature Accepted.
 The optional `search-cache.md` shares costly discoveries worth reusing across
 independent Task Lead sessions. Create it only when that reuse is likely; use a
 Task handoff directly for one-off sharing. It is not a same-session memory log
-or a record of every search. Astra owns the cache during planning and transfers
-it to the Sol Feature Lead at handoff. Consumers use
+or a record of every search. The planning session owns the cache and transfers
+it to the Feature Lead at handoff. Consumers use
 applicable findings and their sources only as navigation, rechecking changed
 sources or assumptions. No empty cache, routine lookup, or miss report is
 required, and cache absence or staleness never blocks progress. If created,
