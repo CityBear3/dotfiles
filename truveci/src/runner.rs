@@ -142,9 +142,9 @@ pub(crate) fn run(
     let config = &source.path;
     let dir = config.parent().ok_or("missing directory")?;
     let scope = args.target.as_deref().unwrap_or("worktree");
-    let files = target::selection(&args.files).map_err(|e| e.to_string())?;
+    let selection = target::selection(&args.files, &contract, source).map_err(|e| e.to_string())?;
     let before =
-        target::capture(&contract, source, scope, &files, false).map_err(|e| e.to_string())?;
+        target::capture(&contract, source, scope, &selection, false).map_err(|e| e.to_string())?;
     if !source.unchanged() {
         return Err("configuration changed during capture".into());
     }
@@ -252,7 +252,7 @@ pub(crate) fn run(
             break;
         }
     }
-    record.after = target::capture(&record.contract, source, scope, &files, true).ok();
+    record.after = target::capture(&record.contract, source, scope, &selection, true).ok();
     if record.after.as_ref().is_none_or(|s| s.incomplete) {
         if record
             .after

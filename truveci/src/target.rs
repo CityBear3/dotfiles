@@ -414,8 +414,18 @@ impl<'a> ConfigSource<'a> {
     }
 }
 
+/// Keep the same Git pathspecs even if a child moves or replaces an input.
+pub(crate) struct Selection {
+    files: BTreeSet<String>,
+    index_paths: BTreeSet<String>,
+}
+
 /// Explicit paths narrow the source comparison, never command permissions.
-pub(crate) fn selection(files: &[String]) -> io::Result<BTreeSet<String>> {
+pub(crate) fn selection(
+    files: &[String],
+    contract: &Contract,
+    source: &ConfigSource,
+) -> io::Result<Selection> {
     let root = std::env::current_dir()?;
     let mut selected = BTreeSet::new();
     for file in files {
@@ -433,7 +443,42 @@ pub(crate) fn selection(files: &[String]) -> io::Result<BTreeSet<String>> {
             .map_err(|_| invalid("outside target"))?;
         selected.insert(text(relative)?.to_owned());
     }
-    Ok(selected)
+    let mut index_paths = selected.clone();
+    if !files.is_empty() {
+        let config = &source.path;
+        let dir = config.parent().ok_or_else(|| invalid("config directory"))?;
+        let requested = std::path::absolute(source.requested)?;
+        if let Ok(relative) = requested.strip_prefix(&root)
+            && relative
+                .components()
+                .all(|c| matches!(c, Component::Normal(_)))
+        {
+            index_paths.insert(text(relative)?.to_owned());
+        }
+        // Preserve both the declared and the on-disk spelling. Git's
+        // literal pathspec matching can be case-sensitive even on APFS.
+        let mut paths = vec![config.clone(), source.entry.clone()];
+        for name in contract.inputs() {
+            paths.push(input(&root, dir, name)?);
+            paths.push(input_path(&root, dir, name));
+        }
+        for path in paths {
+            if let Ok(relative) = path.strip_prefix(&root) {
+                index_paths.insert(text(relative)?.to_owned());
+            }
+        }
+    }
+    Ok(Selection {
+        files: selected,
+        index_paths,
+    })
+}
+
+fn input_path(root: &Path, dir: &Path, name: &str) -> PathBuf {
+    match name.strip_prefix("${config_dir}/") {
+        Some(relative) => dir.join(relative),
+        None => root.join(name),
+    }
 }
 
 /// Inspect components from the root, stopping at a missing entry or
@@ -453,15 +498,41 @@ fn replaced(selected: &Path) -> io::Result<bool> {
     Ok(false)
 }
 
+// An unreadable entry is neither a fingerprint nor proof of deletion.
+// The marker is only written to an incomplete, unsealed final observation.
+const UNREADABLE: &str = "unreadable";
+
+fn observation(
+    result: io::Result<String>,
+    final_pass: bool,
+    incomplete: &mut bool,
+) -> io::Result<String> {
+    match result {
+        Err(_) if final_pass => {
+            *incomplete = true;
+            Ok(UNREADABLE.into())
+        }
+        other => other,
+    }
+}
+
+fn observe_file(path: &Path, final_pass: bool) -> io::Result<String> {
+    if final_pass && replaced(path)? {
+        return Ok("replaced".into());
+    }
+    fingerprint(path)
+}
+
 /// On final capture preserve a changed HEAD or dirty range as an observable
 /// violation instead of rejecting the target before computing the delta.
 pub(crate) fn capture(
     contract: &Contract,
     source: &ConfigSource,
     target: &str,
-    files: &BTreeSet<String>,
+    selection: &Selection,
     final_pass: bool,
 ) -> io::Result<Snapshot> {
+    let files = &selection.files;
     let root = std::env::current_dir()?;
     let config = &source.path;
     let git_root = root.join(".git").try_exists()?;
@@ -479,36 +550,10 @@ pub(crate) fn capture(
     }
     // Paths were validated before any command could modify their components.
     let dir = config.parent().ok_or_else(|| invalid("config directory"))?;
-    let inputs: BTreeMap<_, _> = contract
-        .inputs()
-        .map(|name| {
-            let path = match name.strip_prefix("${config_dir}/") {
-                Some(relative) => dir.join(relative),
-                None => root.join(name),
-            };
-            (name, path)
-        })
-        .collect();
-    let mut index_paths = files.clone();
-    if !files.is_empty() {
-        let requested = std::path::absolute(source.requested)?;
-        if let Ok(relative) = requested.strip_prefix(&root)
-            && relative
-                .components()
-                .all(|c| matches!(c, Component::Normal(_)))
-        {
-            index_paths.insert(text(relative)?.to_owned());
-        }
-        for path in [config, &source.entry].into_iter().chain(inputs.values()) {
-            if let Ok(relative) = path.strip_prefix(&root) {
-                index_paths.insert(text(relative)?.to_owned());
-            }
-        }
-    }
     let (head, index) = if git_root {
         (
             git(&root, &["rev-parse", "HEAD"])?.trim().to_owned(),
-            read_index(&root, &index_paths)?,
+            read_index(&root, &selection.index_paths)?,
         )
     } else {
         if target != "worktree" {
@@ -544,19 +589,20 @@ pub(crate) fn capture(
         selected_files: files.clone(),
         files: Files::new(),
         inputs: Files::new(),
-        config: source.observe()?,
+        config: observation(source.observe(), final_pass, &mut incomplete)?,
         artifacts: Files::new(),
         invalid_links: false,
         incomplete,
         source_scan_stopped: false,
     };
-    for (name, path) in &inputs {
-        let hash = if final_pass && replaced(path)? {
-            "replaced".to_owned()
-        } else {
-            fingerprint(path)?
-        };
-        snapshot.inputs.insert((*name).clone(), hash);
+    for name in contract.inputs().collect::<BTreeSet<_>>() {
+        let path = input_path(&root, dir, name);
+        let hash = observation(
+            observe_file(&path, final_pass),
+            final_pass,
+            &mut snapshot.incomplete,
+        )?;
+        snapshot.inputs.insert(name.clone(), hash);
     }
     if files.is_empty() {
         if let Err(e) = walk(&root, &root, &allowed, &mut snapshot) {
@@ -574,15 +620,13 @@ pub(crate) fn capture(
             if allowed.iter().any(|output| path.starts_with(output)) {
                 return Err(invalid("selected file overlaps artifact"));
             }
-            if final_pass && replaced(&path)? {
-                continue;
-            }
-            match fingerprint(&path) {
-                Ok(value) => {
-                    snapshot.files.insert(name.clone(), value);
-                }
-                Err(_) if final_pass && !path.try_exists()? => (),
-                Err(e) => return Err(e),
+            let hash = observation(
+                observe_file(&path, final_pass),
+                final_pass,
+                &mut snapshot.incomplete,
+            )?;
+            if hash != "replaced" {
+                snapshot.files.insert(name.clone(), hash);
             }
         }
     }
@@ -634,6 +678,7 @@ pub(crate) fn differences(a: &Files, b: &Files) -> Vec<String> {
 
 pub(crate) fn compare(a: &Snapshot, b: &Snapshot) -> Delta {
     let mut changes = differences(&a.files, &b.files);
+    changes.retain(|path| b.files.get(path).is_none_or(|value| value != UNREADABLE));
     if b.source_scan_stopped {
         changes.retain(|path| b.files.contains_key(path));
     }
@@ -645,6 +690,7 @@ pub(crate) fn compare(a: &Snapshot, b: &Snapshot) -> Delta {
     changes.extend(
         differences(&a.inputs, &b.inputs)
             .into_iter()
+            .filter(|path| b.inputs.get(path).is_none_or(|value| value != UNREADABLE))
             .map(|s| format!("input:{s}")),
     );
     if b.invalid_links {
@@ -653,7 +699,7 @@ pub(crate) fn compare(a: &Snapshot, b: &Snapshot) -> Delta {
     if a.head != b.head {
         changes.push("HEAD".into());
     }
-    if a.config != b.config {
+    if a.config != b.config && b.config != UNREADABLE {
         changes.push("config".into());
     }
     Delta {

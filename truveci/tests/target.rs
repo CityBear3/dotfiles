@@ -665,3 +665,61 @@ fn a_carried_row_cannot_bypass_the_next_launch_guard() {
     assert_eq!(run["rows"][1]["status"], "PASS");
     assert_eq!(run["rows"][2]["status"], "SKIPPED");
 }
+
+#[test]
+fn unreadable_files_do_not_erase_known_deltas_or_imply_deletion() {
+    use serde_json::json;
+    for (script, expected) in [
+        ("echo changed >> input; chmod 000 z", json!(["input"])),
+        ("mv ../config ../old; chmod 000 input", json!(["config"])),
+        ("mv z ../old; chmod 000 input", json!(["z"])),
+        ("echo changed >> input; chmod 000 verify", json!(["input"])),
+        (
+            "echo changed >> input; chmod 000 ../config",
+            json!(["input"]),
+        ),
+        ("chmod 000 z", json!([])),
+    ] {
+        let p = Project::new();
+        fs::write(p.root.join("z"), "data").unwrap();
+        fs::write(p.root.join("verify"), format!("{script}; echo hello")).unwrap();
+        let known = expected != json!([]);
+
+        let run = result(
+            p.cmd("run")
+                .args(["--check", "greet", "--file", "input", "--file", "z"]),
+            if known { 1 } else { 2 },
+        );
+
+        assert_eq!(run["changes"], expected, "{script}");
+        assert_eq!(run["rows"][0]["status"], "PASS");
+        let dir = std::path::Path::new(run["evidence"].as_str().unwrap());
+        assert!(!dir.join("complete").exists());
+        if known {
+            let record: serde_json::Value =
+                serde_json::from_slice(&fs::read(dir.join("record.json")).unwrap()).unwrap();
+            assert_eq!(record["after"]["incomplete"], true);
+        }
+    }
+}
+
+#[test]
+fn selected_comparison_keeps_the_physical_index_key_of_required_inputs() {
+    let mut p = Project::new();
+    if !p.root.join("VERIFY").exists() {
+        return; // These are separate files on a case-sensitive volume.
+    }
+    p.config = p
+        .config
+        .replace("inputs = [\"verify\"]", "inputs = [\"VERIFY\"]");
+    fs::write(p.root.join("verify"), "git add verify; echo hello").unwrap();
+
+    let run = result(
+        p.cmd("run").args(["--check", "greet", "--file", "input"]),
+        1,
+    );
+
+    assert_eq!(run["changes"], serde_json::json!(["index:verify"]));
+    assert_eq!(run["selected_files"], serde_json::json!(["input"]));
+    assert!(run["inputs"]["VERIFY"].is_string());
+}
