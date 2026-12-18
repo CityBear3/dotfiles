@@ -1,6 +1,6 @@
 //! Decode explicit v1 checks without implicit discovery.
 mod privacy;
-pub(crate) use privacy::{contains_secret, redact};
+pub(crate) use privacy::{contains_secret, redact, safe_to_copy};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -100,6 +100,7 @@ struct Planned {
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Contract {
     rules: u32,
+    argument_base: Option<String>,
     pub matrix: Matrix,
     pub rows: Vec<Row>,
     pub fixed: BTreeMap<String, String>,
@@ -141,14 +142,14 @@ fn distinct(names: &[String]) -> bool {
 }
 
 impl Matrix {
-    fn validate(&self) -> Result<(), Invalid> {
+    fn validate(&self) -> Result<(), String> {
         if self.version != 1
             || self.authority.trim().is_empty()
             || self.revision.trim().is_empty()
             || !matches!(self.scope.as_str(), "worktree" | "range" | "integration")
             || self.conditions.is_empty()
         {
-            return Err("invalid matrix version, approval or scope");
+            return Err("invalid matrix version, approval or scope".into());
         }
         let mut required = BTreeSet::new();
         let mut ids = BTreeSet::new();
@@ -159,7 +160,7 @@ impl Matrix {
                 || !distinct(&c.rows)
                 || !distinct(&c.reviews)
             {
-                return Err("duplicate or unmapped condition");
+                return Err("duplicate or unmapped condition".into());
             }
             required.extend(&c.rows);
         }
@@ -168,11 +169,11 @@ impl Matrix {
                 || !distinct(&r.dependencies)
                 || r.check.is_some() == r.inline.is_some()
             {
-                return Err("duplicate, unreferenced or ambiguous row");
+                return Err("duplicate, unreferenced or ambiguous row".into());
             }
         }
         if !required.is_empty() {
-            return Err("required row missing");
+            return Err(format!("required row missing: {required:?}"));
         }
         Ok(())
     }
@@ -233,14 +234,15 @@ pub(crate) fn resolve(
     config: &Path,
     selection: Option<&str>,
     matrix: Option<&Path>,
-) -> Result<Contract, Invalid> {
+) -> Result<Contract, String> {
     let config = config.canonicalize().map_err(|_| "config unavailable")?;
+    config.to_str().ok_or("non UTF-8 configuration path")?;
     let dir = config.parent().ok_or("invalid config path")?;
     let cfg: Config =
         toml::from_str(&fs::read_to_string(&config).map_err(|_| "cannot read config")?)
             .map_err(|_| "invalid TOML config")?;
     if cfg.version != 1 {
-        return Err("unknown config version");
+        return Err("unknown config version".into());
     }
     let matrix: Matrix = match (selection, matrix) {
         (Some(name), None) => Matrix {
@@ -274,7 +276,7 @@ pub(crate) fn resolve(
             }
             serde_json::from_slice(&bytes).map_err(|_| "invalid matrix JSON")?
         }
-        _ => return Err("select either --check or --matrix"),
+        _ => return Err("select either --check or --matrix".into()),
     };
     matrix.validate()?;
     let mut rows = Vec::new();
@@ -306,7 +308,7 @@ pub(crate) fn resolve(
             || !covers(&p.allowed)
             || !covers(&p.violation)
         {
-            return Err("planned input needs purpose and both example rows");
+            return Err("planned input needs purpose and both example rows".into());
         }
     }
     let root = std::env::current_dir().map_err(|_| "target unavailable")?;
@@ -325,6 +327,19 @@ pub(crate) fn resolve(
     }
     let contract = Contract {
         rules: 1,
+        argument_base: rows
+            .iter()
+            .any(|r| {
+                r.command
+                    .argv
+                    .iter()
+                    .chain(&r.command.inputs)
+                    .any(|s| s.contains("${config_dir}"))
+            })
+            .then(|| match dir.strip_prefix(&root) {
+                Ok(rel) => format!("root:{}", rel.display()),
+                Err(_) => format!("external:{}", dir.display()),
+            }),
         matrix,
         rows,
         fixed,
@@ -332,7 +347,7 @@ pub(crate) fn resolve(
     crate::target::boundaries(&contract, &config)
         .map_err(|_| "invalid path or artifact boundary")?;
     if contains_secret(&serde_json::json!([contract, dir])) {
-        return Err("secret in contract");
+        return Err("secret in contract".into());
     }
     Ok(contract)
 }

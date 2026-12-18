@@ -30,18 +30,32 @@ fn secrets() -> impl Iterator<Item = Vec<u8>> {
 
 /// A NUL cannot occur in the configured match lines. Mask in place to
 /// preserve byte counts, line boundaries and exact comparisons.
-pub(crate) fn redact(bytes: &mut [u8]) {
+pub(crate) fn redact(bytes: &mut [u8], interrupted: bool) {
+    let mut mask = vec![false; bytes.len()];
     for needle in secrets() {
-        let mut offset = 0;
-        while offset + needle.len() <= bytes.len() {
-            if bytes[offset..].starts_with(&needle) {
-                bytes[offset..offset + needle.len()].fill(0);
-                offset += needle.len();
-            } else {
-                offset += 1;
+        // An interrupted stream can end after the first complete lines
+        // of a multiline secret. Cover its longest possible suffix too.
+        if interrupted && needle.contains(&b'\n') {
+            let start = bytes.len().saturating_sub(needle.len());
+            if let Some(i) = (start..bytes.len()).find(|&i| needle.starts_with(&bytes[i..])) {
+                mask[i..].fill(true);
+            }
+        }
+        for (i, part) in bytes.windows(needle.len()).enumerate() {
+            if part == needle {
+                mask[i..i + needle.len()].fill(true);
             }
         }
     }
+    for (byte, hidden) in bytes.iter_mut().zip(mask) {
+        if hidden && *byte != b'\n' {
+            *byte = 0;
+        }
+    }
+}
+
+pub(crate) fn safe_to_copy(bytes: &[u8]) -> bool {
+    !secrets().any(|needle| bytes.windows(needle.len()).any(|part| part == needle))
 }
 
 /// Check decoded strings, including escaped JSON and TOML values.

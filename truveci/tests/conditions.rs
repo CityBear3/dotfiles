@@ -54,6 +54,28 @@ fn planned_test_records_both_fixed_examples() {
     assert_eq!(report["rows"].as_array().unwrap().len(), 2);
     assert!(report["inputs"]["new.sh"].is_string());
     assert_eq!(report["rows"][1]["id"], "again");
+    let dir = std::path::Path::new(report["evidence"].as_str().unwrap());
+    for (i, expected) in ["hello\n", "bad\n"].iter().enumerate() {
+        let bytes = fs::read(dir.join(format!("{i}.stdout"))).unwrap();
+        assert_eq!(bytes, expected.as_bytes());
+        use sha2::Digest;
+        assert_eq!(
+            report["rows"][i]["stdout"]["sha256"],
+            format!("{:x}", sha2::Sha256::digest(bytes))
+        );
+    }
+    let replay = result(&mut p.check(&pin, &report), 0);
+    assert_eq!(replay["inputs"], report["inputs"]);
+    assert_eq!(replay["rows"], report["rows"]);
+    fs::write(p.root.join("new.sh"), "echo hello").unwrap();
+    let stale = result(&mut p.check(&pin, &report), 2);
+    assert!(
+        stale["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|r| r["reason"] == "verification input changed")
+    );
 }
 
 #[test]
@@ -68,4 +90,52 @@ fn shared_required_row_runs_once() {
     result(&mut p.run(&pin), 0);
 
     assert_eq!(p.calls(), 1);
+}
+
+#[test]
+fn drift_exposes_resolved_conditions_and_missing_row_identity() {
+    let mut p = Project::new();
+    let pin = p.pin();
+    p.config = p.config.replace("hello", "changed");
+    let mismatch = result(&mut p.run(&pin), 2);
+    p.matrix["rows"] = json!([]);
+    let missing = result(&mut p.run(&pin), 2);
+
+    assert_eq!(
+        mismatch["contract"]["rows"][0]["command"]["expect"]["stdout_line"],
+        "changed"
+    );
+    assert!(missing["reason"].as_str().unwrap().contains("hello"));
+    assert_eq!(p.calls(), 0);
+}
+
+#[test]
+fn changing_the_external_argument_parent_requires_approval() {
+    let mut p = Project::new();
+    p.config = p.config.replace(
+        "\"sh\", \"verify\"",
+        "\"sh\", \"verify\", \"${config_dir}\"",
+    );
+    let pin = p.pin();
+    let other = p.tmp.path().join("other");
+    fs::create_dir(&other).unwrap();
+    fs::write(other.join("config"), &p.config).unwrap();
+    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_truveci"));
+    cmd.current_dir(&p.root)
+        .args([
+            "run",
+            "--json",
+            "--config",
+            "../other/config",
+            "--matrix",
+            "../matrix",
+            "--pin",
+            &pin,
+            "--target",
+            "worktree",
+        ])
+        .env("TRUVECI_STATE", p.root.parent().unwrap().join("state"));
+
+    result(&mut cmd, 2);
+    assert_eq!(p.calls(), 0);
 }

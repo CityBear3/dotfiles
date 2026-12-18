@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::{
     env, fs,
     io::{self, Write},
-    os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt},
+    os::unix::fs::{DirBuilderExt, MetadataExt},
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -45,6 +45,8 @@ pub(crate) struct Observation {
     pub stderr: Stream,
     pub problem: Option<String>,
     pub from: Option<String>,
+    /// Original line identities only when redaction obscures an agreed line.
+    pub masked_lines: Vec<String>,
 }
 
 /// Tool identity and the digest of the effective child environment.
@@ -68,7 +70,7 @@ pub(crate) struct Record {
     pub contract: Contract,
     pub before: Snapshot,
     pub after: Option<Snapshot>,
-    pub runtime: Vec<Runtime>,
+    pub runtime: Vec<Option<Runtime>>,
     pub rows: Vec<Observation>,
     pub reason: Option<String>,
     pub problem: Option<String>,
@@ -110,7 +112,10 @@ fn root(create: bool) -> io::Result<PathBuf> {
             .canonicalize()?
             .join(format!("truveci-{uid}")),
     };
-    if !supplied.is_absolute()
+    // Inspect the final component itself even for "alias/" and "alias/.".
+    let supplied: PathBuf = supplied.components().collect();
+    if supplied.to_str().is_none()
+        || !supplied.is_absolute()
         || supplied.parent().ok_or_else(invalid)?.canonicalize()? != supplied.parent().unwrap()
         || supplied.starts_with(env::current_dir()?)
     {
@@ -123,7 +128,11 @@ fn root(create: bool) -> io::Result<PathBuf> {
         }
     }
     private(&supplied, true)?;
-    Ok(supplied)
+    let physical = supplied.canonicalize()?;
+    if supplied != physical || physical.starts_with(env::current_dir()?) {
+        return Err(invalid());
+    }
+    Ok(physical)
 }
 
 impl Store {
@@ -145,7 +154,7 @@ impl Store {
         })
     }
 
-    fn write(&mut self, name: &str, bytes: &[u8]) -> io::Result<()> {
+    fn reserve_bytes(&mut self, bytes: &[u8]) -> io::Result<()> {
         self.remaining = self
             .remaining
             .checked_sub(bytes.len())
@@ -153,14 +162,12 @@ impl Store {
         if self.path != root(false)?.join(&self.id) {
             return Err(invalid());
         }
-        private(&self.path, true)?;
-        let mut file = fs::OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .mode(0o600)
-            .open(self.path.join(name))?;
-        file.write_all(bytes)?;
-        file.sync_all()
+        private(&self.path, true)
+    }
+
+    fn write(&mut self, name: &str, bytes: &[u8]) -> io::Result<()> {
+        self.reserve_bytes(bytes)?;
+        write_file(&self.path.join(name), bytes, fs::File::sync_all)
     }
 
     pub fn save(&mut self, index: usize, obs: &Observation) -> io::Result<()> {
@@ -168,7 +175,7 @@ impl Store {
         self.write(&format!("{index}.stderr"), &obs.stderr.bytes)
     }
 
-    pub fn finish(&mut self, record: &Record) -> io::Result<()> {
+    pub fn finish(&mut self, record: &Record, stopped: impl Fn() -> bool) -> io::Result<()> {
         for (i, row) in record.rows.iter().enumerate() {
             for (stream, suffix) in [(&row.stdout, "stdout"), (&row.stderr, "stderr")] {
                 if read(&self.path.join(format!("{i}.{suffix}")))? != stream.bytes {
@@ -181,8 +188,31 @@ impl Store {
             return Err(invalid());
         }
         self.write("record.json", &data)?;
-        self.write("complete", digest(&data).as_bytes())
+        if record.after.is_none() {
+            return Ok(());
+        }
+        let seal = digest(&data);
+        self.reserve_bytes(seal.as_bytes())?;
+        write_file(&self.path.join("complete"), seal.as_bytes(), |file| {
+            file.sync_all()?;
+            if stopped() {
+                return Err(io::Error::other("interrupted before completion"));
+            }
+            Ok(())
+        })
     }
+}
+
+fn write_file(
+    path: &Path,
+    bytes: &[u8],
+    sync: impl FnOnce(&fs::File) -> io::Result<()>,
+) -> io::Result<()> {
+    let mut pending = tempfile::NamedTempFile::new_in(path.parent().ok_or_else(invalid)?)?;
+    pending.write_all(bytes)?;
+    sync(pending.as_file())?;
+    pending.persist_noclobber(path).map_err(|e| e.error)?;
+    Ok(())
 }
 
 fn read(path: &Path) -> io::Result<Vec<u8>> {
@@ -197,10 +227,13 @@ pub(crate) fn open(path: &Path, pin: &str) -> io::Result<Record> {
         return Err(invalid());
     }
     let record = load(path, pin)?;
-    let mut current = &record;
-    let mut ancestors = Vec::new();
+    let mut ancestor = None;
     let mut seen = std::collections::BTreeSet::from([record.id.clone()]);
-    while let Some(id) = current.rows.iter().find_map(|r| r.from.clone()) {
+    loop {
+        let current = ancestor.as_ref().unwrap_or(&record);
+        let Some(id) = current.rows.iter().find_map(|r| r.from.clone()) else {
+            break;
+        };
         if !seen.insert(id.clone())
             || Path::new(&id).file_name() != Some(id.as_ref())
             || current.reason.as_ref().is_none_or(|s| s.trim().is_empty())
@@ -218,8 +251,7 @@ pub(crate) fn open(path: &Path, pin: &str) -> io::Result<Record> {
                 }
             }
         }
-        ancestors.push(parent);
-        current = ancestors.last().unwrap();
+        ancestor = Some(parent);
     }
     Ok(record)
 }
@@ -243,16 +275,40 @@ fn load(path: &Path, pin: &str) -> io::Result<Record> {
         return Err(invalid());
     }
     for (i, row) in record.rows.iter_mut().enumerate() {
-        if row.id != record.contract.rows[i].id {
+        if record.runtime[i].is_none() || row.id != record.contract.rows[i].id {
             return Err(invalid());
         }
         for (stream, suffix) in [(&mut row.stdout, "stdout"), (&mut row.stderr, "stderr")] {
-            let bytes = read(&path.join(format!("{i}.{suffix}")))?;
+            let diagnostic =
+                |cause: &str| io::Error::other(format!("{}: {suffix} {cause}", row.id));
+            let bytes = read(&path.join(format!("{i}.{suffix}"))).map_err(|e| {
+                diagnostic(if e.kind() == io::ErrorKind::NotFound {
+                    "missing"
+                } else {
+                    "unavailable"
+                })
+            })?;
             if stream.length != bytes.len() || stream.sha256 != digest(&bytes) {
-                return Err(invalid());
+                return Err(diagnostic("mismatch"));
             }
             stream.bytes = bytes;
         }
     }
     Ok(record)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn failed_sync_never_exposes_a_completion_marker() {
+        let dir = tempfile::tempdir().unwrap();
+        let marker = dir.path().join("complete");
+
+        let result = write_file(&marker, b"digest", |_| Err(io::Error::other("sync failed")));
+
+        assert!(result.is_err());
+        assert!(!marker.exists());
+    }
 }

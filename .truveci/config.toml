@@ -7,7 +7,10 @@ argv = [
   "--locked", "--offline", "--test", "environment_policy", "--", "--exact",
   "detects_policy_drift_installs_idempotently_and_restores_prior_configuration"
 ]
-inputs = ["codex/installer/tests/environment_policy.rs"]
+inputs = [
+  "codex/installer/tests/environment_policy.rs",
+  "codex/installer/tests/support/mod.rs"
+]
 artifacts = ["codex/installer/target/"]
 timeout_seconds = 180
 expect = { exit = 0, stdout_line = "test detects_policy_drift_installs_idempotently_and_restores_prior_configuration ... ok" }

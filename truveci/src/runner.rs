@@ -20,16 +20,17 @@ struct Invocation {
     argv: Vec<String>,
     env: BTreeMap<String, String>,
     cwd: PathBuf,
+    program: PathBuf,
 }
 
 impl Invocation {
-    fn new(check: &Check, dir: &Path) -> Self {
-        let argv = check
+    fn new(check: &Check, dir: &Path) -> Result<Self, String> {
+        let argv: Vec<String> = check
             .argv
             .iter()
             .map(|a| contract::expand(a, dir))
             .collect();
-        let env = [
+        let env: BTreeMap<String, String> = [
             "HOME",
             "PATH",
             "TMPDIR",
@@ -42,29 +43,57 @@ impl Invocation {
         .chain(check.env.iter().map(String::as_str))
         .filter_map(|k| Some((k.to_owned(), env::var(k).ok()?)))
         .collect();
-        Self {
+        let cwd = env::current_dir()
+            .map_err(|_| "missing root")?
+            .join(&check.cwd);
+        let program = resolve_program(&argv[0], &cwd, &env)?;
+        Ok(Self {
             argv,
             env,
-            cwd: PathBuf::from(&check.cwd),
-        }
+            cwd,
+            program,
+        })
     }
 
-    fn runtime(&self) -> Runtime {
-        let name = &self.argv[0];
-        let program = if name.contains('/') {
-            Some(self.cwd.join(name))
-        } else {
-            env::split_paths(&env::var_os("PATH").unwrap_or_default())
-                .map(|p| self.cwd.join(p).join(name))
-                .find(|p| p.is_file())
-        };
-        Runtime {
-            program: program
-                .and_then(|p| fingerprint(&p).ok())
-                .unwrap_or_default(),
-            environment: digest(serde_json::to_vec(&self.env).unwrap()),
+    fn runtime(&self) -> Result<Runtime, String> {
+        let program = resolve_program(&self.argv[0], &self.cwd, &self.env)?;
+        if program != self.program {
+            return Err("executable selection changed".into());
         }
+        let identity = fingerprint(&program).map_err(|_| "executable unreadable")?;
+        Ok(Runtime {
+            program: digest(
+                serde_json::to_vec(&(program.to_str().ok_or("invalid executable path")?, identity))
+                    .unwrap(),
+            ),
+            environment: digest(serde_json::to_vec(&self.env).unwrap()),
+        })
     }
+}
+
+/// Resolve relative PATH entries from the child cwd. Preserve the final
+/// symlink name for multi-call tools such as rustup.
+fn resolve_program(
+    name: &str,
+    cwd: &Path,
+    environment: &BTreeMap<String, String>,
+) -> Result<PathBuf, String> {
+    use std::{ffi::CString, os::unix::ffi::OsStrExt};
+    let executable = |path: &PathBuf| {
+        let Ok(c_path) = CString::new(path.as_os_str().as_bytes()) else {
+            return false;
+        };
+        // SAFETY: c_path is NUL terminated and lives through this query.
+        path.is_file() && unsafe { libc::access(c_path.as_ptr(), libc::X_OK) == 0 }
+    };
+    if name.contains('/') {
+        Some(cwd.join(name)).filter(executable)
+    } else {
+        env::split_paths(environment.get("PATH").ok_or("PATH unavailable")?)
+            .map(|p| cwd.join(p).join(name))
+            .find(executable)
+    }
+    .ok_or_else(|| "command unavailable".into())
 }
 
 /// Compare a prior run before carrying any row. A failed or incomplete
@@ -82,7 +111,9 @@ fn reuse(record: &Record, prior: &Record) -> Vec<bool> {
             clean
                 && reason.is_none()
                 && prior.rows.get(i).is_some_and(|obs| {
-                    verdict::observed(&record.contract.rows[i].command, obs) == Status::Pass
+                    contract::safe_to_copy(&obs.stdout.bytes)
+                        && contract::safe_to_copy(&obs.stderr.bytes)
+                        && verdict::observed(&record.contract.rows[i].command, obs) == Status::Pass
                 })
         })
         .collect()
@@ -95,10 +126,21 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
         .checked_add(Duration::from_secs(args.max_seconds))
         .ok_or("invalid time limit")?;
     process::monitor().map_err(|_| "signal handler unavailable")?;
+    let stopped = || process::interrupted() || Instant::now() >= deadline;
+    let respond = |(code, mut report): (u8, Value)| {
+        if stopped() && code != 1 {
+            report["reason"] = "interrupted or out of time".into();
+            report["status"] = "BLOCKED".into();
+            return (2, report);
+        }
+        (code, report)
+    };
     let config = args.config.canonicalize().map_err(|_| "missing config")?;
     let dir = config.parent().ok_or("missing directory")?;
     let scope = args.target.as_deref().unwrap_or("worktree");
-    let before = target::capture(&contract, &config, scope, false).map_err(|e| e.to_string())?;
+    let files = target::selection(&args.files).map_err(|e| e.to_string())?;
+    let before =
+        target::capture(&contract, &config, scope, &files, false).map_err(|e| e.to_string())?;
     if contract
         .fixed
         .iter()
@@ -112,7 +154,10 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
         .iter()
         .map(|r| Invocation::new(&r.command, dir))
         .collect();
-    let runtime: Vec<_> = commands.iter().map(Invocation::runtime).collect();
+    let runtime: Vec<_> = commands
+        .iter()
+        .map(|c| c.as_ref().ok()?.runtime().ok())
+        .collect();
     let binary = fingerprint(&env::current_exe().map_err(|_| "missing executable")?)
         .map_err(|_| "binary unreadable")?;
     let prior = args
@@ -120,14 +165,14 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
         .as_ref()
         .map(|path| evidence::open(path, &pin))
         .transpose()
-        .map_err(|_| "missing, incomplete or incompatible evidence")?;
+        .map_err(|error| error.to_string())?;
     if args.operation == "check" {
         let record = prior.ok_or("missing evidence")?;
         let stale = verdict::applicability(&record, &before, &runtime, &binary, false);
         let (code, mut report) = verdict::assess(&record, &stale, args.evidence.as_ref().unwrap());
         report["current_head"] = serde_json::json!(before.head);
         report["current_target"] = serde_json::json!(before.target);
-        return Ok((code, report));
+        return Ok(respond((code, report)));
     }
     let root = env::current_dir().map_err(|_| "missing root")?;
     let mut store = Store::reserve(args.max_evidence).map_err(|_| "private storage unavailable")?;
@@ -148,10 +193,14 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
     };
     let reusable = prior.as_ref().map(|p| reuse(&record, p));
     for (i, row) in record.contract.rows.iter().enumerate() {
-        if process::interrupted() || Instant::now() >= deadline {
+        if stopped() {
             record.problem = Some("interrupted or out of time".into());
             break;
         }
+        let (Ok(command), Some(identity)) = (&commands[i], &record.runtime[i]) else {
+            record.problem = Some(format!("{}: command unavailable or unreadable", row.id));
+            break;
+        };
         // Recheck controlled inputs, never the entire target, between rows.
         let unchanged = row.command.inputs.iter().all(|key| {
             let observed = target::input(&root, dir, key)
@@ -161,7 +210,12 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
         });
         if !unchanged
             || target::bounded(&root, &row.command.cwd).is_err()
-            || commands[i].runtime() != record.runtime[i]
+            || row
+                .command
+                .artifacts
+                .iter()
+                .any(|name| target::bounded(&root, name).is_err())
+            || command.runtime().as_ref().ok() != Some(identity)
             || fingerprint(&config).ok().as_ref() != Some(&record.before.config)
         {
             record.problem = Some("command or input changed before launch".into());
@@ -177,12 +231,7 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
                 obs.from = Some(p.id.clone());
                 obs
             }
-            _ => process::launch(
-                &commands[i],
-                &row.id,
-                row_end,
-                args.max_output.min(store.remaining),
-            ),
+            _ => process::launch(command, row, row_end, args.max_output.min(store.remaining)),
         };
         let status = verdict::observed(&row.command, &obs);
         if let Err(e) = store.save(i, &obs) {
@@ -193,20 +242,18 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
             break;
         }
     }
-    record.after = target::capture(&record.contract, &config, scope, true).ok();
+    record.after = target::capture(&record.contract, &config, scope, &files, true).ok();
     if record.after.is_none() {
         record.problem = Some("final capture failed".into());
-    } else {
-        if process::interrupted() {
-            record.problem = Some("interrupted".into());
-        }
-        if let Err(e) = store.finish(&record) {
-            record.problem = Some(e.to_string());
-        }
+    } else if stopped() {
+        record.problem = Some("interrupted or out of time".into());
     }
-    Ok(verdict::assess(
+    if let Err(e) = store.finish(&record, stopped) {
+        record.problem = Some(e.to_string());
+    }
+    Ok(respond(verdict::assess(
         &record,
         &vec![None; commands.len()],
         &store.path,
-    ))
+    )))
 }

@@ -22,9 +22,15 @@ impl Status {
 }
 
 /// Match bytes before any display formatting or truncation.
-pub(crate) fn classify(check: &Check, exit: Option<i32>, stdout: &[u8]) -> Status {
-    let line = |s: &String| stdout.split(|b| *b == b'\n').any(|l| l == s.as_bytes());
-    let code = |n: u8| exit == Some(n.into());
+fn classify(check: &Check, obs: &Observation) -> Status {
+    let line = |s: &String| {
+        obs.stdout
+            .bytes
+            .split(|b| *b == b'\n')
+            .any(|l| l == s.as_bytes())
+            || obs.masked_lines.contains(&crate::contract::digest(s))
+    };
+    let code = |n: u8| obs.exit == Some(n.into());
     if check.fail_if.exit.is_some_and(code) || check.fail_if.stdout_line.as_ref().is_some_and(line)
     {
         Status::Fail
@@ -47,7 +53,7 @@ use std::path::Path;
 
 /// Failure takes precedence even if later cleanup or persistence fails.
 pub(crate) fn observed(check: &Check, obs: &Observation) -> Status {
-    match classify(check, obs.exit, &obs.stdout.bytes) {
+    match classify(check, obs) {
         Status::Fail => Status::Fail,
         _ if obs.problem.is_some() => Status::Blocked,
         s => s,
@@ -70,13 +76,19 @@ fn relevant(row: &Row, name: &str) -> bool {
 pub(crate) fn applicability(
     record: &Record,
     current: &Snapshot,
-    runtime: &[Runtime],
+    runtime: &[Option<Runtime>],
     binary: &str,
     reuse: bool,
 ) -> Vec<Option<&'static str>> {
     let old = &record.before;
     let files = target::differences(&old.files, &current.files);
     let index = target::differences(&old.index, &current.index);
+    let external_stale = reuse
+        || !files.is_empty()
+        || !index.is_empty()
+        || old.head != current.head
+        || old.target != current.target
+        || old.inputs != current.inputs;
     record
         .contract
         .rows
@@ -91,7 +103,9 @@ pub(crate) fn applicability(
                 Some("target changed")
             } else if old.config != current.config {
                 Some("configuration changed")
-            } else if runtime.get(i) != record.runtime.get(i) {
+            } else if runtime.get(i).is_none_or(Option::is_none)
+                || runtime.get(i) != record.runtime.get(i)
+            {
                 Some("command or environment changed")
             } else if row
                 .command
@@ -106,7 +120,7 @@ pub(crate) fn applicability(
                 || (old.head == current.head && index.iter().any(|p| relevant(row, p)))
             {
                 Some("source or index changed")
-            } else if row.external_state && (reuse || old != current) {
+            } else if row.external_state && external_stale {
                 Some("external state requires fresh execution")
             } else {
                 None
@@ -163,7 +177,7 @@ pub(crate) fn assess(record: &Record, stale: &[Option<&str>], path: &Path) -> (u
     (
         status.code(),
         json!({"status":status,"conditions":record.contract.matrix.conditions,"rows":rows,"inputs":record.before.inputs,"pin":record.pin,
-        "evidence":path,"run_id":record.id,"target":record.before.target,"head":record.before.head,
+        "evidence":path,"run_id":record.id,"target":record.before.target,"selected_files":record.before.selected_files,"head":record.before.head,
         "changes":delta.changes,"artifacts":delta.artifacts,"reason":record.problem,"reuse_reason":record.reason}),
     )
 }

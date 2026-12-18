@@ -25,8 +25,14 @@ agreed version. Installation needs its own authority.
   integration inputs and only the remaining integration obligations.
 - For a standalone request, a person or Feature Lead uses
   `"$TRUVECI" run --config "$CONFIG" --check "$NAME" --json` from the target
-  root. Report the observed scope and `standalone-only`. This needs no pin
-  and cannot provide acceptance evidence.
+  root. Omit `--file` for the full tree. For a limited comparison repeat it
+  once per root-relative file, e.g. `--file src/a,b.rs --file src/lib.rs`.
+  A comma belongs to the name. Report `standalone-only`, `target` and
+  `selected_files` after comparing them with both snapshots in the record.
+  Check the same configuration and verification inputs. File selection limits
+  the comparison only. It does not restrict the child process. This needs no
+  pin and cannot provide acceptance evidence. Never pass `--file` to prepare,
+  acceptance run or check.
 
 ## Fix conditions before implementation
 
@@ -52,6 +58,10 @@ Absent checks for a mechanical obligation require planning work.
 Restore the matrix and PIN from the agreement. Never regenerate PIN from
 post-edit configuration or evidence. Hold missing or changed conditions,
 recover the original or return changes to planning for renewed approval.
+On a mismatch compare the returned contract with the saved resolved original.
+Report changed IDs, order, commands, rules and input fingerprints. If resolution
+failed, compare the rejection and supplied matrix against the original, including
+missing row IDs. Keep the approved PIN throughout this comparison.
 Review the repository, configuration, literal arguments, scripts, Git hooks,
 environment, allowed writes and trusted inputs before authorizing execution.
 Preserve caller sandbox and network limits. Do not run untrusted code without

@@ -252,7 +252,10 @@ Advance automatically within approved local scope:
    complete current task coverage and refresh affected named integration
    evidence. The Feature Lead retains the original integration finding until
    the corrected Task inputs are Accepted and the rebuilt integration target
-   (or accepted lightweight tree) has current verification PASS. Give every
+   (or accepted lightweight tree) has current verification PASS for all required
+   rows. For a new TruveCI agreement with no mechanical obligations, reconfirm
+   documented review-only scope on the rebuilt target instead. Never waive
+   required rows or change legacy gates. Give every
    perspective assigned to the named obligation both integration targets and
    their delta. Its finding owner also checks the original conditions there.
    Preserve

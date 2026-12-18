@@ -31,10 +31,17 @@ impl Project {
         p
     }
 
+    pub fn git_command(&self) -> Command {
+        let mut cmd = Command::new("git");
+        cmd.env_clear()
+            .env("PATH", std::env::var_os("PATH").unwrap())
+            .current_dir(&self.root);
+        cmd
+    }
+
     pub fn git(&self, args: &[&str]) {
         assert!(
-            Command::new("git")
-                .current_dir(&self.root)
+            self.git_command()
                 .args([
                     "-c",
                     "user.name=Test",

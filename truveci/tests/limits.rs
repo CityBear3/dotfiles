@@ -97,3 +97,82 @@ fn caller_timeout_keeps_final_source_violation() {
     assert_eq!(report["rows"][0]["reason"], "timeout");
     assert_eq!(report["changes"][0], "input");
 }
+
+#[test]
+fn expired_check_never_passes_or_replaces_a_confirmed_failure() {
+    for (script, exit, check) in [("echo hello", 0, 2), ("exit 1", 1, 1)] {
+        let p = Project::new();
+        fs::write(p.root.join("verify"), script).unwrap();
+        let pin = p.pin();
+        let run = result(&mut p.run(&pin), exit);
+
+        result(p.check(&pin, &run).args(["--max-seconds", "0"]), check);
+        result(&mut p.check(&pin, &run), exit);
+    }
+}
+
+#[test]
+fn an_inherited_pipe_is_bounded_and_never_passes() {
+    let p = Project::new();
+    fs::write(p.root.join("verify"), "sleep 8 & echo hello").unwrap();
+    let start = Instant::now();
+
+    let result = result(p.cmd("run").args(["--check", "greet"]), 2);
+
+    assert!(start.elapsed() < Duration::from_secs(5));
+    assert!(
+        result["rows"][0]["reason"]
+            .as_str()
+            .unwrap()
+            .contains("pipe")
+    );
+}
+
+#[test]
+fn cancellation_during_replay_stops_acceptance_without_changing_the_record() {
+    use std::os::unix::fs::PermissionsExt;
+    let p = Project::new();
+    let root = p.root.parent().unwrap();
+    let git = root.join("git");
+    // Pause a Git query during target capture, after signal registration.
+    fs::write(
+        &git,
+        r#"#!/bin/sh
+if test -e ../pause; then
+    echo ready > ../observed
+    sleep 1
+fi
+PATH="${PATH#*:}"
+export PATH
+exec git "$@"
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&git, fs::Permissions::from_mode(0o700)).unwrap();
+    let path = format!("{}:{}", root.display(), std::env::var("PATH").unwrap());
+    let pin = p.pin();
+    let first = result(p.run(&pin).env("PATH", &path), 0);
+    fs::write(root.join("pause"), "").unwrap();
+    let child = p
+        .check(&pin, &first)
+        .env("PATH", &path)
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let start = Instant::now();
+    while !root.join("observed").exists() {
+        assert!(start.elapsed() < Duration::from_secs(5));
+        std::thread::sleep(Duration::from_millis(5));
+    }
+
+    // SAFETY: this process is our own unreaped child.
+    assert_eq!(unsafe { libc::kill(child.id() as i32, libc::SIGTERM) }, 0);
+    fs::rename(root.join("pause"), root.join("resume")).unwrap();
+    let out = child.wait_with_output().unwrap();
+
+    assert_eq!(out.status.code(), Some(2));
+    let report: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report["status"], "BLOCKED");
+    result(p.check(&pin, &first).env("PATH", &path), 0);
+    assert_eq!(p.calls(), 1);
+}

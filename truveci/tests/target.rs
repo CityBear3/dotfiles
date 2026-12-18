@@ -4,44 +4,58 @@ use support::{Project, result};
 
 #[test]
 fn source_or_index_changes_fail_even_after_an_inconclusive_exit() {
-    for script in [
-        "echo changed > input",
-        "echo changed > input; git add input; printf initial > input",
-        "echo new > untracked",
+    for (script, change, file, index) in [
+        ("echo changed > input", "input", "changed\n", "initial"),
+        (
+            "echo changed > input; git add input; printf initial > input",
+            "index:input",
+            "initial",
+            "changed\n",
+        ),
+        ("echo new > untracked", "untracked", "initial", "initial"),
     ] {
         let p = Project::new();
         fs::write(p.root.join("verify"), format!("{script}\nexit 37")).unwrap();
 
         let report = result(p.cmd("run").args(["--check", "greet"]), 1);
 
-        assert!(!report["changes"].as_array().unwrap().is_empty());
-        assert!(
-            !std::process::Command::new("git")
-                .current_dir(&p.root)
-                .args(["status", "--porcelain"])
-                .output()
-                .unwrap()
-                .stdout
-                .is_empty()
-        );
+        assert_eq!(report["changes"], serde_json::json!([change]));
+        assert_eq!(fs::read_to_string(p.root.join("input")).unwrap(), file);
+        let staged = p.git_command().args(["show", ":input"]).output().unwrap();
+        assert!(staged.status.success());
+        assert_eq!(staged.stdout, index.as_bytes());
+        if change == "untracked" {
+            assert_eq!(fs::read_to_string(p.root.join(change)).unwrap(), "new\n");
+        }
     }
 }
 
 #[test]
 fn escapes_and_undeclared_artifacts_do_not_launch() {
-    let mut p = Project::new();
-    symlink("..", p.root.join("escape")).unwrap();
-    fs::write(p.root.join(".gitignore"), "out/\nverify\ninput\n").unwrap();
-    let config = p.config.clone();
-
-    for path in ["../", "escape/", "input", "verify", "plain/"] {
+    for path in ["../", "escape/", "tracked/", "ignored-check", "plain/"] {
+        let mut p = Project::new();
+        fs::write(
+            p.root.join(".gitignore"),
+            "safe/\ntracked/\nignored-check\n",
+        )
+        .unwrap();
+        fs::write(p.root.join("ignored-check"), "echo hello").unwrap();
+        fs::create_dir(p.root.join("tracked")).unwrap();
+        fs::write(p.root.join("tracked/data"), "tracked").unwrap();
+        p.git(&["add", "-f", "tracked/data"]);
+        let config = p.config.replace("\"verify\"", "\"ignored-check\"");
+        p.config = config.replace("artifacts = []", "artifacts = [\"safe/\"]");
+        result(&mut p.matrix_cmd("prepare"), 0);
+        if path == "escape/" {
+            symlink("..", p.root.join("escape")).unwrap();
+            p.config = config.replace("cwd = \".\"", "cwd = \"escape\"");
+            result(&mut p.matrix_cmd("prepare"), 2);
+        }
         p.config = config.replace("artifacts = []", &format!("artifacts = [\"{path}\"]"));
+        result(&mut p.matrix_cmd("prepare"), 2);
         result(p.cmd("run").args(["--check", "greet"]), 2);
+        assert_eq!(p.calls(), 0);
     }
-    p.config = config.replace("cwd = \".\"", "cwd = \"escape\"");
-    result(p.cmd("run").args(["--check", "greet"]), 2);
-
-    assert_eq!(p.calls(), 0);
 }
 
 #[test]
@@ -65,8 +79,8 @@ fn only_declared_ignored_artifacts_can_change() {
 fn range_cannot_claim_a_dirty_checkout() {
     let mut p = Project::new();
     p.matrix["scope"] = "range".into();
-    let sha = std::process::Command::new("git")
-        .current_dir(&p.root)
+    let sha = p
+        .git_command()
         .args(["rev-parse", "HEAD"])
         .output()
         .unwrap();
@@ -119,8 +133,8 @@ fn preparation_cannot_read_an_escaped_verification_input() {
 fn git_flags_cannot_hide_dirty_content_in_a_range() {
     let mut p = Project::new();
     p.matrix["scope"] = "range".into();
-    let sha = std::process::Command::new("git")
-        .current_dir(&p.root)
+    let sha = p
+        .git_command()
         .args(["rev-parse", "HEAD"])
         .output()
         .unwrap();
@@ -137,4 +151,243 @@ fn git_flags_cannot_hide_dirty_content_in_a_range() {
     );
 
     assert_eq!(p.calls(), 0);
+}
+
+#[test]
+fn fixture_git_leaves_callers_index_and_head_untouched() {
+    let caller = Project::new();
+    let index = caller.root.join(".git/index");
+    let head = caller.root.join(".git/HEAD");
+    let before = (fs::read(&index).unwrap(), fs::read(&head).unwrap());
+    let outcome = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "preparation_cannot_read_an_escaped_verification_input",
+        ])
+        .env("GIT_INDEX_FILE", &index)
+        .output()
+        .unwrap();
+
+    assert!(outcome.status.success(), "{outcome:?}");
+    assert_eq!(before, (fs::read(index).unwrap(), fs::read(head).unwrap()));
+}
+
+#[test]
+fn a_subdirectory_cannot_claim_a_worktree_or_bypass_its_lock() {
+    let p = Project::new();
+    let sub = p.root.join("sub");
+    fs::create_dir(&sub).unwrap();
+    fs::copy(p.root.join("verify"), sub.join("verify")).unwrap();
+    fs::write(p.root.join("config"), &p.config).unwrap();
+    fs::write(p.root.join("matrix"), p.matrix.to_string()).unwrap();
+    let pin = p.pin();
+    let lock = fs::File::open(&p.root).unwrap();
+    lock.try_lock().unwrap();
+
+    result(p.run(&pin).current_dir(&sub), 2);
+
+    assert!(!p.root.join("calls").exists());
+}
+
+#[test]
+fn missing_config_does_not_hide_other_changes() {
+    let p = Project::new();
+    fs::write(p.root.join("config"), &p.config).unwrap();
+    p.git(&["add", "config"]);
+    fs::write(
+        p.root.join("verify"),
+        "mv config ../moved; echo changed > input; git add input; echo hello",
+    )
+    .unwrap();
+    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_truveci"));
+    cmd.current_dir(&p.root)
+        .args(["run", "--config", "config", "--check", "greet", "--json"])
+        .env("TRUVECI_STATE", p.root.parent().unwrap().join("state"));
+
+    let report = result(&mut cmd, 1);
+
+    for change in ["config", "input", "index:input"] {
+        assert!(
+            report["changes"]
+                .as_array()
+                .unwrap()
+                .contains(&serde_json::json!(change))
+        );
+    }
+}
+
+fn with_output() -> Project {
+    let mut p = Project::new();
+    fs::write(p.root.join(".gitignore"), "out/\n").unwrap();
+    p.config = p.config.replace("artifacts = []", "artifacts = [\"out/\"]");
+    p
+}
+
+#[test]
+fn artifact_hardlinks_must_be_confined_to_outputs() {
+    for (origin, code) in [("input", 2), ("../external", 2), ("out/a", 0)] {
+        let p = with_output();
+        fs::create_dir(p.root.join("out")).unwrap();
+        fs::write(p.root.join(origin), "data").unwrap();
+        fs::hard_link(p.root.join(origin), p.root.join("out/b")).unwrap();
+
+        result(p.cmd("run").args(["--check", "greet"]), code);
+        assert_eq!(p.calls(), usize::from(code == 0));
+    }
+}
+
+#[test]
+fn a_redirected_artifact_blocks_subsequent_rows() {
+    let mut p = with_output();
+    p.two_rows();
+    fs::write(
+        p.root.join("verify"),
+        "echo launch >> ../calls; test -L out || ln -s .. out; echo hello",
+    )
+    .unwrap();
+    let pin = p.pin();
+
+    let run = result(&mut p.run(&pin), 2);
+
+    assert_eq!(p.calls(), 1);
+    assert_eq!(run["rows"][1]["status"], "SKIPPED");
+}
+
+#[test]
+fn external_observations_allow_output_changes_only_within_this_run() {
+    let mut p = with_output();
+    p.two_rows();
+    for row in p.matrix["rows"].as_array_mut().unwrap() {
+        row["external_state"] = true.into();
+    }
+    fs::write(
+        p.root.join("verify"),
+        "echo launch >> ../calls; mkdir -p out; echo data >> out/log; echo hello",
+    )
+    .unwrap();
+    let pin = p.pin();
+    let first = result(&mut p.run(&pin), 0);
+
+    result(&mut p.check(&pin, &first), 0);
+    result(
+        p.run(&pin).args([
+            "--evidence",
+            first["evidence"].as_str().unwrap(),
+            "--reason",
+            "verify freshness",
+        ]),
+        0,
+    );
+
+    assert_eq!(p.calls(), 4);
+}
+
+#[test]
+fn repeated_files_compare_and_record_only_the_selected_paths() {
+    use serde_json::json;
+    let p = Project::new();
+    fs::write(p.root.join("a,b"), "original").unwrap();
+    fs::write(
+        p.root.join("verify"),
+        "echo changed >> outside; git add outside; echo hello",
+    )
+    .unwrap();
+    let full = result(p.cmd("run").args(["--check", "greet"]), 1);
+    assert!(
+        full["changes"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("outside"))
+    );
+    let args = ["--check", "greet", "--file", "a,b", "--file", "input"];
+
+    let run = result(p.cmd("run").args(args), 0);
+
+    assert_eq!(run["mode"], "standalone-only");
+    assert_eq!(run["selected_files"], json!(["a,b", "input"]));
+    let record: serde_json::Value = serde_json::from_slice(
+        &fs::read(std::path::Path::new(run["evidence"].as_str().unwrap()).join("record.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(record["standalone"], true);
+    assert_eq!(record["contract"]["matrix"]["authority"], "standalone-only");
+    for boundary in ["before", "after"] {
+        assert_eq!(record[boundary]["selected_files"], run["selected_files"]);
+        assert_eq!(record[boundary]["files"].as_object().unwrap().len(), 2);
+        assert!(record[boundary]["files"]["a,b"].is_string());
+    }
+    assert_eq!(
+        fs::read_to_string(p.root.join("outside")).unwrap(),
+        "changed\nchanged\n"
+    );
+    fs::create_dir_all(p.root.join("unrelated/.git")).unwrap();
+    fs::write(
+        p.root.join("verify"),
+        "echo edited > a,b; mv input ../saved; echo hello",
+    )
+    .unwrap();
+    let changed = result(p.cmd("run").args(args), 1);
+    assert_eq!(changed["changes"], json!(["a,b", "input"]));
+}
+
+#[test]
+fn selected_files_keep_mandatory_inputs_and_git_index_entries() {
+    let p = Project::new();
+    fs::write(p.root.join("verify"),"echo edit > input; git add input; printf initial > input; echo extra >> verify; echo hello").unwrap();
+
+    let run = result(
+        p.cmd("run").args(["--check", "greet", "--file", "./input"]),
+        1,
+    );
+
+    for change in ["index:input", "input:verify"] {
+        assert!(
+            run["changes"]
+                .as_array()
+                .unwrap()
+                .contains(&serde_json::json!(change))
+        );
+    }
+}
+
+#[test]
+fn an_invalid_selection_does_not_launch_or_fall_back_to_full_scope() {
+    let p = Project::new();
+    symlink("../config", p.root.join("link")).unwrap();
+    for bad in [
+        "",
+        ".",
+        "../config",
+        "/dev/null",
+        "link",
+        ".git/HEAD",
+        "missing",
+    ] {
+        result(
+            p.cmd("run")
+                .args(["--check", "greet", "--file", "input", "--file", bad]),
+            2,
+        );
+    }
+    assert_eq!(p.calls(), 0);
+}
+
+#[test]
+fn replacing_a_selected_file_is_a_violation_without_following_the_replacement() {
+    for replacement in ["mkdir input", "ln -s ../config input"] {
+        let p = Project::new();
+        fs::write(
+            p.root.join("verify"),
+            format!("mv input ../old; {replacement}; echo hello"),
+        )
+        .unwrap();
+
+        let run = result(
+            p.cmd("run").args(["--check", "greet", "--file", "input"]),
+            1,
+        );
+
+        assert_eq!(run["changes"], serde_json::json!(["input"]));
+    }
 }

@@ -16,6 +16,7 @@ type Files = BTreeMap<String, String>;
 #[derive(Serialize, Deserialize, PartialEq, Eq)]
 pub(crate) struct Snapshot {
     pub target: String,
+    pub selected_files: BTreeSet<String>,
     pub base: Option<String>,
     pub head: String,
     pub index: Files,
@@ -95,6 +96,7 @@ pub(crate) fn boundaries(contract: &Contract, config: &Path) -> io::Result<Vec<P
     let dir = config.parent().ok_or_else(|| invalid("config directory"))?;
     let mut protected = vec![config.to_owned()];
     let mut artifacts = Vec::new();
+    let mut verified = BTreeSet::new();
     for row in &contract.rows {
         let cwd = bounded(&root, &row.command.cwd)?;
         if !cwd.is_dir() {
@@ -117,6 +119,9 @@ pub(crate) fn boundaries(contract: &Contract, config: &Path) -> io::Result<Vec<P
             } else {
                 rel.to_owned()
             };
+            if !verified.insert(query.clone()) {
+                continue;
+            }
             git(&root, &["check-ignore", "--", &query])?;
             if !git(&root, &["--literal-pathspecs", "ls-files", "-z", "--", rel])?.is_empty() {
                 return Err(invalid("tracked artifact"));
@@ -137,9 +142,14 @@ pub(crate) fn boundaries(contract: &Contract, config: &Path) -> io::Result<Vec<P
     Ok(artifacts)
 }
 
-fn read_index(root: &Path) -> io::Result<Files> {
+fn read_index(root: &Path, paths: &BTreeSet<String>) -> io::Result<Files> {
+    let list = |mode: &str| {
+        let mut args = vec!["--literal-pathspecs", "ls-files", mode, "-z", "--"];
+        args.extend(paths.iter().map(String::as_str));
+        git(root, &args)
+    };
     let mut index = Files::new();
-    for item in git(root, &["ls-files", "--stage", "-z"])?.split_terminator('\0') {
+    for item in list("--stage")?.split_terminator('\0') {
         let (entry, path) = item
             .split_once('\t')
             .ok_or_else(|| invalid("invalid index"))?;
@@ -148,7 +158,7 @@ fn read_index(root: &Path) -> io::Result<Files> {
         }
         index.insert(path.to_owned(), entry.to_owned());
     }
-    for flag in git(root, &["ls-files", "-v", "-z"])?.split_terminator('\0') {
+    for flag in list("-v")?.split_terminator('\0') {
         if !flag.starts_with("H ") {
             return Err(invalid("hidden or ambiguous index entry"));
         }
@@ -208,7 +218,17 @@ fn context(root: &Path, target: &str, head: &str) -> io::Result<Option<String>> 
     }
 }
 
-fn walk(root: &Path, dir: &Path, allowed: &[PathBuf], snapshot: &mut Snapshot) -> io::Result<()> {
+/// Count hard links inside the output set so Cargo can share artifacts
+/// without allowing an alias into a source tree or external file.
+type Links = BTreeMap<(u64, u64), (u64, u64)>;
+
+fn walk(
+    root: &Path,
+    dir: &Path,
+    allowed: &[PathBuf],
+    snapshot: &mut Snapshot,
+    links: &mut Links,
+) -> io::Result<()> {
     for item in fs::read_dir(dir)? {
         let item = item?;
         let path = item.path();
@@ -245,10 +265,16 @@ fn walk(root: &Path, dir: &Path, allowed: &[PathBuf], snapshot: &mut Snapshot) -
                     ),
                 );
             }
-            walk(root, &path, allowed, snapshot)?;
+            walk(root, &path, allowed, snapshot, links)?;
         } else if !metadata.is_file() {
             return Err(invalid("non-regular input"));
         } else if generated {
+            if metadata.nlink() > 1 {
+                links
+                    .entry((metadata.dev(), metadata.ino()))
+                    .or_insert((metadata.nlink(), 0))
+                    .1 += 1;
+            }
             snapshot.artifacts.insert(
                 name,
                 format!(
@@ -265,20 +291,84 @@ fn walk(root: &Path, dir: &Path, allowed: &[PathBuf], snapshot: &mut Snapshot) -
     Ok(())
 }
 
+/// Explicit paths narrow the source comparison, never command permissions.
+pub(crate) fn selection(files: &[String]) -> io::Result<BTreeSet<String>> {
+    let root = std::env::current_dir()?;
+    let mut selected = BTreeSet::new();
+    for file in files {
+        let path = bounded(&root, file)?;
+        if path == root || file.ends_with('/') || file.ends_with("/.") {
+            return Err(invalid("expected a relative file"));
+        }
+        for parent in path.ancestors().skip(1).take_while(|p| *p != root) {
+            if parent.join(".git").try_exists()? {
+                return Err(invalid("file belongs to a nested repository"));
+            }
+        }
+        let relative = path
+            .strip_prefix(&root)
+            .map_err(|_| invalid("outside target"))?;
+        selected.insert(text(relative)?.to_owned());
+    }
+    Ok(selected)
+}
+
+/// Inspect components from the root, stopping at a missing entry or
+/// replacement. Never traverse a new symlink to fingerprint its destination.
+fn selected_file_replaced(root: &Path, name: &str) -> io::Result<bool> {
+    let mut path = root.to_owned();
+    let selected = root.join(name);
+    for component in Path::new(name).components() {
+        path.push(component);
+        match path.symlink_metadata() {
+            Ok(m) if path == selected => return Ok(!m.is_file()),
+            Ok(m) if !m.is_dir() => return Ok(true),
+            Ok(_) => (),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(true),
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(false)
+}
+
 /// On final capture preserve a changed HEAD or dirty range as an observable
 /// violation instead of rejecting the target before computing the delta.
 pub(crate) fn capture(
     contract: &Contract,
     config: &Path,
     target: &str,
+    files: &BTreeSet<String>,
     final_pass: bool,
 ) -> io::Result<Snapshot> {
     let root = std::env::current_dir()?;
     let git_root = root.join(".git").try_exists()?;
+    if git_root {
+        let top = git(&root, &["rev-parse", "--show-toplevel"])?;
+        if Path::new(top.strip_suffix('\n').unwrap_or(&top)) != root {
+            return Err(invalid("not at Git root"));
+        }
+    } else {
+        for parent in root.ancestors().skip(1) {
+            if parent.join(".git").try_exists()? {
+                return Err(invalid("not at Git root"));
+            }
+        }
+    }
+    let mut index_paths = files.clone();
+    if !files.is_empty() {
+        let dir = config.parent().ok_or_else(|| invalid("config directory"))?;
+        for path in std::iter::once(Ok(config.to_owned()))
+            .chain(contract.inputs().map(|name| input(&root, dir, name)))
+        {
+            if let Ok(relative) = path?.strip_prefix(&root) {
+                index_paths.insert(text(relative)?.to_owned());
+            }
+        }
+    }
     let (head, index) = if git_root {
         (
             git(&root, &["rev-parse", "HEAD"])?.trim().to_owned(),
-            read_index(&root)?,
+            read_index(&root, &index_paths)?,
         )
     } else {
         if target != "worktree" {
@@ -295,20 +385,73 @@ pub(crate) fn capture(
     // still has to appear in the final delta.
     let allowed = match boundaries(contract, config) {
         Ok(paths) => paths,
-        Err(_) if final_pass => Vec::new(),
+        Err(_) if final_pass && files.is_empty() => Vec::new(),
         Err(e) => return Err(e),
     };
     let mut snapshot = Snapshot {
         head,
         index,
         base,
-        target: target.into(),
+        target: if files.is_empty() {
+            target.into()
+        } else {
+            "files".into()
+        },
+        selected_files: files.clone(),
         files: Files::new(),
         inputs: Files::new(),
-        config: fingerprint(config)?,
+        config: match fingerprint(config) {
+            Ok(value) => value,
+            Err(_) if final_pass && !config.try_exists()? => "missing".to_owned(),
+            Err(e) => return Err(e),
+        },
         artifacts: Files::new(),
     };
-    walk(&root, &root, &allowed, &mut snapshot)?;
+    let mut links = Links::new();
+    if files.is_empty() {
+        walk(&root, &root, &allowed, &mut snapshot, &mut links)?;
+    } else {
+        for name in &snapshot.selected_files {
+            let path = root.join(name);
+            if allowed.iter().any(|output| path.starts_with(output)) {
+                return Err(invalid("selected file overlaps artifact"));
+            }
+            if final_pass && selected_file_replaced(&root, name)? {
+                continue;
+            }
+            match fingerprint(&path) {
+                Ok(value) => {
+                    snapshot.files.insert(name.clone(), value);
+                }
+                Err(_) if final_pass && !path.try_exists()? => (),
+                Err(e) => return Err(e),
+            }
+        }
+        // Keep output alias checks even when the rest of the tree is omitted.
+        for path in &allowed {
+            if !path.try_exists()? || allowed.iter().any(|a| path != a && path.starts_with(a)) {
+                continue;
+            }
+            if path.is_dir() {
+                if path.join(".git").try_exists()? {
+                    return Err(invalid("nested repository in artifact"));
+                }
+                walk(&root, path, &allowed, &mut snapshot, &mut links)?;
+            } else {
+                let meta = path.symlink_metadata()?;
+                if !meta.is_file() || meta.nlink() != 1 {
+                    return Err(invalid("invalid output file"));
+                }
+                snapshot.artifacts.insert(
+                    text(path.strip_prefix(&root).unwrap())?.into(),
+                    format!("{}:{}:{}", meta.len(), meta.mtime(), meta.mtime_nsec()),
+                );
+            }
+        }
+    }
+    if links.values().any(|(total, inside)| total != inside) {
+        return Err(invalid("artifact hard link crosses boundary"));
+    }
     for name in contract.inputs() {
         let path = input(&root, config.parent().unwrap(), name)?;
         let hash = match fingerprint(&path) {

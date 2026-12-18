@@ -118,6 +118,13 @@ commands produce `standalone-only` records. To use an external configuration,
 pass its absolute path from the target root. The sample runs the sibling
 script through `${config_dir}` without installing files in that target.
 
+Standalone checks compare the whole tree by default. To limit the comparison,
+append one `--file` per root-relative file, for example
+`--file truveci/src/main.rs --file truveci/src/runner.rs`. Commas are literal.
+Compare the reported `selected_files` with the before and after evidence.
+Configuration and verification inputs remain mandatory. Commands retain the
+same access. Acceptance commands reject file selection and standalone records.
+
 Before launching any check review its repository, config and code. Only use
 trusted inputs under the caller's existing isolation and network limits.
 Children keep HOME, PATH and normal development caches. Keep credentials out

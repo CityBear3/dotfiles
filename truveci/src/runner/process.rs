@@ -101,12 +101,14 @@ fn observe(
     obs: &mut Observation,
     deadline: Instant,
     mut left: usize,
+    mut poll: impl FnMut(&mut Child) -> io::Result<Option<std::process::ExitStatus>>,
 ) -> Result<(), &'static str> {
     let mut out = child.stdout.take().ok_or("stdout missing")?;
     let mut err = child.stderr.take().ok_or("stderr missing")?;
     nonblocking(&out)
         .and_then(|_| nonblocking(&err))
         .map_err(|_| "cannot monitor pipes")?;
+    let mut exited = false;
     loop {
         let prior = left;
         let done = read_chunk(&mut out, &mut obs.stdout.bytes, &mut left)?
@@ -117,7 +119,7 @@ fn observe(
         if Instant::now() >= deadline {
             return Err("timeout");
         }
-        if let Some(status) = child.try_wait().map_err(|_| "wait failed")? {
+        if let Some(status) = poll(child).map_err(|_| "wait failed")? {
             obs.exit = status.code();
             obs.signal = status.signal();
             if done {
@@ -126,9 +128,13 @@ fn observe(
                 }
                 return Ok(());
             }
-            if prior == left {
+            // Only an idle poll made *after* observing exit can establish
+            // that a different writer still has a descriptor open.
+            if exited && prior == left {
                 return Err("inherited pipe still open");
             }
+            exited = true;
+            continue;
         }
         if prior == left {
             thread::sleep(Duration::from_millis(4));
@@ -138,13 +144,13 @@ fn observe(
 
 pub(super) fn launch(
     command: &Invocation,
-    id: &str,
+    row: &crate::contract::Row,
     deadline: Instant,
     limit: usize,
 ) -> Observation {
     let start = Instant::now();
     let mut obs = Observation {
-        id: id.to_owned(),
+        id: row.id.clone(),
         exit: None,
         signal: None,
         stdout: Stream::new(Vec::new()),
@@ -152,8 +158,14 @@ pub(super) fn launch(
         elapsed_ms: 0,
         problem: None,
         from: None,
+        masked_lines: vec![],
     };
-    let child = Command::new(&command.argv[0])
+    if interrupted() || Instant::now() >= deadline {
+        obs.problem = Some("interrupted or out of time".into());
+        return obs;
+    }
+    let child = Command::new(&command.program)
+        .arg0(&command.argv[0])
         .args(&command.argv[1..])
         .current_dir(&command.cwd)
         .env_clear()
@@ -167,7 +179,7 @@ pub(super) fn launch(
         Err(_) => obs.problem = Some("command unavailable".into()),
         Ok(mut child) => {
             let group = child.id() as i32;
-            if let Err(problem) = observe(&mut child, &mut obs, deadline, limit) {
+            if let Err(problem) = observe(&mut child, &mut obs, deadline, limit, Child::try_wait) {
                 let stopped = terminate(&mut child, group);
                 obs.problem = Some(if stopped {
                     problem.into()
@@ -178,22 +190,86 @@ pub(super) fn launch(
                     obs.exit = status.code();
                     obs.signal = status.signal();
                 }
-                if !obs.stdout.bytes.ends_with(b"\n") {
-                    obs.stdout.bytes.truncate(
-                        obs.stdout
-                            .bytes
-                            .iter()
-                            .rposition(|c| *c == b'\n')
-                            .map_or(0, |i| i + 1),
-                    );
+                for stream in [&mut obs.stdout, &mut obs.stderr] {
+                    let complete = stream
+                        .bytes
+                        .iter()
+                        .rposition(|c| *c == b'\n')
+                        .map_or(0, |i| i + 1);
+                    stream.bytes.truncate(complete);
                 }
             }
         }
     }
     obs.elapsed_ms = start.elapsed().as_millis() as u64;
-    crate::contract::redact(&mut obs.stdout.bytes);
-    crate::contract::redact(&mut obs.stderr.bytes);
+    // Retain only identities of configured, exact original lines obscured by
+    // masking. Re-evaluate the rules from these observations during replay.
+    let check = &row.command;
+    let observed = [&check.expect.stdout_line, &check.fail_if.stdout_line]
+        .into_iter()
+        .flatten()
+        .filter(|s| {
+            obs.stdout
+                .bytes
+                .split(|b| *b == b'\n')
+                .any(|l| l == s.as_bytes())
+        })
+        .collect::<Vec<_>>();
+    crate::contract::redact(&mut obs.stdout.bytes, obs.problem.is_some());
+    for line in observed {
+        if !obs
+            .stdout
+            .bytes
+            .split(|b| *b == b'\n')
+            .any(|l| l == line.as_bytes())
+        {
+            obs.masked_lines.push(crate::contract::digest(line));
+        }
+    }
+    crate::contract::redact(&mut obs.stderr.bytes, obs.problem.is_some());
     obs.stdout = Stream::new(obs.stdout.bytes);
     obs.stderr = Stream::new(obs.stderr.bytes);
     obs
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drain_line_written_between_idle_read_and_observed_exit() {
+        let mut child = Command::new("sh")
+            .args(["-c", "read ignored; echo bad"])
+            .process_group(0)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut obs = Observation {
+            id: "test".into(),
+            exit: None,
+            signal: None,
+            elapsed_ms: 0,
+            stdout: Stream::new(vec![]),
+            stderr: Stream::new(vec![]),
+            problem: None,
+            from: None,
+            masked_lines: vec![],
+        };
+
+        let result = observe(
+            &mut child,
+            &mut obs,
+            Instant::now() + Duration::from_secs(5),
+            1024,
+            |child| {
+                drop(child.stdin.take());
+                child.wait().map(Some)
+            },
+        );
+
+        assert_eq!(result, Ok(()));
+        assert_eq!(obs.stdout.bytes, b"bad\n");
+    }
 }

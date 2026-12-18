@@ -75,7 +75,8 @@ fn rejects_existing_or_linked_state_inside_the_source_tree() {
     let alias = p.root.parent().unwrap().join("alias");
     symlink(&destination, &alias).unwrap();
 
-    for path in [&destination, &alias] {
+    fs::set_permissions(&destination, fs::Permissions::from_mode(0o700)).unwrap();
+    for path in [&destination, &alias, &alias.join(""), &alias.join(".")] {
         result(
             p.cmd("run")
                 .args(["--check", "greet"])
@@ -86,4 +87,168 @@ fn rejects_existing_or_linked_state_inside_the_source_tree() {
 
     assert_eq!(p.calls(), 0);
     assert_eq!(fs::read_dir(destination).unwrap().count(), 0);
+}
+
+#[test]
+fn masking_a_multiline_value_keeps_the_next_violation_line() {
+    let mut p = Project::new();
+    p.config = p.config.replace(
+        "fail_if = { exit = 1 }",
+        "fail_if = { stdout_line = \"bad\" }",
+    );
+    fs::write(
+        p.root.join("verify"),
+        format!("echo {DUMMY}; echo tail; echo bad; echo hello"),
+    )
+    .unwrap();
+    let pin = p.pin();
+    let secret = format!("{DUMMY}\ntail\n");
+
+    let run = result(p.run(&pin).env("API_TOKEN", &secret), 1);
+    result(p.check(&pin, &run).env("API_TOKEN", &secret), 1);
+
+    let log =
+        fs::read_to_string(Path::new(run["evidence"].as_str().unwrap()).join("0.stdout")).unwrap();
+    assert!(log.ends_with("\nbad\nhello\n") && !log.contains(DUMMY));
+}
+
+#[test]
+fn sensitive_change_preserves_violation_without_disclosing_path() {
+    let p = Project::new();
+    fs::write(p.root.join("verify"), format!("touch {DUMMY}; echo hello")).unwrap();
+
+    let run = result(
+        p.cmd("run")
+            .args(["--check", "greet"])
+            .env("API_TOKEN", DUMMY),
+        1,
+    );
+
+    assert!(!run.to_string().contains(DUMMY));
+    assert!(!run["changes"].as_array().unwrap().is_empty());
+    assert!(run["reason"].is_string());
+}
+
+#[test]
+fn newly_recognized_secret_cannot_be_copied_to_another_run() {
+    let p = Project::new();
+    fs::write(
+        p.root.join("verify"),
+        format!("echo launch >> ../calls; echo {DUMMY}; echo hello"),
+    )
+    .unwrap();
+    let pin = p.pin();
+    let prior = result(&mut p.run(&pin), 0);
+
+    let run = result(
+        p.run(&pin).env("API_TOKEN", DUMMY).args([
+            "--evidence",
+            prior["evidence"].as_str().unwrap(),
+            "--reason",
+            "same conditions",
+        ]),
+        0,
+    );
+
+    assert_eq!(p.calls(), 2);
+    let log =
+        fs::read_to_string(Path::new(run["evidence"].as_str().unwrap()).join("0.stdout")).unwrap();
+    assert!(!log.contains(DUMMY));
+}
+
+#[test]
+fn partial_stderr_never_saves_a_truncated_credential() {
+    let p = Project::new();
+    fs::write(p.root.join("verify"), format!("printf {DUMMY} >&2")).unwrap();
+
+    let run = result(
+        p.cmd("run")
+            .args([
+                "--check",
+                "greet",
+                "--max-output",
+                &(DUMMY.len() - 1).to_string(),
+            ])
+            .env("API_TOKEN", DUMMY),
+        2,
+    );
+
+    assert_eq!(run["rows"][0]["stderr"]["length"], 0);
+}
+
+#[test]
+fn unrepresentable_external_paths_stop_before_launch() {
+    use std::os::unix::ffi::OsStrExt;
+    let p = Project::new();
+    let dir = p
+        .root
+        .parent()
+        .unwrap()
+        .join(std::ffi::OsStr::from_bytes(b"bad-\xff"));
+    // Some Unix filesystems reject this name at creation.
+    if fs::create_dir(&dir).is_ok() {
+        fs::write(dir.join("config"), &p.config).unwrap();
+    }
+    let mut config = std::process::Command::new(env!("CARGO_BIN_EXE_truveci"));
+    config
+        .current_dir(&p.root)
+        .args(["run", "--check", "greet", "--json", "--config"])
+        .arg(dir.join("config"))
+        .env("TRUVECI_STATE", &dir);
+
+    result(&mut config, 2);
+    result(
+        p.cmd("run")
+            .args(["--check", "greet"])
+            .env("TRUVECI_STATE", &dir),
+        2,
+    );
+
+    assert_eq!(p.calls(), 0);
+}
+
+#[test]
+fn exact_violation_inside_a_masked_block_is_replayable() {
+    let mut p = Project::new();
+    p.config = p.config.replace(
+        "fail_if = { exit = 1 }",
+        "fail_if = { stdout_line = \"bad\" }",
+    );
+    fs::write(
+        p.root.join("verify"),
+        format!("echo {DUMMY}; echo bad; echo tail; echo hello"),
+    )
+    .unwrap();
+    let pin = p.pin();
+    let secret = format!("{DUMMY}\nbad\ntail");
+
+    let run = result(p.run(&pin).env("API_TOKEN", &secret), 1);
+    result(&mut p.check(&pin, &run), 1);
+
+    let log =
+        fs::read_to_string(Path::new(run["evidence"].as_str().unwrap()).join("0.stdout")).unwrap();
+    assert!(!log.contains(DUMMY) && !log.contains("bad"));
+}
+
+#[test]
+fn interrupted_multiline_stderr_does_not_reveal_complete_prefix_lines() {
+    let p = Project::new();
+    let secret = format!("{DUMMY}\nlast");
+    fs::write(p.root.join("verify"), format!("printf '{secret}' >&2")).unwrap();
+
+    let run = result(
+        p.cmd("run")
+            .args([
+                "--check",
+                "greet",
+                "--max-output",
+                &(secret.len() - 1).to_string(),
+            ])
+            .env("API_TOKEN", &secret),
+        2,
+    );
+
+    let log =
+        fs::read_to_string(Path::new(run["evidence"].as_str().unwrap()).join("0.stderr")).unwrap();
+    assert!(!log.contains(DUMMY));
 }

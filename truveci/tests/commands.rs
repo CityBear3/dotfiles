@@ -123,3 +123,57 @@ fn unrecognized_exit_is_inconclusive_and_a_missing_program_does_not_launch() {
     result(p.cmd("run").args(["--check", "greet"]), 2);
     assert_eq!(p.calls(), 0);
 }
+
+#[test]
+fn identity_tracks_executable_after_a_non_executable_path_entry() {
+    use std::os::unix::fs::PermissionsExt;
+    let mut p = Project::new();
+    p.config = p.config.replace("\"sh\"", "\"runner-fixture\"");
+    let parent = p.root.parent().unwrap();
+    for dir in ["first", "second"] {
+        fs::create_dir(parent.join(dir)).unwrap();
+        fs::write(
+            parent.join(dir).join("runner-fixture"),
+            "#!/bin/sh\necho hello",
+        )
+        .unwrap();
+    }
+    let tool = parent.join("second/runner-fixture");
+    fs::set_permissions(&tool, fs::Permissions::from_mode(0o700)).unwrap();
+    let path = "../first:../second:/usr/bin:/bin";
+    let pin = p.pin();
+    let run = result(p.run(&pin).env("PATH", path), 0);
+    fs::write(&tool, "#!/bin/sh\nexit 1").unwrap();
+
+    result(p.check(&pin, &run).env("PATH", path), 2);
+    result(
+        p.run(&pin).env("PATH", path).args([
+            "--evidence",
+            run["evidence"].as_str().unwrap(),
+            "--reason",
+            "unchanged source",
+        ]),
+        1,
+    );
+}
+
+#[test]
+fn unavailable_later_program_does_not_hide_the_first_violation() {
+    let mut p = Project::new();
+    p.two_rows();
+    p.config.push_str(
+        &p.config
+            .replace("checks.greet", "checks.unavailable")
+            .replace("\"sh\"", "\"missing-later-tool\"")
+            .replace("version = 1", ""),
+    );
+    p.matrix["rows"][1]["check"] = "unavailable".into();
+    fs::write(p.root.join("verify"), "echo launch >> ../calls; exit 1").unwrap();
+    let pin = p.pin();
+
+    let run = result(&mut p.run(&pin), 1);
+    let replay = result(&mut p.check(&pin, &run), 1);
+
+    assert_eq!(replay["rows"][1]["status"], "SKIPPED");
+    assert_eq!(p.calls(), 1);
+}

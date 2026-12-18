@@ -17,6 +17,9 @@ struct Cli {
     config: PathBuf,
     #[arg(long)]
     check: Option<String>,
+    /// Standalone only. Repeat for each root-relative file to compare.
+    #[arg(long = "file", value_name = "PATH")]
+    files: Vec<String>,
     #[arg(long)]
     matrix: Option<PathBuf>,
     #[arg(long)]
@@ -49,8 +52,20 @@ fn main() -> ExitCode {
         "acceptance"
     });
     if contract::contains_secret(&report) {
-        println!(r#"{{"version":1,"status":"BLOCKED","reason":"sensitive report"}}"#);
-        return ExitCode::from(2);
+        // An unsafe diagnostic must never downgrade a known violation.
+        let violation = code == 1;
+        let safe = json!({"version":1,"mode":report["mode"],
+            "operation":if contract::contains_secret(&report["operation"]) {"[redacted]"} else {&args.operation},
+            "status":if violation {"FAIL"} else {"BLOCKED"},
+            "reason":"sensitive report, evidence unavailable",
+            "changes": report["changes"].as_array().into_iter().flatten().map(|v|
+                if contract::contains_secret(v) {json!("[redacted]")} else {v.clone()}).collect::<Vec<_>>()});
+        if args.json {
+            println!("{safe}");
+        } else {
+            print_summary(&safe);
+        }
+        return ExitCode::from(if violation { 1 } else { 2 });
     }
     if args.json {
         println!("{report}");
@@ -61,7 +76,18 @@ fn main() -> ExitCode {
 }
 
 fn execute(args: &Cli) -> Result<(u8, Value), String> {
-    if contract::contains_secret(&json!([args.operation, args.reason, args.target, args.pin])) {
+    if !args.files.is_empty()
+        && (args.operation != "run" || args.check.is_none() || args.matrix.is_some())
+    {
+        return Err("--file requires standalone run --check".into());
+    }
+    if contract::contains_secret(&json!([
+        args.operation,
+        args.reason,
+        args.target,
+        args.pin,
+        args.files
+    ])) {
         return Err("secret in request".into());
     }
     let contract = contract::resolve(&args.config, args.check.as_deref(), args.matrix.as_deref())?;
@@ -87,8 +113,11 @@ fn execute(args: &Cli) -> Result<(u8, Value), String> {
         "run" | "check" if args.matrix.is_some() => {
             let expected = args.pin.as_ref().ok_or("missing original --pin")?;
             if expected != &pin {
-                return Err(format!(
-                    "conditions changed: expected {expected}, observed {pin}"
+                return Ok((
+                    2,
+                    json!({"status":"BLOCKED","reason":format!(
+                    "conditions changed: expected {expected}, observed {pin}. Compare contract with approved original"
+                ),"contract":contract}),
                 ));
             }
             if args.target.as_deref().and_then(|s| s.split(':').next())
@@ -134,7 +163,15 @@ fn print_summary(report: &Value) {
             serde_json::to_string_pretty(contract).expect("JSON value")
         );
     }
-    for key in ["reason", "changes", "current_head", "pin", "evidence"] {
+    for key in [
+        "target",
+        "selected_files",
+        "reason",
+        "changes",
+        "current_head",
+        "pin",
+        "evidence",
+    ] {
         if let Some(value) = report.get(key)
             && !value.is_null()
             && value != &json!([])

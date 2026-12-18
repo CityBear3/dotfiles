@@ -48,7 +48,10 @@ active tool and responsiveness limits. Keep waits bounded and event-responsive;
 do not busy-poll unchanged state or prevent required user updates.
 
 Normal reviewers may run concurrently after current independent `PASS` coverage,
-including explicitly carried evidence under the coordinator's applicability rule. Do not
+including explicitly carried evidence under the coordinator's applicability rule.
+For a new TruveCI agreement with no mechanical obligations, instead confirm
+documented review-only scope for the current target before dispatch, including
+after corrections. Keep legacy requirements unchanged. Do not
 overlap source edits with verification or review of that source, run duplicate
 checks, integrate incomplete ordinary reports, or correct before triage.
 Inspect live identities only when duplicate prevention, liveness, interruption,
