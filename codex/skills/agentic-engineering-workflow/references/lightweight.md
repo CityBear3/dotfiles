@@ -83,8 +83,11 @@ Use `comprehensive` coverage + `deep` source-review depth as the lightweight def
 - the [source-review depth](../../review/references/review-depth.md) contract
   supplied to that reviewer within its combined assignment; depth does not add
   reviewers or change integration, triage or correction boundaries;
-- a mechanical `verification-runner` before review;
-- fixed runner GPT-6 Luna/low, focused-reviewer GPT-6.3 Astra/high and
+- direct TruveCI verification by the Feature Lead under [verify](../../verify/SKILL.md).
+  Before editing, agree on the JSON matrix, resolved checks and `prepare` pin
+  or explicit review-only coverage. Keep them in memory with any agreed
+  [Feature exploration](../../exploratory-testing/SKILL.md) scope and limits;
+- fixed focused-reviewer GPT-6.3 Astra/high and
   finding-integrator GPT-6.3 Astra/xhigh bindings; Feature Lead retains session defaults;
 - no second feature review when that one Task PR covers the complete contract;
 - a result for every perspective, citing the actual target inspected when a
@@ -130,8 +133,8 @@ Give `execute-lightweight-task` one plain-language task handoff containing:
 - the responsibility-scoped commit intent and writer authority to select its
   message unless the request contractually fixes that message;
 - the applicable verification route and expected observations, including the
-  root-owned Task-loop owner's obligation to bind an in-memory current-target
-  Verification Matrix before dispatch, including a pre-commit snapshot when
+  Feature Lead's obligation to bind the agreed Verification Matrix
+  and pin to the actual target, including a pre-commit snapshot when
   appropriate, and apply the [evidence-applicability rule](evidence.md#reuse-evidence-by-applicability);
 - attributable commits, prior verification and review, concerns, gaps, and
   re-entry evidence when applicable;

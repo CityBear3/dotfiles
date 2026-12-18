@@ -23,14 +23,14 @@ next phase.
 | Feature Lead | For new plans, a separate Astra session coordinates authorized execution, dependencies, integration and Feature Acceptance. For lightweight work, the initiating session implements directly. |
 | Task Lead | Implement and correct one planned Task as its sole writer in an independent Codex session; own its verification and review loop. |
 | Finding integrator | Challenge each source finding in a fresh read-only Codex session. Compare claims together when they require the same evidence to be weighed jointly. The calling task records the result and decides each disposition. |
-| Check agents (native leaves) | Execute verification and source review; return evidence without editing source. |
+| Check agents (native leaves) | Perform source review and agreed Feature exploration. Only legacy plans use a verification runner. |
 
 The Feature Lead uses [dispatch-task-leads](../dispatch-task-leads/SKILL.md)
 through `execute-plan` to start or resume independent Herdr Task sessions.
-Within each session, `verify` and `review` use
-[dispatch-check-agents](../dispatch-check-agents/SKILL.md) for their native
-agents. Task Leads start their own check agents; the Feature Lead starts them
-for lightweight, integration-only, and standalone checks. These are separate
+For new work each Lead invokes installed TruveCI directly through `verify`.
+For native review and agreed Feature exploration use
+[dispatch-check-agents](../dispatch-check-agents/SKILL.md). Task Leads start their own check agents; the Feature Lead starts them
+for lightweight, integration-only and standalone reviews and agreed exploration. These are separate
 dispatch responsibilities; check agents never become another Task implementer.
 
 ## Classify the request

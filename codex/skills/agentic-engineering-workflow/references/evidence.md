@@ -23,7 +23,8 @@ evidence means fresh observations or explicitly supported carry-forward, not
 necessarily a new invocation. No new evidence store or schema is required.
 
 Independent pre-commit evidence may cover the resulting committed Task when
-its snapshot and relevant inputs match. For earlier standalone reports, also
+its snapshot and relevant inputs match. For new work, use the original matrix and pin with TruveCI `check`.
+Never carry a standalone run into an acceptance matrix. For earlier standalone source reviews, also
 map the actual inspected authority, obligations, reviewer coverage and fixed
 allocations to the approved Task policy. Keep the standalone report's original
 label; the owner records its applicability separately. Neither a label change,

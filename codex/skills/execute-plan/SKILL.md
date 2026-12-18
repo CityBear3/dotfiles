@@ -135,7 +135,11 @@ optional cache references only when useful. Keep sources directly readable and
 omit unrelated conversation or unchanged unassigned prose. Each new Task
 session starts without inherited Feature conversation.
 
-The Task Lead implements and owns native runner/reviewer dispatch and independent finding assessments,
+Pass through each approved matrix, original pin, trusted executable identity,
+review-only obligations and ordered integration inputs. Keep exploration
+authority with the Feature Lead under the coordinator's Feature exploration
+gate, including when there are no integration rows. The Task Lead implements,
+runs TruveCI locally and owns reviewer dispatch and independent finding assessments,
 triage and bounded correction. Do not start a separate implementer, build
 routine Task matrices, or relay each local transition through the Feature Lead.
 Native admission is local to each session; preserve selected pending work and
@@ -159,7 +163,7 @@ Accepted boundary. Match the result to its assigned Task/session and approved
 authority; directly confirm workspace, branch, reviewed base, head/range/status
 and correspondence to the intended target. Compare relevant changed inputs and
 consumed dependencies. Do not rejudge Task test adequacy, rebuild its matrix,
-re-audit raw runner/reviewer reports, or re-prove its gate completeness.
+re-audit TruveCI and reviewer reports, or re-prove its gate completeness.
 
 The Task Lead retains original verification/reviewer reports and carry-forward
 arguments. Read that detail only for a concrete mismatch, contradiction or
@@ -338,7 +342,7 @@ containing:
 - verified starting Git status and verified final Git status, including index,
   worktree, and relevant untracked state, matched to direct root re-observation;
 - task and correction commits;
-- the Accepted result and references to its Task-owned matrix, original runner
+- the Accepted result and references to its Task-owned matrix, original verification
   and reviewer reports, triage and carry-forward evidence;
 - non-blocking concerns, changed files, any useful cross-session discovery
   candidates, and gaps.

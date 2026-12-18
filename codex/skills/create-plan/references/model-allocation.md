@@ -7,7 +7,8 @@ criteria for each Task.
 | Role | Model | Effort | Binding |
 | --- | --- | --- | --- |
 | Task Lead | `gpt-6.3-astra` | `high` | Explicit independent Codex startup |
-| verification-runner | `gpt-6-luna` | `low` | Native profile |
+| TruveCI | none | none | Lead's installed local process |
+| exploratory-tester | `gpt-6.3-astra` | `high` | Feature Lead only, when agreed |
 | focused-reviewer | `gpt-6.3-astra` | `high` | Native profile; lightweight |
 | spec-reviewer | `gpt-6.3-astra` | `high` | Native profile |
 | implementation-quality-reviewer | `gpt-6.3-astra` | `high` | Native profile |
@@ -24,6 +25,7 @@ Use repository evidence about implementation, verification and correction to
 define Task boundaries and proof obligations. Resolve outstanding user-owned
 design decisions through the design workflow.
 
+Only already-approved runner plans keep their original `verification-runner` allocation and workflow.
 Implementation Plan approval confirms allocations. Keep the exact approved
 bindings through startup, correction and replacement. An unavailable model or
 effort is `BLOCKED`. Already-approved plans retain their recorded allocations.
