@@ -111,8 +111,9 @@ fn observe(
     let mut exited = false;
     loop {
         let prior = left;
-        let done = read_chunk(&mut out, &mut obs.stdout.bytes, &mut left)?
-            & read_chunk(&mut err, &mut obs.stderr.bytes, &mut left)?;
+        obs.stdout.eof = read_chunk(&mut out, &mut obs.stdout.bytes, &mut left)?;
+        obs.stderr.eof = read_chunk(&mut err, &mut obs.stderr.bytes, &mut left)?;
+        let done = obs.stdout.eof && obs.stderr.eof;
         if interrupted() {
             return Err("interrupted");
         }
@@ -191,6 +192,9 @@ pub(super) fn launch(
                     obs.signal = status.signal();
                 }
                 for stream in [&mut obs.stdout, &mut obs.stderr] {
+                    if stream.eof {
+                        continue;
+                    }
                     let complete = stream
                         .bytes
                         .iter()

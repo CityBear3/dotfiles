@@ -139,3 +139,79 @@ fn changing_the_external_argument_parent_requires_approval() {
     result(&mut cmd, 2);
     assert_eq!(p.calls(), 0);
 }
+
+#[test]
+fn external_config_link_switch_during_matrix_read_stops_before_launch() {
+    use std::{
+        ffi::CString,
+        io::Write,
+        os::unix::{
+            ffi::OsStrExt,
+            fs::{OpenOptionsExt, symlink},
+        },
+        process::Stdio,
+        time::{Duration, Instant},
+    };
+    let mut p = Project::new();
+    p.config = p.config.replace(
+        "\"sh\", \"verify\"",
+        "\"sh\", \"verify\", \"${config_dir}\"",
+    );
+    let parent = p.root.parent().unwrap();
+    for name in ["a", "b"] {
+        fs::create_dir(parent.join(name)).unwrap();
+        fs::write(parent.join(name).join("config"), &p.config).unwrap();
+    }
+    symlink("a", parent.join("current")).unwrap();
+    let command = |op: &str| {
+        let mut c = std::process::Command::new(env!("CARGO_BIN_EXE_truveci"));
+        c.current_dir(&p.root)
+            .args([op, "--config", "../current/config", "--json"])
+            .env("TRUVECI_STATE", parent.join("state"));
+        c
+    };
+    fs::write(parent.join("matrix"), p.matrix.to_string()).unwrap();
+    let prep = result(command("prepare").args(["--matrix", "../matrix"]), 0);
+    let pipe = parent.join("wait");
+    let name = CString::new(pipe.as_os_str().as_bytes()).unwrap();
+    // SAFETY: a live NUL-terminated path within this temporary directory.
+    assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
+    let child = command("run")
+        .args([
+            "--matrix",
+            "../wait",
+            "--target",
+            "worktree",
+            "--pin",
+            prep["pin"].as_str().unwrap(),
+        ])
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let start = Instant::now();
+    let mut matrix = loop {
+        match fs::OpenOptions::new()
+            .write(true)
+            .custom_flags(libc::O_NONBLOCK)
+            .open(&pipe)
+        {
+            Ok(f) => break f,
+            Err(e)
+                if e.raw_os_error() == Some(libc::ENXIO)
+                    && start.elapsed() < Duration::from_secs(5) =>
+            {
+                std::thread::sleep(Duration::from_millis(5))
+            }
+            Err(e) => panic!("{e}"),
+        }
+    };
+
+    fs::rename(parent.join("current"), parent.join("original")).unwrap();
+    symlink("b", parent.join("current")).unwrap();
+    matrix.write_all(p.matrix.to_string().as_bytes()).unwrap();
+    drop(matrix);
+    let out = child.wait_with_output().unwrap();
+
+    assert_eq!(out.status.code(), Some(2));
+    assert_eq!(p.calls(), 0);
+}

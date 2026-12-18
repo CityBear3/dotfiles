@@ -90,7 +90,11 @@ fn execute(args: &Cli) -> Result<(u8, Value), String> {
     ])) {
         return Err("secret in request".into());
     }
-    let contract = contract::resolve(&args.config, args.check.as_deref(), args.matrix.as_deref())?;
+    let source = target::ConfigSource::new(&args.config).map_err(|_| "config unavailable")?;
+    let contract = contract::resolve(&source.path, args.check.as_deref(), args.matrix.as_deref())?;
+    if !source.unchanged() {
+        return Err("configuration changed during resolution".into());
+    }
     let pin = contract.pin();
     match (
         args.operation.as_str(),
@@ -131,7 +135,7 @@ fn execute(args: &Cli) -> Result<(u8, Value), String> {
     if contract.rows.is_empty() {
         return Err("no mechanical rows".into());
     }
-    runner::run(contract, args)
+    runner::run(contract, args, &source)
 }
 
 /// JSON strings escape terminal controls, including untrusted filenames.

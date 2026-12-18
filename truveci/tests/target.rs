@@ -39,13 +39,15 @@ fn escapes_and_undeclared_artifacts_do_not_launch() {
             "safe/\ntracked/\nignored-check\n",
         )
         .unwrap();
-        fs::write(p.root.join("ignored-check"), "echo hello").unwrap();
+        fs::copy(p.root.join("verify"), p.root.join("ignored-check")).unwrap();
         fs::create_dir(p.root.join("tracked")).unwrap();
         fs::write(p.root.join("tracked/data"), "tracked").unwrap();
         p.git(&["add", "-f", "tracked/data"]);
         let config = p.config.replace("\"verify\"", "\"ignored-check\"");
         p.config = config.replace("artifacts = []", "artifacts = [\"safe/\"]");
         result(&mut p.matrix_cmd("prepare"), 0);
+        result(p.cmd("run").args(["--check", "greet"]), 0);
+        assert_eq!(p.calls(), 1);
         if path == "escape/" {
             symlink("..", p.root.join("escape")).unwrap();
             p.config = config.replace("cwd = \".\"", "cwd = \"escape\"");
@@ -54,7 +56,7 @@ fn escapes_and_undeclared_artifacts_do_not_launch() {
         p.config = config.replace("artifacts = []", &format!("artifacts = [\"{path}\"]"));
         result(&mut p.matrix_cmd("prepare"), 2);
         result(p.cmd("run").args(["--check", "greet"]), 2);
-        assert_eq!(p.calls(), 0);
+        assert_eq!(p.calls(), 1);
     }
 }
 
@@ -389,5 +391,115 @@ fn replacing_a_selected_file_is_a_violation_without_following_the_replacement() 
         );
 
         assert_eq!(run["changes"], serde_json::json!(["input"]));
+    }
+}
+
+#[test]
+fn mandatory_config_detects_new_and_retargeted_links_even_outside_the_selection() {
+    for initial_link in [false, true] {
+        for limited in [true, false] {
+            let p = Project::new();
+            for name in ["a", "b"] {
+                fs::write(p.root.join(name), &p.config).unwrap();
+            }
+            if initial_link {
+                symlink("a", p.root.join("config")).unwrap();
+            } else {
+                fs::write(p.root.join("config"), &p.config).unwrap();
+            }
+            p.git(&["add", "config"]);
+            fs::write(
+                p.root.join("verify"),
+                "mv config ../old; ln -s b config; echo hello",
+            )
+            .unwrap();
+            let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_truveci"));
+            cmd.current_dir(&p.root)
+                .args(["run", "--check", "greet", "--config", "config", "--json"])
+                .env("TRUVECI_STATE", p.root.parent().unwrap().join("state"));
+            if limited {
+                cmd.args(["--file", "input"]);
+            }
+
+            let run = result(&mut cmd, 1);
+
+            assert!(
+                run["changes"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&serde_json::json!("config"))
+            );
+        }
+    }
+}
+
+#[test]
+fn replacement_of_a_selected_verification_input_preserves_the_violation() {
+    for replace in ["mkdir verify", "ln -s ../old verify"] {
+        let p = Project::new();
+        fs::write(
+            p.root.join("verify"),
+            format!("mv verify ../old; {replace}; echo hello"),
+        )
+        .unwrap();
+
+        let run = result(
+            p.cmd("run").args(["--check", "greet", "--file", "verify"]),
+            1,
+        );
+
+        assert_eq!(
+            run["changes"],
+            serde_json::json!(["verify", "input:verify"])
+        );
+    }
+}
+
+#[test]
+fn new_output_alias_keeps_source_delta_and_blocks_evidence_reuse() {
+    let p = with_output();
+    fs::write(
+        p.root.join("verify"),
+        "mkdir out; ln input out/log; echo change >> out/log; echo hello",
+    )
+    .unwrap();
+    let pin = p.pin();
+
+    let run = result(&mut p.run(&pin), 1);
+
+    assert!(
+        run["changes"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("input"))
+    );
+    assert_eq!(
+        fs::read_to_string(p.root.join("input")).unwrap(),
+        "initialchange\n"
+    );
+    assert!(
+        !std::path::Path::new(run["evidence"].as_str().unwrap())
+            .join("complete")
+            .exists()
+    );
+    fs::rename(p.root.join("out/log"), p.tmp.path().join("retained")).unwrap();
+    result(&mut p.check(&pin, &run), 2);
+}
+
+#[test]
+fn later_rows_only_write_through_links_confined_to_artifacts() {
+    for (source, launches, code) in [("input", 1, 1), ("out/internal", 2, 0)] {
+        let mut p = with_output();
+        p.two_rows();
+        fs::write(p.root.join("verify"),format!("echo launch >> ../calls; if test -f out/log; then echo change >> out/log; else mkdir out; touch out/internal; ln {source} out/log; fi; echo hello")).unwrap();
+        let pin = p.pin();
+
+        let run = result(&mut p.run(&pin), code);
+
+        assert_eq!(p.calls(), launches);
+        assert_eq!(fs::read_to_string(p.root.join("input")).unwrap(), "initial");
+        if launches == 1 {
+            assert_eq!(run["rows"][1]["status"], "SKIPPED");
+        }
     }
 }

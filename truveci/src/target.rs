@@ -24,6 +24,8 @@ pub(crate) struct Snapshot {
     pub inputs: Files,
     pub config: String,
     pub artifacts: Files,
+    pub invalid_links: bool,
+    pub incomplete: bool,
 }
 
 /// Report exactly which paths changed, separating permitted outputs.
@@ -222,6 +224,66 @@ fn context(root: &Path, target: &str, head: &str) -> io::Result<Option<String>> 
 /// without allowing an alias into a source tree or external file.
 type Links = BTreeMap<(u64, u64), (u64, u64)>;
 
+fn record_links(metadata: &fs::Metadata, links: &mut Links) {
+    if metadata.nlink() > 1 {
+        links
+            .entry((metadata.dev(), metadata.ino()))
+            .or_insert((metadata.nlink(), 0))
+            .1 += 1;
+    }
+}
+
+/// Check only declared output trees between launches. A link count larger
+/// than the number of names there implies an alias outside the output set.
+fn output_links(path: &Path, links: &mut Links) -> io::Result<()> {
+    let metadata = path.symlink_metadata()?;
+    if metadata.is_file() {
+        record_links(&metadata, links);
+    } else if metadata.is_dir() {
+        for item in fs::read_dir(path)? {
+            let item = item?;
+            if item.file_name() == ".git" {
+                return Err(invalid("repository in output"));
+            }
+            output_links(&item.path(), links)?;
+        }
+    } else {
+        return Err(invalid("invalid output"));
+    }
+    Ok(())
+}
+
+fn confined<'a>(root: &Path, names: impl Iterator<Item = &'a String>) -> io::Result<bool> {
+    let paths: BTreeSet<_> = names
+        .map(|name| bounded(root, name))
+        .collect::<io::Result<_>>()?;
+    let mut links = Links::new();
+    for path in &paths {
+        if path.try_exists()? && !path.ancestors().skip(1).any(|p| paths.contains(p)) {
+            output_links(path, &mut links)?;
+        }
+    }
+    Ok(links.values().all(|(total, inside)| total == inside))
+}
+
+pub(crate) fn validate_outputs(
+    root: &Path,
+    names: &[String],
+    contract: &Contract,
+) -> io::Result<()> {
+    // Only consult other declarations if a multiply linked file might be
+    // shared between output directories. Never rehash the source tree here.
+    if confined(root, names.iter())?
+        || confined(
+            root,
+            contract.rows.iter().flat_map(|r| &r.command.artifacts),
+        )?
+    {
+        return Ok(());
+    }
+    Err(invalid("artifact hard link crosses boundary"))
+}
+
 fn walk(
     root: &Path,
     dir: &Path,
@@ -269,12 +331,7 @@ fn walk(
         } else if !metadata.is_file() {
             return Err(invalid("non-regular input"));
         } else if generated {
-            if metadata.nlink() > 1 {
-                links
-                    .entry((metadata.dev(), metadata.ino()))
-                    .or_insert((metadata.nlink(), 0))
-                    .1 += 1;
-            }
+            record_links(&metadata, links);
             snapshot.artifacts.insert(
                 name,
                 format!(
@@ -289,6 +346,42 @@ fn walk(
         }
     }
     Ok(())
+}
+
+/// Keep the physical expansion base used to resolve the approved command.
+/// A caller may name a symlink. Check its binding without opening a replacement.
+pub(crate) struct ConfigSource<'a> {
+    pub path: PathBuf,
+    requested: &'a Path,
+    link: Option<PathBuf>,
+    initial: String,
+}
+
+impl<'a> ConfigSource<'a> {
+    pub fn new(requested: &'a Path) -> io::Result<Self> {
+        let path = requested.canonicalize()?;
+        let initial = fingerprint(&path)?;
+        Ok(Self {
+            path,
+            requested,
+            link: requested.read_link().ok(),
+            initial,
+        })
+    }
+
+    fn observe(&self) -> io::Result<String> {
+        if replaced(&self.path)?
+            || self.requested.read_link().ok() != self.link
+            || self.requested.canonicalize().ok().as_ref() != Some(&self.path)
+        {
+            return Ok("replaced".into());
+        }
+        fingerprint(&self.path)
+    }
+
+    pub fn unchanged(&self) -> bool {
+        self.observe().is_ok_and(|value| value == self.initial)
+    }
 }
 
 /// Explicit paths narrow the source comparison, never command permissions.
@@ -315,10 +408,9 @@ pub(crate) fn selection(files: &[String]) -> io::Result<BTreeSet<String>> {
 
 /// Inspect components from the root, stopping at a missing entry or
 /// replacement. Never traverse a new symlink to fingerprint its destination.
-fn selected_file_replaced(root: &Path, name: &str) -> io::Result<bool> {
-    let mut path = root.to_owned();
-    let selected = root.join(name);
-    for component in Path::new(name).components() {
+fn replaced(selected: &Path) -> io::Result<bool> {
+    let mut path = PathBuf::new();
+    for component in selected.components() {
         path.push(component);
         match path.symlink_metadata() {
             Ok(m) if path == selected => return Ok(!m.is_file()),
@@ -335,12 +427,13 @@ fn selected_file_replaced(root: &Path, name: &str) -> io::Result<bool> {
 /// violation instead of rejecting the target before computing the delta.
 pub(crate) fn capture(
     contract: &Contract,
-    config: &Path,
+    source: &ConfigSource,
     target: &str,
     files: &BTreeSet<String>,
     final_pass: bool,
 ) -> io::Result<Snapshot> {
     let root = std::env::current_dir()?;
+    let config = &source.path;
     let git_root = root.join(".git").try_exists()?;
     if git_root {
         let top = git(&root, &["rev-parse", "--show-toplevel"])?;
@@ -354,13 +447,30 @@ pub(crate) fn capture(
             }
         }
     }
+    // Paths were validated before any command could modify their components.
+    let dir = config.parent().ok_or_else(|| invalid("config directory"))?;
+    let inputs: BTreeMap<_, _> = contract
+        .inputs()
+        .map(|name| {
+            let path = match name.strip_prefix("${config_dir}/") {
+                Some(relative) => dir.join(relative),
+                None => root.join(name),
+            };
+            (name, path)
+        })
+        .collect();
     let mut index_paths = files.clone();
     if !files.is_empty() {
-        let dir = config.parent().ok_or_else(|| invalid("config directory"))?;
-        for path in std::iter::once(Ok(config.to_owned()))
-            .chain(contract.inputs().map(|name| input(&root, dir, name)))
+        let requested = std::path::absolute(source.requested)?;
+        if let Ok(relative) = requested.strip_prefix(&root)
+            && relative
+                .components()
+                .all(|c| matches!(c, Component::Normal(_)))
         {
-            if let Ok(relative) = path?.strip_prefix(&root) {
+            index_paths.insert(text(relative)?.to_owned());
+        }
+        for path in std::iter::once(config).chain(inputs.values()) {
+            if let Ok(relative) = path.strip_prefix(&root) {
                 index_paths.insert(text(relative)?.to_owned());
             }
         }
@@ -383,9 +493,13 @@ pub(crate) fn capture(
     };
     // A new tracked output invalidates the exemption, but its index entry
     // still has to appear in the final delta.
+    let mut incomplete = false;
     let allowed = match boundaries(contract, config) {
         Ok(paths) => paths,
-        Err(_) if final_pass && files.is_empty() => Vec::new(),
+        Err(_) if final_pass => {
+            incomplete = true;
+            Vec::new()
+        }
         Err(e) => return Err(e),
     };
     let mut snapshot = Snapshot {
@@ -400,23 +514,36 @@ pub(crate) fn capture(
         selected_files: files.clone(),
         files: Files::new(),
         inputs: Files::new(),
-        config: match fingerprint(config) {
-            Ok(value) => value,
-            Err(_) if final_pass && !config.try_exists()? => "missing".to_owned(),
-            Err(e) => return Err(e),
-        },
+        config: source.observe()?,
         artifacts: Files::new(),
+        invalid_links: false,
+        incomplete,
     };
+    for (name, path) in &inputs {
+        let hash = if final_pass && replaced(path)? {
+            "replaced".to_owned()
+        } else {
+            fingerprint(path)?
+        };
+        snapshot.inputs.insert((*name).clone(), hash);
+    }
     let mut links = Links::new();
     if files.is_empty() {
-        walk(&root, &root, &allowed, &mut snapshot, &mut links)?;
+        if let Err(e) = walk(&root, &root, &allowed, &mut snapshot, &mut links) {
+            if !final_pass {
+                return Err(e);
+            }
+            // Only retain positively observed deltas when a traversal stops.
+            snapshot.incomplete = true;
+            return Ok(snapshot);
+        }
     } else {
         for name in &snapshot.selected_files {
             let path = root.join(name);
             if allowed.iter().any(|output| path.starts_with(output)) {
                 return Err(invalid("selected file overlaps artifact"));
             }
-            if final_pass && selected_file_replaced(&root, name)? {
+            if final_pass && replaced(&path)? {
                 continue;
             }
             match fingerprint(&path) {
@@ -439,9 +566,10 @@ pub(crate) fn capture(
                 walk(&root, path, &allowed, &mut snapshot, &mut links)?;
             } else {
                 let meta = path.symlink_metadata()?;
-                if !meta.is_file() || meta.nlink() != 1 {
+                if !meta.is_file() {
                     return Err(invalid("invalid output file"));
                 }
+                record_links(&meta, &mut links);
                 snapshot.artifacts.insert(
                     text(path.strip_prefix(&root).unwrap())?.into(),
                     format!("{}:{}:{}", meta.len(), meta.mtime(), meta.mtime_nsec()),
@@ -450,16 +578,10 @@ pub(crate) fn capture(
         }
     }
     if links.values().any(|(total, inside)| total != inside) {
-        return Err(invalid("artifact hard link crosses boundary"));
-    }
-    for name in contract.inputs() {
-        let path = input(&root, config.parent().unwrap(), name)?;
-        let hash = match fingerprint(&path) {
-            Ok(value) => value,
-            Err(_) if final_pass && !path.try_exists()? => "missing".to_owned(),
-            Err(e) => return Err(e),
-        };
-        snapshot.inputs.insert(name.clone(), hash);
+        if !final_pass {
+            return Err(invalid("artifact hard link crosses boundary"));
+        }
+        snapshot.invalid_links = true;
     }
     Ok(snapshot)
 }
@@ -476,6 +598,9 @@ pub(crate) fn differences(a: &Files, b: &Files) -> Vec<String> {
 
 pub(crate) fn compare(a: &Snapshot, b: &Snapshot) -> Delta {
     let mut changes = differences(&a.files, &b.files);
+    if b.incomplete && b.selected_files.is_empty() {
+        changes.retain(|path| b.files.contains_key(path));
+    }
     changes.extend(
         differences(&a.index, &b.index)
             .into_iter()
@@ -486,6 +611,9 @@ pub(crate) fn compare(a: &Snapshot, b: &Snapshot) -> Delta {
             .into_iter()
             .map(|s| format!("input:{s}")),
     );
+    if b.invalid_links {
+        changes.push("artifact hard link crosses boundary".into());
+    }
     if a.head != b.head {
         changes.push("HEAD".into());
     }
@@ -494,6 +622,10 @@ pub(crate) fn compare(a: &Snapshot, b: &Snapshot) -> Delta {
     }
     Delta {
         changes,
-        artifacts: differences(&a.artifacts, &b.artifacts),
+        artifacts: if b.incomplete {
+            vec![]
+        } else {
+            differences(&a.artifacts, &b.artifacts)
+        },
     }
 }

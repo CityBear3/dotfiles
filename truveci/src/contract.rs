@@ -235,11 +235,10 @@ pub(crate) fn resolve(
     selection: Option<&str>,
     matrix: Option<&Path>,
 ) -> Result<Contract, String> {
-    let config = config.canonicalize().map_err(|_| "config unavailable")?;
     config.to_str().ok_or("non UTF-8 configuration path")?;
     let dir = config.parent().ok_or("invalid config path")?;
     let cfg: Config =
-        toml::from_str(&fs::read_to_string(&config).map_err(|_| "cannot read config")?)
+        toml::from_str(&fs::read_to_string(config).map_err(|_| "cannot read config")?)
             .map_err(|_| "invalid TOML config")?;
     if cfg.version != 1 {
         return Err("unknown config version".into());
@@ -344,7 +343,7 @@ pub(crate) fn resolve(
         rows,
         fixed,
     };
-    crate::target::boundaries(&contract, &config)
+    crate::target::boundaries(&contract, config)
         .map_err(|_| "invalid path or artifact boundary")?;
     if contains_secret(&serde_json::json!([contract, dir])) {
         return Err("secret in contract".into());

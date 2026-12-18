@@ -21,11 +21,14 @@ pub(crate) struct Stream {
     pub sha256: String,
     #[serde(skip)]
     pub bytes: Vec<u8>,
+    #[serde(skip)]
+    pub eof: bool,
 }
 
 impl Stream {
     pub fn new(bytes: Vec<u8>) -> Self {
         Self {
+            eof: false,
             length: bytes.len(),
             sha256: digest(&bytes),
             bytes,
@@ -188,7 +191,11 @@ impl Store {
             return Err(invalid());
         }
         self.write("record.json", &data)?;
-        if record.after.is_none() {
+        if record
+            .after
+            .as_ref()
+            .is_none_or(|s| s.invalid_links || s.incomplete)
+        {
             return Ok(());
         }
         let seal = digest(&data);
@@ -268,7 +275,10 @@ fn load(path: &Path, pin: &str) -> io::Result<Record> {
         || record.pin != pin
         || record.contract.pin() != pin
         || path.file_name() != Some(record.id.as_ref())
-        || record.after.is_none()
+        || record
+            .after
+            .as_ref()
+            .is_none_or(|s| s.invalid_links || s.incomplete)
         || record.runtime.len() != record.contract.rows.len()
         || record.rows.len() > record.contract.rows.len()
     {

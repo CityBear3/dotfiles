@@ -176,3 +176,23 @@ exec git "$@"
     result(p.check(&pin, &first).env("PATH", &path), 0);
     assert_eq!(p.calls(), 1);
 }
+
+#[test]
+fn stdout_eof_completes_the_last_line_before_a_later_timeout() {
+    let mut p = Project::new();
+    p.config = p
+        .config
+        .replace(
+            "fail_if = { exit = 1 }",
+            "fail_if = { stdout_line = \"bad\" }",
+        )
+        .replace("timeout_seconds = 5", "timeout_seconds = 1");
+    fs::write(p.root.join("verify"), "printf bad; exec 1>&-; sleep 5").unwrap();
+    let pin = p.pin();
+
+    let run = result(&mut p.run(&pin), 1);
+    let replay = result(&mut p.check(&pin, &run), 1);
+
+    assert_eq!(replay["rows"][0]["stdout"]["length"], 3);
+    assert_eq!(run["rows"][0]["reason"], "timeout");
+}

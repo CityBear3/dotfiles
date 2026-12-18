@@ -119,7 +119,11 @@ fn reuse(record: &Record, prior: &Record) -> Vec<bool> {
         .collect()
 }
 
-pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String> {
+pub(crate) fn run(
+    contract: Contract,
+    args: &Cli,
+    source: &target::ConfigSource,
+) -> Result<(u8, Value), String> {
     let lock = std::fs::File::open(".").map_err(|_| "cannot open tree")?;
     lock.try_lock().map_err(|_| "worktree locked")?;
     let deadline = Instant::now()
@@ -135,12 +139,15 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
         }
         (code, report)
     };
-    let config = args.config.canonicalize().map_err(|_| "missing config")?;
+    let config = &source.path;
     let dir = config.parent().ok_or("missing directory")?;
     let scope = args.target.as_deref().unwrap_or("worktree");
     let files = target::selection(&args.files).map_err(|e| e.to_string())?;
     let before =
-        target::capture(&contract, &config, scope, &files, false).map_err(|e| e.to_string())?;
+        target::capture(&contract, source, scope, &files, false).map_err(|e| e.to_string())?;
+    if !source.unchanged() {
+        return Err("configuration changed during capture".into());
+    }
     if contract
         .fixed
         .iter()
@@ -210,13 +217,12 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
         });
         if !unchanged
             || target::bounded(&root, &row.command.cwd).is_err()
-            || row
-                .command
-                .artifacts
-                .iter()
-                .any(|name| target::bounded(&root, name).is_err())
+            || (i > 0
+                && !row.command.artifacts.is_empty()
+                && target::validate_outputs(&root, &row.command.artifacts, &record.contract)
+                    .is_err())
             || command.runtime().as_ref().ok() != Some(identity)
-            || fingerprint(&config).ok().as_ref() != Some(&record.before.config)
+            || !source.unchanged()
         {
             record.problem = Some("command or input changed before launch".into());
             break;
@@ -242,9 +248,18 @@ pub(crate) fn run(contract: Contract, args: &Cli) -> Result<(u8, Value), String>
             break;
         }
     }
-    record.after = target::capture(&record.contract, &config, scope, &files, true).ok();
-    if record.after.is_none() {
+    record.after = target::capture(&record.contract, source, scope, &files, true).ok();
+    if record.after.as_ref().is_none_or(|s| s.incomplete) {
+        if record
+            .after
+            .as_ref()
+            .is_some_and(|s| target::compare(&record.before, s).changes.is_empty())
+        {
+            record.after = None;
+        }
         record.problem = Some("final capture failed".into());
+    } else if record.after.as_ref().is_some_and(|s| s.invalid_links) {
+        record.problem = Some("artifact hard link crosses boundary".into());
     } else if stopped() {
         record.problem = Some("interrupted or out of time".into());
     }
