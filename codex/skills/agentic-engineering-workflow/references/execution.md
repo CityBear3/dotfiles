@@ -10,7 +10,7 @@
 - The Feature Lead owns Feature authority, Task readiness, dependency release,
   cross-Task effects, integration, and Feature Acceptance. Each new planned
   Task uses one independent Codex session in its Herdr worktree. Its Task Lead
-  is the sole writer and local loop owner, and dispatches native verification and source review,
+  is the sole writer and local loop owner, and runs TruveCI locally and dispatches native source review,
   and owns the independent finding sessions. Lightweight work is written directly by the
   Feature Lead. Leaves never spawn descendants. Runtime-rejected checks stay
   pending and retry after progress without weakening selected gates.
@@ -194,8 +194,8 @@ Advance automatically within approved local scope:
 
 1. Accept from lightweight `execute-lightweight-task` only a current `Accepted`
    result for its exact Task PR range. When its combined contract has no integration-only
-   obligation, that result is also Feature Accepted; do not repeat verification
-   or review.
+   obligation, go directly to the Feature exploration gate below using the
+   checked result. Do not repeat Task verification or review.
    When a named integration-only obligation remains, use that accepted head and
    tree as the exact single-task integration target and continue at steps 4–6
    with the recoverable combined contract and lightweight policy. Do not invoke
@@ -207,19 +207,35 @@ Advance automatically within approved local scope:
 3. Check Accepted applicability and map the approved Feature clauses to their
    assigned Accepted Tasks and named integration obligations, without re-auditing
    Task-local verification or review coverage. If no
-   integration-only obligation remains, mark the feature accepted without a
-   synthetic aggregate range or repeated review.
-4. For each integration-only obligation, the Feature Lead builds the exact
-   current-composition matrix, including commands, mechanical expectations and
-   mutation checks. Pass only that matrix, target, environment and evidence to
-   `verify`; dispatch its native runner in the Feature session. Accept only
-   current `PASS` covering the exact composition under the applicability rule.
+   integration-only obligation remains, skip step 4 and proceed to Feature exploration.
+4. For remaining integration rows the Feature Lead restores the original
+   matrix and pin and runs installed TruveCI directly on the ordered, checked
+   composition under [verify](../../verify/SKILL.md). Require current run and
+   check PASS. Record explicit absence of rows when only review remains.
    Diagnose a `FAIL` before correction. Route an authorized planned correction
    through its owning Task Contract in `execute-plan`; route an authorized
    lightweight correction directly to its combined-contract Task in
    `execute-lightweight-task`. After the corrected Task has complete current
    gate coverage, refresh affected named integration evidence and explicitly
    carry unaffected evidence.
+   **Feature exploration gate** (also applies when step 4 is skipped).
+   Only the Feature Lead dispatches an independent `exploratory-tester` under
+   [exploratory-testing](../../exploratory-testing/SKILL.md) through
+   [dispatch-check-agents](../../dispatch-check-agents/SKILL.md). Skip only
+   when omitted from the agreement. Require all current Task results and
+   any integration mechanical coverage first. Use the checked lightweight
+   result or assembled Feature with no concurrent edits or checks. Retain
+   the first dispatch deadline and spent trial count across retries, handoffs
+   and corrections. Confirm termination before replacing the tester.
+   Keep exploration evidence and final state separate from TruveCI and review.
+   Hold acceptance on INCOMPLETE, missing evidence or unresolved suspected
+   violations, even with a COMPLETE report. Route reproducible problems with
+   regression tests to existing Task owners on the same PR, or to the current
+   lightweight loop. Never create a Task automatically. Require reacceptance,
+   refresh affected dependents and composition, then repeat affected checks,
+   exploration within remaining limits and review. Preserve independent
+   unrelated observations separately. Return scope, authority, conditions or
+   limit changes to the engineer for renewed agreement.
 5. Invoke `review` only when the approved policy requires or conditionally
    triggers a targeted integration perspective. Pass the same exact integration
    authority and evidence to every selected reviewer. Do not invoke ordinary
@@ -236,7 +252,10 @@ Advance automatically within approved local scope:
    complete current task coverage and refresh affected named integration
    evidence. The Feature Lead retains the original integration finding until
    the corrected Task inputs are Accepted and the rebuilt integration target
-   (or accepted lightweight tree) has current verification PASS. Give every
+   (or accepted lightweight tree) has current verification PASS for all required
+   rows. For a new TruveCI agreement with no mechanical obligations, reconfirm
+   documented review-only scope on the rebuilt target instead. Never waive
+   required rows or change legacy gates. Give every
    perspective assigned to the named obligation both integration targets and
    their delta. Its finding owner also checks the original conditions there.
    Preserve
@@ -245,7 +264,7 @@ Advance automatically within approved local scope:
    without expanding the current Task or creating a backlog. Return a
    user-owned decision as `Escalate`.
 7. Mark Feature Accepted only when every Task PR result and integration
-   obligation is current and no finding, policy gap, design gap, or operational
+   obligation and any agreed exploration are current and no finding, policy gap, design gap, or operational
    gap survives.
 
 Diagnose failed verification before correction and recover blocked phases under

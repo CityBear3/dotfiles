@@ -26,8 +26,7 @@ Require a compact, complete handoff from the Feature Lead:
 - approved Task and leaf model/effort allocations, effective startup settings,
   and the shared Task Lead role source;
 - material property, reliable oracle, development discipline and TDD
-  applicability/reason, verification obligations and exact commands only when
-  their identity is contractually significant;
+  applicability/reason, verification obligations and the original matrix, resolved commands, approved pin and verified executable identity;
 - coordination directory, exact Herdr server/workspace/pane/agent routing identity,
   Task worktree/branch/PR, starting ref, planned base ref/commit, current head,
   merge base, range/diff, starting index/worktree/relevant untracked state;
@@ -136,26 +135,17 @@ commit when necessary.
 
 ## Run independent current-target gates
 
-Resolve the committed range or an exact pre-commit Task snapshot, then construct
-the complete in-memory Verification Matrix defined by `verify`. For a snapshot,
-commit it unchanged and record applicability to the resulting range before
-Acceptance. Map every observable
-obligation to stable row ID, authority, exact non-mutating command/check,
-directory/environment, expected observation and mechanical mismatch status.
-Include source-state pre/final checks and allowed ignored artifacts.
-Apply the coordinator's evidence-applicability rule to affected rows; a Git
-identity change alone does not invalidate the matrix's existing observations.
+Resolve the committed range or exact pre-commit snapshot. Follow
+[verify](../verify/SKILL.md). For new work recover the approved matrix and pin
+from the plan, bind the exact current target and invoke the installed TruveCI
+directly for run and check. Apply the coordinator's evidence rules. Retain
+original records and reasons. Commit a verified snapshot unchanged and recheck.
+Diagnose FAIL before correction and recover BLOCKED before proceeding.
+Record explicit absence of mechanical rows when all obligations require review.
+Never dispatch exploration from a Task. Previously approved runner plans
+retain their exact workflow revision, profile, assignment and gates.
 
-Invoke `verify` with only its exact target, matrix, environment and mutation
-boundary for required fresh rows. Retain carried rows with original evidence and
-applicability reasons. Dispatch the preapproved native verification-runner through
-`dispatch-check-agents`. Never ask it to choose checks, diagnose,
-judge adequacy, or make Acceptance decisions. A FAIL is interpreted by this
-Task Lead against authority; diagnose before correction. For BLOCKED, recover
-the reported input/evidence gap and resume the pending gate under the existing
-policy. BLOCKED is not clean and does not by itself end this Task loop.
-
-Only after complete current PASS coverage for the target invoke `review`. Normally
+Only after current mechanical coverage invoke `review`. Normally
 dispatch independent spec-reviewer and implementation-quality-reviewer
 concurrently, plus design alignment and all risk perspectives under the new
 comprehensive default. Apply an explicitly narrower or previously approved
@@ -203,7 +193,7 @@ or mechanisms. Review the correction delta; do not restart
 improvement discovery over unaffected code or add improvement-only passes after
 qualified findings are resolved and required coverage is complete.
 
-Revalidate base/head/range/status, update the matrix and run fresh affected
+Revalidate base/head/range/status, rebind the original matrix and run fresh affected
 verification on H2, explicitly carrying unaffected verification rows. Give every
 assigned perspective H1/H2, the complete correction delta, full current
 range, prior reports/triage, exact authority and current verification.
@@ -241,6 +231,7 @@ concerns, any useful cross-session discovery candidates, and gaps. Keep
 evidence directly accessible; send compact result plus references, not repeated
 local transcripts.
 
+Recheck mechanical evidence with the original pin before acceptance.
 Accepted requires the exact authoritative range, all obligations proved by
 current verification and independent review coverage, and every Task finding closed
 by verified correction or current justified Push back. Task Lead reports this

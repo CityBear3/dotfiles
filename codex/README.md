@@ -97,6 +97,100 @@ sandbox access failures, and checks that the displayed code matches the reviewed
 revision. Herdr pane control requires running inside Herdr. The repository stays
 read-only, and PR acceptance remains with the engineer.
 
+## TruveCI beta
+
+From a reviewed dotfiles root with Rust and the locked Cargo dependencies
+available, install the Unix CLI for this user. The package also builds and
+tests by itself. It requires neither Codex nor CUE.
+
+```sh
+cargo install --locked --path truveci --root "$HOME/.local"
+TRUVECI="$HOME/.local/bin/truveci"
+"$TRUVECI" --version
+"$TRUVECI" run --config truveci/tests/sample/config.toml --check greet
+"$TRUVECI" run --config .truveci/config.toml --check install-repeat
+```
+
+Expect `truveci 0.1.0`. The last example uses macOS and an offline Cargo
+cache. It checks the exact success line for a real installer test. A misspelled
+filter selecting zero tests yields BLOCKED even when Cargo succeeds. Both
+commands produce `standalone-only` records. To use an external configuration,
+pass its absolute path from the target root. The sample runs the sibling
+script through `${config_dir}` without installing files in that target.
+
+Standalone checks compare the whole tree by default. To limit the comparison,
+append one `--file` per root-relative file, for example
+`--file truveci/src/main.rs --file truveci/src/runner.rs`. Commas are literal.
+Compare the reported `selected_files` with the before and after evidence.
+Configuration and verification inputs remain mandatory. Commands retain the
+same access. Acceptance commands reject file selection and standalone records.
+
+Before launching any check review its repository, config and code. Only use
+trusted inputs under the caller's existing isolation and network limits.
+Children keep HOME, PATH and normal development caches. Keep credentials out
+of arguments. Known credentials are masked in stored streams. Unknown secrets
+and files accessible to the same OS user remain a risk. The tool checks
+lasting changes and cannot detect edits reverted before the final capture.
+It neither restores files nor protects against deliberate same-user forgery.
+
+For new Codex work verify the installed absolute path and v1 compatibility
+before planning or editing. An unavailable binary, incompatible version or
+lost agreement blocks the gate. Restore the original inputs or install the
+reviewed compatible release separately. Use the installed version to test
+TruveCI changes. Work already approved with Luna continues on its original
+workflow revision with the existing runner.
+
+On macOS, preview and install the Codex bundle using the instructions below.
+If the helper link already points into another checkout, preserve it. From
+the reviewed worktree use the Rust installer directly, first with dry-run.
+Protect existing untracked design and requirements files when switching trees.
+
+```sh
+cargo run --locked --release --manifest-path codex/installer/Cargo.toml -- install --dry-run
+cargo run --locked --release --manifest-path codex/installer/Cargo.toml -- install
+```
+
+Check the installed Skill and agent files against their source as described
+below. For rollback verify the selected backup and run `./codex/install.sh restore`.
+This restores the managed Codex bundle. Separately reinstall a reviewed,
+compatible TruveCI from its source revision if required.
+
+### Planning and replay
+
+Follow [verify](skills/verify/SKILL.md) and the
+[v1 matrix example](skills/verify/references/matrix.md). The planning session
+records the required rows and reviews before approval. For lightweight work
+the Feature Lead keeps the same agreement before editing. For example, use
+`CONFIG=truveci/tests/sample/config.toml` and
+`MATRIX=truveci/tests/sample/matrix.json` for a local practice run.
+
+```sh
+"$TRUVECI" prepare --config "$CONFIG" --matrix "$MATRIX" --json
+# Record the original pin as PIN after reviewing the resolved matrix.
+"$TRUVECI" run --config "$CONFIG" --matrix "$MATRIX" --pin "$PIN" --target worktree --json
+# Set RUN to the returned evidence directory.
+"$TRUVECI" check --config "$CONFIG" --matrix "$MATRIX" --pin "$PIN" --target worktree --evidence "$RUN" --json
+```
+
+The Task Lead runs Task checks. The Feature Lead runs lightweight and remaining
+integration checks. Both verify the original pin, target and complete versioned
+reports against exit 0 PASS, 1 FAIL or 2 BLOCKED. Inspect the reported changes
+and row reasons. Each private run has a record, numbered stdout and stderr
+files and a completion seal. Keep them outside the tree. Set TRUVECI_STATE to
+a physical private directory for retention beyond temporary storage. After
+a failure or interruption confirm process cleanup, remaining differences,
+capacity and permissions before retrying with a new ID. Never replace the pin
+with a value regenerated after implementation.
+
+If exploration is agreed, only the Feature Lead sends the checked assembled
+feature to an independent [exploratory tester](skills/exploratory-testing/SKILL.md)
+after Task acceptance and any required integration checks, before integration
+review. Preserve the deadline and remaining trials through handoffs and fixes.
+Unresolved suspected violations or incomplete exploration hold acceptance.
+Return a reproducible issue to its existing owner for regression coverage,
+correction, reacceptance and affected integration checks. Review, exploration
+and mechanical verification remain separate.
+
 ## Standalone Codex update helper
 
 `bin/codex-upgrade` updates a standalone Codex installation and refreshes an app-server daemon that was already running. It targets the current standalone installation, where `codex update` performs the self-update; it does not add Homebrew-specific behavior.
@@ -196,10 +290,8 @@ Task Lead is both sole writer and local implementation/check/correction loop
 owner; there is no separate implementer.
 
 The Feature Lead uses [dispatch-task-leads](skills/dispatch-task-leads/SKILL.md)
-to start or resume those independent Herdr sessions. Within each session,
-`verify` and `review` use
-[dispatch-check-agents](skills/dispatch-check-agents/SKILL.md) for native check
-agents. The shared check dispatcher handles role/model binding, handoffs and
+to start or resume those independent Herdr sessions. For native source review and agreed Feature exploration use
+[dispatch-check-agents](skills/dispatch-check-agents/SKILL.md) for independent agents. The shared check dispatcher handles role/model binding, handoffs and
 restart safety; verification and review retain their own decision criteria.
 
 New Task workspaces use their initial pane for the Task Lead after verifying
@@ -216,13 +308,13 @@ Engineer + Astra (design and planning)
 Feature Lead (Astra, separate visible Herdr tab)
   |
   +-- named Task server --> Task session A / worktree A
-  |               +-- native verification-runner
+  |               +-- TruveCI (local process)
   |               +-- native spec, implementation-quality and design-alignment reviews
   |               +-- native risk reviewer for each of the nine perspectives
   |               `-- on-demand independent finding session
   |
   `-- same Task server ---> Task session B / worktree B
-                  `-- native checks owned by Task Lead B
+                  `-- local verification and independent reviews
 ~~~
 
 Task workspaces appear only on the named Task server. The Feature Lead monitors
@@ -230,7 +322,7 @@ them and relays blocked questions to the engineer. Design changes go back to the
 original design conversation. See the [Feature Lead handoff](skills/agentic-engineering-workflow/references/feature-lead-handoff.md).
 
 Lightweight work stays in the initiating session and uses independent
-native verification-runner and focused-reviewer gates. Feature integration and
+local TruveCI and an independent focused reviewer. Feature integration and
 standalone source reviewers are also native leaves of the Feature session. Every new
 native leaf has empty inherited history and no descendants.
 
@@ -244,7 +336,8 @@ Previously approved plans retain their recorded model and effort assignments.
 | --- | --- | --- |
 | Feature Lead (new plans) | GPT-6.3 Astra/xhigh | Separate Herdr session coordinating execution and Feature Acceptance |
 | Task Lead (new plans) | GPT-6.3 Astra/high | Independent Herdr session; sole Task writer |
-| verification-runner | GPT-6 Luna/low | Declared commands/observations only |
+| verification-runner | GPT-6 Luna/low | Previously approved runner plans only |
+| exploratory-tester | GPT-6.3 Astra/high | Feature Lead only, within agreed limits |
 | focused-reviewer | GPT-6.3 Astra/high | One combined reviewer for all lightweight perspectives |
 | spec-reviewer | GPT-6.3 Astra/high | Planned contract compliance |
 | implementation-quality-reviewer | GPT-6.3 Astra/high | Implementation and test quality |
@@ -275,7 +368,7 @@ install with that Skill. The launch handoff gives these instructions to each
 independent Task root. Herdr forwards the approved model, both normal/Plan-mode
 effort settings and the exact worktree as explicit Codex arguments.
 
-Every safe `agents/*.toml` source is installer-managed. The seven source
+Every safe `agents/*.toml` source is installer-managed. The eight source
 profiles and their model/sandbox contracts install together with the Skills.
 Retired writer, duplicate quality/test, specialist-risk and duplicate-integrator
 profiles are removed only when previously installer-owned. Unrelated destination
@@ -289,22 +382,15 @@ Runtime-rejected leaves stay pending in order and retry after progress.
 Use bounded event-responsive waits within current tool/responsiveness limits;
 do not busy-poll unchanged state or introduce leases or another scheduler.
 
-The local loop owner constructs an exact current-target Verification Matrix:
-stable row IDs, obligations, commands/checks, directory/environment, expected
-mechanical observations, mismatch statuses, and source-state pre/final checks.
-The runner executes supplied rows in order, fail-fast, captures attributable raw
-output and always attempts the final mutation check. It cannot choose commands,
-assess adequacy, diagnose, suggest fixes or decide Acceptance. Ignored build/test
-artifacts are the only allowed writes. HEAD, branch or history changes alone
-do not trigger verification or review. The owner compares content, relevant
-dependencies, requirements and execution conditions, retaining original reports
-and explicit applicability reasons. Current coverage may combine fresh checks
-with carried evidence. Independent pre-commit or standalone reports can cover
-Task obligations after explicit content, authority, coverage and independence
-mapping; a label change or writer self-check does not supply a Task gate.
+The local loop owner binds the approved matrix and pin to the current target.
+TruveCI stops at the first non-pass and attempts a final source and index
+comparison. For corrections keep the original records and provide a reason
+when carrying applicable rows. Identity-only commits can preserve coverage
+when content, dependencies and execution conditions still match. Recheck
+against the actual current target before acceptance.
 
 Normal planned review uses independent spec and implementation-quality reviewers
-in parallel after PASS. New plans assign design alignment and all nine risk
+in parallel after PASS or an explicit record of no mechanical rows. New plans assign design alignment and all nine risk
 perspectives, including when planning surfaced no specific risk. Each review
 reports the evidence from the target or why the inspected surface does not apply.
 New policies separate coverage mode (`mode`) from source-review depth (`depth`).

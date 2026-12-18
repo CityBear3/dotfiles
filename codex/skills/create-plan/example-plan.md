@@ -135,7 +135,7 @@ results and this stack are current.
   per-task role order above, then the nine perspectives in their linked list
   order. Retry pending roles in that order after progress. Phase gates keep
   implementation, verification, findings integration, triage, and correction
-  ordered; independent reviewers may run only after verifier `PASS`.
+  ordered; independent reviewers may run only after TruveCI `PASS`.
 - **Acceptance:** Keep artifact-applicable findings with concrete evidence and
   proportionate correction. Must Fix needs a material defect or required-evidence
   gap; Should Improve may also show a concrete quality benefit worth its change,
@@ -152,15 +152,19 @@ authorizes execution, a separate Astra/xhigh Feature Lead coordinates this plan.
 | Role | Model | Effort |
 | --- | --- | --- |
 | Task Lead | gpt-6.3-astra | high |
-| verification-runner | gpt-6-luna | low |
+| TruveCI | local process | none |
 | spec-reviewer | gpt-6.3-astra | high |
 | implementation-quality-reviewer | gpt-6.3-astra | high |
 | risk-reviewer | gpt-6.3-astra | high |
 | finding-integrator | gpt-6.3-astra | xhigh |
 | design-alignment-reviewer | gpt-6.3-astra | high |
 
+This illustrative outline omits executable fixtures. Before approval supply
+each Task and integration matrix, resolved contract and actual `prepare` pin
+using [verify](../verify/SKILL.md). No Feature exploration is selected here.
+
 Tasks 1–3 use the Task Lead allocation above. Each Task uses the listed native
-profiles for verification and source review. The task dispatches read-only
+profiles for source review and directly invokes installed TruveCI for verification. The task dispatches read-only
 finding sessions using the assessment policy above.
 
 Native checks use the fixed profiles above. Each independent Task root receives
@@ -267,7 +271,7 @@ stale. Re-materialize the approved topology and refresh only affected checks
 and reviews, retaining complete gate coverage with explicit carry-forward. Route a
 concrete in-scope finding through its owning Task Contract; return semantic or
 topology changes to approval. For a bounded correction from `H1` to `H2`, create
-one correction commit, update the matrix and run fresh affected verification,
+one correction commit, retain the approved matrix and run fresh affected verification,
 carrying unaffected rows with their original results and applicability reasons.
 Send the same H1..H2 delta to every perspective. For example, after fixing a
 parser error, its finding owner retries the original malformed input and the

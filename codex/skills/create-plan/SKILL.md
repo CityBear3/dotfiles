@@ -154,7 +154,7 @@ Include:
 - a separate complete Review policy;
 - the fixed model/effort allocation table for engineer confirmation at approval;
 - independent Herdr Task-session startup bindings and the shared Task Lead role
-  source, with native Task-local checks rather than a shared Feature agent tree;
+  source, with direct TruveCI checks and native source review rather than a shared Feature agent tree;
 - Task Contracts ordered by dependency;
 - re-entry impact and promotion reconciliation when either applies;
 - Task PR acceptance and staleness rules, feature acceptance, review iteration,
@@ -168,7 +168,7 @@ For each Task Contract include:
 - applicable shared interfaces and adjacent-task obligations;
 - protected constraints and invariants;
 - observable task-level verification obligations;
-- the Task-loop owner's in-memory current-target Verification Matrix obligation,
+- the approved v1 Verification Matrix and original pin for that Task,
   including one bounded command/check, expected observation, and `FAIL` or
   `BLOCKED` non-match category per observable obligation, with affected-row
   invalidation and explicit carry-forward under the coordinator's
@@ -192,8 +192,8 @@ For each Task Contract include:
 
 ## Choose contract detail, not procedure
 
-Do not require exhaustive files, function-by-function steps, edit order, helper
-structure, local algorithms, or exact commands by default. The writer may
+Outside the resolved acceptance checks, avoid prescribing exhaustive files,
+function-by-function steps, edit order, helper structure or local algorithms. The writer may
 discover private files inside its approved responsibility and must report the
 actual changed files.
 
@@ -208,6 +208,25 @@ boundary, reproducible environment, authoritative coverage, or another
 observable correctness condition. An unexpected private file is not a deviation;
 a new owner, public seam, shared interface, invariant, or contract meaning is.
 
+## Fix verification and exploration before approval
+
+Use [verify](../verify/SKILL.md) and its [matrix format](../verify/references/matrix.md).
+As the planning session, map all Feature Contract IDs to their Task or
+integration obligations. Look for reusable checks first, then compose checks,
+add planned tests or extend a runner. Freeze each matrix, selected configuration,
+ordered rows, expected observations, inputs, limits and output boundaries.
+Run `prepare` with the installed compatible TruveCI. Compare the resolved
+contract to the approved requirements. Include the original JSON and SHA-256
+pin in the plan before seeking approval. For planned verification-code edits,
+identify path, purpose and both mandatory example rows. Record review-only
+items explicitly. Never defer missing mechanical coverage to review.
+
+Separately specify whether Feature exploration is required. Agree on the
+assembled target, hypothesis, questions, evidence, exclusions, allowed
+actions, disposable data and side effects, elapsed time and countable trial
+unit and cumulative limit using [exploratory-testing](../exploratory-testing/SKILL.md).
+Omission means skip. A hard spending cap requires an enforceable runtime bound.
+
 ## Test planning
 
 - Identify each Task's material property and reliable verification oracle.
@@ -219,9 +238,8 @@ a new owner, public seam, shared interface, invariant, or contract meaning is.
   model, differential, fault, integration, hardware, benchmark, or other
   validation. Mark exploratory implementation as non-Candidate work with an
   explicit productionization boundary.
-- Name applicable repository or project verification routes. Require exact
-  commands only when their identity or flags are needed for safety,
-  reproducibility, coverage, environment selection, or migration correctness.
+- Resolve exact commands for required mechanical rows. Preserve every
+  contracted command and flag. Keep writer diagnostics separate.
 - Allow the writer to select and report additional focused, non-destructive
   checks inside the Task Contract.
 - Do not impose source-line or test-count quotas.
@@ -319,11 +337,11 @@ Runtime admission does not change Review selection. Record the deterministic
 reviewer order used when a selected spawn is temporarily rejected. Keep phase
 gates explicit so implementation, verification, findings integration, triage,
 and correction remain ordered while independent source reviewers may run after
-current independent verifier `PASS` coverage. Do not encode leases, grants, or thread arithmetic in the
+current TruveCI `PASS` coverage or explicit absence of mechanical rows. Do not encode leases, grants, or thread arithmetic in the
 plan.
 
 Correction policy must retain prior head `H1`, create one bounded correction
-commit to `H2`, update the Verification Matrix, run fresh affected checks and
+commit to `H2`, rebind the approved matrix to the new target, run fresh affected checks and
 explicitly carry unaffected verification under the coordinator's applicability
 rule. HEAD or history changes alone do not trigger verification or review.
 Keep policy coverage and depth fixed. Assign the complete correction delta

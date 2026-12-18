@@ -81,7 +81,8 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     .expect("write unmanaged configuration");
 
     // Act
-    let output = Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"))
+    let mut install = Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"));
+    let output = install
         .env_clear()
         .env("HOME", temporary.path().join("unused-home"))
         .env("TMPDIR", temporary.path())
@@ -152,6 +153,12 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             "low",
             "workspace-write",
         ),
+        (
+            "exploratory-tester",
+            "gpt-6.3-astra",
+            "high",
+            "workspace-write",
+        ),
         ("focused-reviewer", "gpt-6.3-astra", "high", "read-only"),
         ("spec-reviewer", "gpt-6.3-astra", "high", "read-only"),
         (
@@ -178,6 +185,22 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     })
     .collect::<BTreeMap<_, _>>();
     assert_eq!(bindings, expected_bindings);
+    for (asset, expected) in [
+        ("verify/SKILL.md", "truveci"),
+        ("verify/references/legacy-runner.md", "verification-runner"),
+        ("create-plan/SKILL.md", "prepare"),
+        ("exploratory-testing/SKILL.md", "exploratory-tester"),
+        (
+            "agentic-engineering-workflow/references/execution.md",
+            "exploratory-testing",
+        ),
+    ] {
+        let bytes = &installed_skills[Path::new(asset)];
+        assert!(
+            std::str::from_utf8(bytes).unwrap().contains(expected),
+            "{asset} lacks {expected}"
+        );
+    }
     assert_eq!(
         fs::read(&unmanaged_agent).expect("read unrelated agent"),
         b"unmanaged agent\n"
@@ -228,6 +251,37 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             ),
         ]))
     );
+    // The no-op reinstall must keep the original recovery point.
+    let again = install.output().expect("repeat the same installation");
+    assert!(again.status.success(), "{again:?}");
+    assert_eq!(directory_files(&skills_home).len(), source_skills.len() + 1);
+    assert_eq!(
+        directory_files(&codex_home.join("agents")).len(),
+        source_agents.len() + 1
+    );
+    let restore = Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"))
+        .env_clear()
+        .env("HOME", temporary.path().join("unused-home"))
+        .env("TMPDIR", temporary.path())
+        .env("PATH", "/usr/bin:/bin")
+        .arg("--source-root")
+        .arg(&source_root)
+        .args(["restore", "--state-dir"])
+        .arg(&state_dir)
+        .output()
+        .expect("restore managed bundle");
+    assert!(restore.status.success(), "{restore:?}");
+    assert_eq!(fs::read(&unmanaged_skill).unwrap(), b"unmanaged skill\n");
+    assert_eq!(fs::read(&unmanaged_agent).unwrap(), b"unmanaged agent\n");
+    assert_eq!(fs::read(&system_sentinel).unwrap(), b"system-owned\n");
+    for name in owned_agents {
+        assert_eq!(
+            fs::read(codex_home.join("agents").join(name)).unwrap(),
+            b"old managed role\n"
+        );
+    }
+    assert!(!skills_home.join("exploratory-testing/SKILL.md").exists());
+    assert!(!codex_home.join("agents/exploratory-tester.toml").exists());
 }
 
 fn directory_files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {

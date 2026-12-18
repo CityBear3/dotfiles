@@ -23,7 +23,7 @@ untracked state; commit intent and message authority; verification obligations;
 and any attributable prior commits, reports, pending leaves, findings and
 re-entry state. Fix exact files/commands only when contractually significant.
 
-Before the first edit, check the effective runner, focused-reviewer and
+Before the first edit, check the installed TruveCI, original pre-edit matrix and pin, focused-reviewer and
 independent read-only finding-integrator bindings against the
 [lightweight policy](../agentic-engineering-workflow/references/lightweight.md#prepare-the-lightweight-task).
 Keep the Feature Lead's session defaults. No runtime promotion or fallback.
@@ -75,19 +75,11 @@ A commit and writer checks are candidate evidence, not independent acceptance.
 
 ## Independently verify and review
 
-Build the complete current-target matrix specified by `verify`, including
-exact rows/directories/environment, expected observations and mismatch
-classifications, source-state pre/final checks and allowed ignored artifacts.
-Apply the coordinator's evidence-applicability rule and preserve covered rows;
-Git identity changes alone do not invalidate evidence.
-
-Dispatch verification-runner through `dispatch-check-agents` for fresh
-required rows only, with current pre/final state checks.
-The runner executes only supplied rows. This Feature Lead interprets failures
-and diagnoses before in-scope correction. A BLOCKED report returns its gap to
-this loop for authorized recovery and resumption of the pending gate; it is not
-an automatic engineer escalation or end of work. Only complete current PASS
-coverage applicable to the target permits `review`.
+Use [verify](../verify/SKILL.md) with the matrix and original pin agreed before
+editing. Run installed TruveCI directly and check its evidence. Require PASS
+for all mechanical rows or record the agreed absence of such rows. Preserve
+all applicable original evidence and reasons. Diagnose failures before
+correction and recover BLOCKED before review.
 
 Dispatch the independent focused-reviewer with the combined contract, exact
 verified target, raw matrix observations, Review context/policy with effective
@@ -131,7 +123,7 @@ or mechanisms. Review the correction delta; do not restart
 improvement discovery over unaffected code or add improvement-only passes after
 qualified findings are resolved and required coverage is complete.
 
-Update the matrix, run fresh affected rows and explicitly carry unaffected
+Retain the matrix, run fresh affected rows and explicitly carry unaffected
 verification under the coordinator's applicability rule. Give the single focused
 reviewer the complete H1..H2 delta, full current target and prior reports/triage.
 It rechecks findings owned by the Task and reports an observation for every
@@ -148,7 +140,8 @@ uncertain state.
 
 ## Return evidence-backed Task Acceptance
 
-Return to `agentic-engineering-workflow`:
+Recheck any mechanical rows before returning to `agentic-engineering-workflow`.
+The Feature Lead still owns any agreed exploration of the checked result before Feature Acceptance.
 
 - Accepted only for the exact current authoritative range with every obligation
   covered, current verification, required independent review evidence and no

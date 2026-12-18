@@ -5,7 +5,7 @@ description: Start or resume native verification and review agents after the own
 
 # Dispatch native check agents
 
-Act only as the local scheduling adapter for `verify` or `review`. A planned
+Act only as the local scheduling adapter for source review, Feature exploration or legacy verification. A planned
 Task Lead dispatches its own leaves. The Feature Lead dispatches lightweight,
 integration-only, and standalone leaves. Do not start Task roots here, choose
 policy, write source, or decide acceptance.
@@ -15,7 +15,12 @@ policy, write source, or decide acceptance.
 Require the exact target/workspace, selected logical role, complete bounded
 role message, approved effective model/effort, deterministic pending order,
 fresh/follow-up/replacement intent, prior identity when relevant, and output
-contract. A native leaf is a verification runner or source reviewer. For finding
+contract. New mechanical checks are direct TruveCI processes. Never dispatch Luna for
+them. Keep verification-runner for previously approved runner plans only.
+For agreed exploration only the Feature Lead may dispatch one independent
+`exploratory-tester` at GPT-6.3 Astra/high with the complete
+[exploration handoff](../exploratory-testing/SKILL.md), remaining budget and
+disposable write boundary. No reviewer or tester may implement or delegate. For finding
 integration the owner uses the [independent session](../review/references/finding-session.md). Missing or conflicting input is `BLOCKED`.
 
 Resolve the selected installed profile and effective instructions before
@@ -43,13 +48,16 @@ active tool and responsiveness limits. Keep waits bounded and event-responsive;
 do not busy-poll unchanged state or prevent required user updates.
 
 Normal reviewers may run concurrently after current independent `PASS` coverage,
-including explicitly carried evidence under the coordinator's applicability rule. Do not
+including explicitly carried evidence under the coordinator's applicability rule.
+For a new TruveCI agreement with no mechanical obligations, instead confirm
+documented review-only scope for the current target before dispatch, including
+after corrections. Keep legacy requirements unchanged. Do not
 overlap source edits with verification or review of that source, run duplicate
 checks, integrate incomplete ordinary reports, or correct before triage.
 Inspect live identities only when duplicate prevention, liveness, interruption,
 replacement, or teardown makes them relevant.
 
-The runner receives declared rows, exact target, environment and mutation
+The legacy runner receives declared rows, exact target, environment and mutation
 checks, not a request to choose tests or interpret failures. Reviewers receive
 the verified target, selected perspective, relevant authority, Review context
 and policy with effective coverage and source-review depth, the supplied depth

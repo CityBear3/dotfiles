@@ -41,7 +41,11 @@ Require:
 - target kind; exact task workspace and branch, planned PR base, merge base,
   current head and range, or exact integration composition; diff, status, and
   changed files;
-- current verification `PASS` and either workflow review `FINDINGS` or complete
+- current verification PASS for every required row. Only for a new TruveCI
+  agreement with no mechanical obligations, require the explicit review-only
+  scope and confirm it still applies to this exact target after each correction.
+  Preserve all legacy gates. Never infer coverage from missing rows;
+- either workflow review FINDINGS or complete
   human review feedback attributable to the target, retaining its original
   anchor and any explicit applicability comparison;
 - for workflow `FINDINGS`, complete source reports with each item covered by the
