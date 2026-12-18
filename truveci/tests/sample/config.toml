@@ -1,0 +1,9 @@
+version = 1
+[checks.greet]
+cwd = "."
+argv = ["sh", "${config_dir}/greet.sh"]
+inputs = ["${config_dir}/greet.sh"]
+artifacts = []
+timeout_seconds = 5
+expect = { exit = 0, stdout_line = "hello" }
+fail_if = { exit = 1 }

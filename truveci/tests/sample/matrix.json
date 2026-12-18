@@ -1,0 +1,5 @@
+{
+  "version": 1, "authority": "sample", "revision": "1", "scope": "worktree",
+  "conditions": [{"id": "greeting", "rows": ["hello"], "reviews": ["wording"]}],
+  "rows": [{"id": "hello", "check": "greet"}]
+}
