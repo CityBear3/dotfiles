@@ -109,7 +109,7 @@ fn adding_an_ignored_artifact_to_the_index_is_a_violation() {
     fs::write(p.root.join(".gitignore"), "out/\n").unwrap();
     fs::write(
         p.root.join("verify"),
-        "mkdir out; echo data > out/log; git add -f out/log; echo hello",
+        "mkdir out; echo data > out/log; git add -f out/log; mv input ../moved; echo hello",
     )
     .unwrap();
     p.config = p.config.replace("artifacts = []", "artifacts = [\"out/\"]");
@@ -117,6 +117,12 @@ fn adding_an_ignored_artifact_to_the_index_is_a_violation() {
     let report = result(p.cmd("run").args(["--check", "greet"]), 1);
 
     assert!(report["changes"].to_string().contains("index:out/log"));
+    assert!(
+        report["changes"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("input"))
+    );
 }
 
 #[test]
@@ -502,4 +508,160 @@ fn later_rows_only_write_through_links_confined_to_artifacts() {
             assert_eq!(run["rows"][1]["status"], "SKIPPED");
         }
     }
+}
+
+#[test]
+fn limited_capture_retains_known_changes_when_an_output_is_redirected() {
+    for (script, change) in [
+        ("echo changed >> out/log", "input"),
+        ("mv ../config ../old", "config"),
+    ] {
+        let p = with_output();
+        fs::write(
+            p.root.join("verify"),
+            format!("mkdir out; ln -s ../input out/log; {script}; echo hello"),
+        )
+        .unwrap();
+
+        let run = result(
+            p.cmd("run").args(["--check", "greet", "--file", "input"]),
+            1,
+        );
+
+        assert_eq!(run["changes"], serde_json::json!([change]));
+        let dir = std::path::Path::new(run["evidence"].as_str().unwrap());
+        assert!(!dir.join("complete").exists());
+        let record: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir.join("record.json")).unwrap()).unwrap();
+        assert_eq!(record["after"]["incomplete"], true);
+    }
+}
+
+#[test]
+fn moving_the_working_directory_keeps_observed_deletions() {
+    let mut p = Project::new();
+    fs::create_dir(p.root.join("work")).unwrap();
+    fs::write(p.root.join("work/data"), "data").unwrap();
+    p.git(&["add", "work/data"]);
+    p.config = p
+        .config
+        .replace("cwd = \".\"", "cwd = \"work\"")
+        .replace("\"sh\", \"verify\"", "\"sh\", \"../verify\"");
+    fs::write(p.root.join("verify"), "cd ..; mv work ../moved; echo hello").unwrap();
+
+    let run = result(p.cmd("run").args(["--check", "greet"]), 1);
+
+    assert_eq!(run["changes"], serde_json::json!(["work/data"]));
+    assert!(
+        !std::path::Path::new(run["evidence"].as_str().unwrap())
+            .join("complete")
+            .exists()
+    );
+}
+
+#[test]
+fn case_aliases_do_not_count_as_separate_output_links() {
+    let mut p = with_output();
+    fs::create_dir_all(p.root.join("build/Logs")).unwrap();
+    if !p.root.join("build/logs").exists() {
+        return; // Distinct directories on a case-sensitive filesystem.
+    }
+    fs::write(p.root.join(".gitignore"), "build/\n").unwrap();
+    p.config = p.config.replace("\"out/\"", "\"build/Logs/\"");
+    p.config.push_str(
+        &p.config
+            .replace("checks.greet", "checks.lower")
+            .replace("build/Logs", "build/logs")
+            .replace("version = 1", ""),
+    );
+    p.two_rows();
+    p.matrix["rows"][1]["check"] = "lower".into();
+    fs::write(
+        p.root.join("verify"),
+        "echo launch >> ../calls
+         if test -f build/Logs/log; then
+             echo change >> build/Logs/log
+         else
+             ln input build/Logs/log
+         fi
+         echo hello",
+    )
+    .unwrap();
+    let pin = p.pin();
+
+    let run = result(&mut p.run(&pin), 1);
+
+    assert_eq!(p.calls(), 1);
+    assert_eq!(fs::read_to_string(p.root.join("input")).unwrap(), "initial");
+    assert_eq!(run["rows"][1]["status"], "SKIPPED");
+}
+
+#[test]
+fn selected_mode_tracks_config_link_index_through_a_parent_alias() {
+    for name in ["config", "CONFIG"] {
+        let p = Project::new();
+        for target in ["a", "b"] {
+            fs::write(p.root.join(target), &p.config).unwrap();
+        }
+        symlink("a", p.root.join("config")).unwrap();
+        if !p.root.join(name).exists() {
+            continue;
+        }
+        p.git(&["add", "config"]);
+        fs::rename(p.root.join("config"), p.tmp.path().join("old")).unwrap();
+        symlink("b", p.root.join("config")).unwrap();
+        let alias = p.tmp.path().join("alias");
+        symlink(&p.root, &alias).unwrap();
+        fs::write(p.root.join("verify"), "git add config; echo hello").unwrap();
+        let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_truveci"));
+        cmd.current_dir(&p.root)
+            .args([
+                "run", "--json", "--check", "greet", "--file", "input", "--config",
+            ])
+            .arg(alias.join(name))
+            .env(
+                "TRUVECI_STATE",
+                p.tmp.path().canonicalize().unwrap().join("state"),
+            );
+
+        let run = result(&mut cmd, 1);
+
+        assert_eq!(run["changes"], serde_json::json!(["index:config"]));
+    }
+}
+
+#[test]
+fn a_carried_row_cannot_bypass_the_next_launch_guard() {
+    let mut p = with_output();
+    p.two_rows();
+    p.matrix["rows"][0]["external_state"] = true.into();
+    p.matrix["rows"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({"id":"last","check":"greet","external_state":true}));
+    p.matrix["conditions"][0]["rows"] = serde_json::json!(["hello", "again", "last"]);
+    fs::write(
+        p.root.join("verify"),
+        "echo launch >> ../calls
+         if test -f ../trigger; then mkdir -p out; ln input out/log; fi
+         echo hello",
+    )
+    .unwrap();
+    let pin = p.pin();
+    let first = result(&mut p.run(&pin), 0);
+    fs::write(p.tmp.path().join("trigger"), "").unwrap();
+
+    let run = result(
+        p.run(&pin).args([
+            "--evidence",
+            first["evidence"].as_str().unwrap(),
+            "--reason",
+            "refresh external",
+        ]),
+        1,
+    );
+
+    assert_eq!(p.calls(), 4);
+    assert_eq!(run["rows"][1]["status"], "PASS");
+    assert_eq!(run["rows"][2]["status"], "SKIPPED");
 }

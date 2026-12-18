@@ -208,6 +208,9 @@ pub(crate) fn run(
             record.problem = Some(format!("{}: command unavailable or unreadable", row.id));
             break;
         };
+        let carry = prior
+            .as_ref()
+            .filter(|_| reusable.as_ref().is_some_and(|flags| flags[i]));
         // Recheck controlled inputs, never the entire target, between rows.
         let unchanged = row.command.inputs.iter().all(|key| {
             let observed = target::input(&root, dir, key)
@@ -218,6 +221,7 @@ pub(crate) fn run(
         if !unchanged
             || target::bounded(&root, &row.command.cwd).is_err()
             || (i > 0
+                && carry.is_none()
                 && !row.command.artifacts.is_empty()
                 && target::validate_outputs(&root, &row.command.artifacts, &record.contract)
                     .is_err())
@@ -231,13 +235,13 @@ pub(crate) fn run(
             .checked_add(Duration::from_secs(row.command.timeout_seconds))
             .unwrap_or(deadline)
             .min(deadline);
-        let obs = match (&prior, &reusable) {
-            (Some(p), Some(flags)) if flags[i] => {
+        let obs = match carry {
+            Some(p) => {
                 let mut obs = p.rows[i].clone();
                 obs.from = Some(p.id.clone());
                 obs
             }
-            _ => process::launch(command, row, row_end, args.max_output.min(store.remaining)),
+            None => process::launch(command, row, row_end, args.max_output.min(store.remaining)),
         };
         let status = verdict::observed(&row.command, &obs);
         if let Err(e) = store.save(i, &obs) {

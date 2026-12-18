@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs, io,
-    os::unix::fs::MetadataExt,
+    os::unix::fs::{DirEntryExt, MetadataExt},
     path::{Component, Path, PathBuf},
     process::Command,
 };
@@ -26,6 +26,7 @@ pub(crate) struct Snapshot {
     pub artifacts: Files,
     pub invalid_links: bool,
     pub incomplete: bool,
+    source_scan_stopped: bool,
 }
 
 /// Report exactly which paths changed, separating permitted outputs.
@@ -81,7 +82,17 @@ pub(crate) fn bounded(root: &Path, name: &str) -> io::Result<PathBuf> {
             _ => (),
         }
     }
-    Ok(path)
+    // Resolve on-disk spelling after excluding symlinks. On macOS two
+    // spellings of the same directory must count as one output tree.
+    if path.try_exists()? {
+        let physical = path.canonicalize()?;
+        if !physical.starts_with(root) {
+            return Err(invalid("path outside target"));
+        }
+        Ok(physical)
+    } else {
+        Ok(path)
+    }
 }
 
 pub(crate) fn input(root: &Path, dir: &Path, name: &str) -> io::Result<PathBuf> {
@@ -235,17 +246,22 @@ fn record_links(metadata: &fs::Metadata, links: &mut Links) {
 
 /// Check only declared output trees between launches. A link count larger
 /// than the number of names there implies an alias outside the output set.
-fn output_links(path: &Path, links: &mut Links) -> io::Result<()> {
+fn inspect_output(
+    path: &Path,
+    links: &mut Links,
+    visit: &mut impl FnMut(&Path, &fs::Metadata) -> io::Result<()>,
+) -> io::Result<()> {
     let metadata = path.symlink_metadata()?;
     if metadata.is_file() {
         record_links(&metadata, links);
+        visit(path, &metadata)?;
     } else if metadata.is_dir() {
         for item in fs::read_dir(path)? {
             let item = item?;
             if item.file_name() == ".git" {
                 return Err(invalid("repository in output"));
             }
-            output_links(&item.path(), links)?;
+            inspect_output(&item.path(), links, visit)?;
         }
     } else {
         return Err(invalid("invalid output"));
@@ -260,7 +276,7 @@ fn confined<'a>(root: &Path, names: impl Iterator<Item = &'a String>) -> io::Res
     let mut links = Links::new();
     for path in &paths {
         if path.try_exists()? && !path.ancestors().skip(1).any(|p| paths.contains(p)) {
-            output_links(path, &mut links)?;
+            inspect_output(path, &mut links, &mut |_, _| Ok(()))?;
         }
     }
     Ok(links.values().all(|(total, inside)| total == inside))
@@ -284,13 +300,7 @@ pub(crate) fn validate_outputs(
     Err(invalid("artifact hard link crosses boundary"))
 }
 
-fn walk(
-    root: &Path,
-    dir: &Path,
-    allowed: &[PathBuf],
-    snapshot: &mut Snapshot,
-    links: &mut Links,
-) -> io::Result<()> {
+fn walk(root: &Path, dir: &Path, allowed: &[PathBuf], snapshot: &mut Snapshot) -> io::Result<()> {
     for item in fs::read_dir(dir)? {
         let item = item?;
         let path = item.path();
@@ -298,11 +308,13 @@ fn walk(
             continue;
         }
         let name = text(path.strip_prefix(root).unwrap())?.to_owned();
+        if allowed.contains(&path) {
+            continue;
+        }
         let metadata = path.symlink_metadata()?;
-        let generated = allowed.iter().any(|a| path.starts_with(a));
         if metadata.is_symlink() {
             let dest = path.canonicalize()?;
-            if !dest.starts_with(root) || generated || allowed.iter().any(|a| dest.starts_with(a)) {
+            if !dest.starts_with(root) || allowed.iter().any(|a| dest.starts_with(a)) {
                 return Err(invalid("link crosses boundary"));
             }
             snapshot
@@ -310,11 +322,10 @@ fn walk(
                 .insert(name, format!("link:{}", text(&path.read_link()?)?));
         } else if metadata.is_dir() {
             if path.join(".git").try_exists()? {
-                if generated
-                    || !snapshot
-                        .index
-                        .get(&name)
-                        .is_some_and(|e| e.starts_with("160000 "))
+                if !snapshot
+                    .index
+                    .get(&name)
+                    .is_some_and(|e| e.starts_with("160000 "))
                 {
                     return Err(invalid("unidentified nested repository"));
                 }
@@ -327,20 +338,9 @@ fn walk(
                     ),
                 );
             }
-            walk(root, &path, allowed, snapshot, links)?;
+            walk(root, &path, allowed, snapshot)?;
         } else if !metadata.is_file() {
             return Err(invalid("non-regular input"));
-        } else if generated {
-            record_links(&metadata, links);
-            snapshot.artifacts.insert(
-                name,
-                format!(
-                    "{}:{}:{}",
-                    metadata.len(),
-                    metadata.mtime(),
-                    metadata.mtime_nsec()
-                ),
-            );
         } else {
             snapshot.files.insert(name, fingerprint(&path)?);
         }
@@ -348,11 +348,34 @@ fn walk(
     Ok(())
 }
 
+/// Preserve the symlink's own index key through aliases of its parent or
+/// its spelling. Canonicalizing the whole path would lose the final link.
+fn config_entry(requested: &Path) -> io::Result<PathBuf> {
+    let absolute = std::path::absolute(requested)?;
+    let parent = absolute
+        .parent()
+        .ok_or_else(|| invalid("config directory"))?
+        .canonicalize()?;
+    let name = absolute.file_name().ok_or_else(|| invalid("config file"))?;
+    if !parent.starts_with(std::env::current_dir()?) {
+        return Ok(parent.join(name));
+    }
+    let metadata = requested.symlink_metadata()?;
+    for item in fs::read_dir(parent)? {
+        let item = item?;
+        if item.ino() == metadata.ino() && (metadata.nlink() == 1 || item.file_name() == name) {
+            return Ok(item.path());
+        }
+    }
+    Err(invalid("ambiguous configuration link"))
+}
+
 /// Keep the physical expansion base used to resolve the approved command.
 /// A caller may name a symlink. Check its binding without opening a replacement.
 pub(crate) struct ConfigSource<'a> {
     pub path: PathBuf,
     requested: &'a Path,
+    entry: PathBuf,
     link: Option<PathBuf>,
     initial: String,
 }
@@ -361,10 +384,17 @@ impl<'a> ConfigSource<'a> {
     pub fn new(requested: &'a Path) -> io::Result<Self> {
         let path = requested.canonicalize()?;
         let initial = fingerprint(&path)?;
+        let link = requested.read_link().ok();
+        let entry = if link.is_some() {
+            config_entry(requested)?
+        } else {
+            path.clone()
+        };
         Ok(Self {
             path,
             requested,
-            link: requested.read_link().ok(),
+            entry,
+            link,
             initial,
         })
     }
@@ -469,7 +499,7 @@ pub(crate) fn capture(
         {
             index_paths.insert(text(relative)?.to_owned());
         }
-        for path in std::iter::once(config).chain(inputs.values()) {
+        for path in [config, &source.entry].into_iter().chain(inputs.values()) {
             if let Ok(relative) = path.strip_prefix(&root) {
                 index_paths.insert(text(relative)?.to_owned());
             }
@@ -518,6 +548,7 @@ pub(crate) fn capture(
         artifacts: Files::new(),
         invalid_links: false,
         incomplete,
+        source_scan_stopped: false,
     };
     for (name, path) in &inputs {
         let hash = if final_pass && replaced(path)? {
@@ -527,14 +558,14 @@ pub(crate) fn capture(
         };
         snapshot.inputs.insert((*name).clone(), hash);
     }
-    let mut links = Links::new();
     if files.is_empty() {
-        if let Err(e) = walk(&root, &root, &allowed, &mut snapshot, &mut links) {
+        if let Err(e) = walk(&root, &root, &allowed, &mut snapshot) {
             if !final_pass {
                 return Err(e);
             }
             // Only retain positively observed deltas when a traversal stops.
             snapshot.incomplete = true;
+            snapshot.source_scan_stopped = true;
             return Ok(snapshot);
         }
     } else {
@@ -554,27 +585,32 @@ pub(crate) fn capture(
                 Err(e) => return Err(e),
             }
         }
-        // Keep output alias checks even when the rest of the tree is omitted.
-        for path in &allowed {
-            if !path.try_exists()? || allowed.iter().any(|a| path != a && path.starts_with(a)) {
-                continue;
+    }
+    // Complete the source comparison first. A broken output cannot erase
+    // observations or turn an unvisited source into a reported deletion.
+    let mut links = Links::new();
+    for path in &allowed {
+        if allowed.iter().any(|a| path != a && path.starts_with(a)) {
+            continue;
+        }
+        let result = path.try_exists().and_then(|exists| {
+            if !exists {
+                return Ok(());
             }
-            if path.is_dir() {
-                if path.join(".git").try_exists()? {
-                    return Err(invalid("nested repository in artifact"));
-                }
-                walk(&root, path, &allowed, &mut snapshot, &mut links)?;
-            } else {
-                let meta = path.symlink_metadata()?;
-                if !meta.is_file() {
-                    return Err(invalid("invalid output file"));
-                }
-                record_links(&meta, &mut links);
+            inspect_output(path, &mut links, &mut |file, meta| {
                 snapshot.artifacts.insert(
-                    text(path.strip_prefix(&root).unwrap())?.into(),
+                    text(file.strip_prefix(&root).unwrap())?.into(),
                     format!("{}:{}:{}", meta.len(), meta.mtime(), meta.mtime_nsec()),
                 );
+                Ok(())
+            })
+        });
+        if let Err(e) = result {
+            if !final_pass {
+                return Err(e);
             }
+            snapshot.incomplete = true;
+            return Ok(snapshot);
         }
     }
     if links.values().any(|(total, inside)| total != inside) {
@@ -598,7 +634,7 @@ pub(crate) fn differences(a: &Files, b: &Files) -> Vec<String> {
 
 pub(crate) fn compare(a: &Snapshot, b: &Snapshot) -> Delta {
     let mut changes = differences(&a.files, &b.files);
-    if b.incomplete && b.selected_files.is_empty() {
+    if b.source_scan_stopped {
         changes.retain(|path| b.files.contains_key(path));
     }
     changes.extend(
