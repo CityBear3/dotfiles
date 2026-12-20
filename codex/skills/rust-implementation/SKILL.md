@@ -6,7 +6,7 @@ description: Apply personal Rust conventions when editing production Rust code, 
 # Rust implementation guidance
 
 Apply these defaults to Rust implementation work without copying them into a
-Feature Contract, Task Contract, or Implementation Plan.
+Task Contract, Work Contract, or Implementation Plan.
 
 ## Resolve authority first
 

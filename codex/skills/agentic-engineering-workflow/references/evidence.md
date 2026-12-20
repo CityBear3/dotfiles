@@ -2,9 +2,9 @@
 
 ## Reuse evidence by applicability
 
-For an existing Accepted result, the Feature Lead uses the [Accepted consumption boundary](execution.md#consume-accepted-as-a-completed-task-decision) to compare its target and relied-on context. Row-level and reviewer-level
-coverage mapping belongs to the Task-loop owner; an unchanged Accepted result
-does not require the Feature Lead to reconstruct that mapping.
+For an existing Accepted result, the Task Lead uses the [Accepted consumption boundary](execution.md#consume-accepted-as-a-completed-work-decision) to compare its target and relied-on context. Row-level and reviewer-level
+coverage mapping belongs to the Work-loop owner; an unchanged Accepted result
+does not require the Task Lead to reconstruct that mapping.
 
 HEAD, branch, commit message or history changes alone do not invalidate
 verification or review. The owning lead compares the actual target content and
@@ -22,12 +22,12 @@ Do not relabel carried results as newly executed or newly reviewed. Current
 evidence means fresh observations or explicitly supported carry-forward, not
 necessarily a new invocation. No new evidence store or schema is required.
 
-Independent pre-commit evidence may cover the resulting committed Task when
+Independent pre-commit evidence may cover the resulting committed Work when
 its snapshot and relevant inputs match. For earlier standalone reports, also
 map the actual inspected authority, obligations, reviewer coverage and fixed
-allocations to the approved Task policy. Keep the standalone report's original
+allocations to the approved Work policy. Keep the standalone report's original
 label; the owner records its applicability separately. Neither a label change,
-writer self-check nor missing independence satisfies a Task gate. Verify or
+writer self-check nor missing independence satisfies a Work gate. Verify or
 review only uncovered or invalidated obligations; unresolved findings stay open.
 
 For review reuse, compare the original effective coverage and source-review
@@ -62,14 +62,14 @@ diff, source status, controlling authority, and relied-on dependencies and
 shared-interface assumptions remain unchanged. If they do, retain Accepted,
 verification, review and triage evidence with its original target and record
 the new observed tip and comparison result. A tip-only update requires neither
-fresh verification/review nor a return to the Task loop, including at PR
+fresh verification/review nor a return to the Work loop, including at PR
 creation. Do not dispatch reviewers merely to establish that equivalence.
 
 During active execution, changed Git identities prompt the [applicability comparison](evidence.md#reuse-evidence-by-applicability); actual changed inputs or requirements follow the owning
 loop's impact and invalidation rules.
 A retarget, rewritten base history, or missing evidence does not qualify for the
 tip-only exception. At completion/publication, use the [engineer discussion boundary](completion.md#handle-publication-and-completion-boundaries) instead of automatically reopening that loop.
-Keep latest-base compatibility separate from Task evidence. During active work,
+Keep latest-base compatibility separate from Work evidence. During active work,
 refresh only an applicable named integration obligation whose inputs changed.
 At completion, missing or stale required integration evidence is a concern for
 that same discussion boundary, not permission to rerun checks. Publication and

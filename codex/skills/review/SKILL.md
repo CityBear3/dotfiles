@@ -1,15 +1,15 @@
 ---
 name: review
-description: Independently review a verified Task or integration target, or a user-requested standalone scope.
+description: Independently review a verified Work or integration target, or a user-requested standalone scope.
 ---
 
 # Review exact evidence
 
 Remain read-only. Do not edit source/Git/authority, triage, authorize corrections
-or advance phases. Planned Task review belongs to its independent Task Lead;
-Feature Lead owns lightweight, integration-only and standalone review. Selected
+or advance phases. Planned Work review belongs to its independent Work Lead;
+the Task Lead owns integration review. The initiator owns lightweight and standalone review. Selected
 source reviewers are native leaves. The owner dispatches independent read-only
-Codex sessions to challenge every source finding before task triage.
+Codex sessions to challenge every source finding before work triage.
 
 If you are already a dispatched reviewer, apply only your supplied perspective,
 current-target checks, correction scope, finding threshold and leaf report.
@@ -19,7 +19,7 @@ supplied integration contract and report, never this owner's orchestration.
 
 ## Bind target and authority
 
-For a Task PR require the exact workspace, branch, planned base/commit, merge
+For a Work PR require the exact workspace, branch, planned base/commit, merge
 base, head/range or exact pre-commit snapshot, diff, changed files and starting
 index/worktree/relevant untracked status; current
 approved authority and assigned obligations; ownership/shared interfaces and
@@ -28,17 +28,17 @@ applicable to that target; Review context and complete selected policy; effectiv
 allocations, pending order and relevant prior reports/triage. No unexplained
 in-scope state may sit outside the bound range or snapshot.
 
-Planned authority is the approved Design sources, Feature Contract, Task
+Planned authority is the approved Design sources, Task Contract, Work
 Contract and applicable Implementation Plan. Lightweight authority is the
 recoverable combined contract and original request, without a manufactured
 plan, DAG or contract file. Prior approved/legacy work retains its exact
 unchanged authority, topology, profiles and gates; use its prior coherent assets
 or stop for recovery/migration rather than silently applying the new policy.
 
-Integration requires exact accepted Task inputs, approved deterministic
+Integration requires exact accepted Work inputs, approved deterministic
 composition/tree (or accepted lightweight head/tree), current integration PASS
-and only the named integration-only obligation and policy-selected cross-Task
-surface. Do not replay ordinary Task reviews over a synthetic full Feature
+and only the named integration-only obligation and policy-selected cross-Work
+surface. Do not replay ordinary Work reviews over a synthetic full Task
 range.
 
 Resolve applicable Git and authority directly before dispatch and before reporting.
@@ -51,7 +51,7 @@ clauses instead of unrelated transcripts; perspectives
 owning whole-contract coverage inspect that complete applicable source.
 Supplied applicable search-cache entries are optional navigation, never a
 review prerequisite. Return costly findings worth reusing across independent
-sessions through the Task Lead to the Feature Lead, the only cache writer,
+sessions through the Work Lead to the Task Lead, the only cache writer,
 when useful. Do not require routine cache lookups or miss reports.
 
 Review context describes artifact/purpose, consumers and interpretation model,
@@ -73,20 +73,20 @@ target. Assign a `focused-reviewer` for specification and implementation/test
 quality, a design-alignment reviewer and one risk reviewer for each perspective
 below. A request for specific perspectives narrows that assignment. Use the
 available authority for that scope and disclose any evidence gaps. Label every result
-`standalone-only`; it is not Task or Feature Acceptance. Later Task use requires
+`standalone-only`; it is not Work or Task Acceptance. Later Work use requires
 the coordinator's mapping of actual authority, coverage, independence and
 allocations; preserve the original report and record applicability separately.
 An explicit no-agent standalone request permits sequential lead perspectives
 and sequential assessment of each finding, with no claim of independent evidence.
 For a new standalone review, use `deep` source-review depth within the requested
-bounds unless explicitly narrowed. This does not impose planned Task coverage.
+bounds unless explicitly narrowed. This does not impose planned Work coverage.
 
 ## Select fixed policy coverage
 
 New planned, lightweight and standalone reviews default to `comprehensive`
 coverage and `deep` source-review depth. Cover specification, implementation/test
 quality, design alignment and all nine risk perspectives listed below.
-For planned Tasks, keep the specification and implementation-quality reviews
+For planned Works, keep the specification and implementation-quality reviews
 independent. Apply all perspectives within a named integration review's
 approved obligation. An explicitly selected `adaptive` policy adds only its
 required or triggered perspectives to the planned pair.
@@ -141,17 +141,17 @@ evidence and stop conditions. Do not make Daybreak a prerequisite solely because
 this perspective is selected, or claim that a bounded clean result proves the
 absence of security risks.
 
-`design-alignment-reviewer` checks the Task against its own design authority.
-For integration review, check alignment within the named cross-Task obligation.
+`design-alignment-reviewer` checks the Work against its own design authority.
+For integration review, check alignment within the named cross-Work obligation.
 
-Policy fixes coverage mode, source-review depth and rationale, Task and
+Policy fixes coverage mode, source-review depth and rationale, Work and
 integration assignments, any explicit narrowing or approved conditional triggers, allocations,
 pending order, per-finding assessment, correction invalidation, residual risk
 and Acceptance threshold before implementation. A newly discovered material
 risk outside policy returns BLOCKED for owner policy/design resolution; do not
 silently select more roles or weaken coverage. No model promotion or fallback.
 An unavailable independent role or incompatible no-agent instruction blocks a
-Task gate until the engineer resolves policy; a lead pass cannot substitute.
+Work gate until the engineer resolves policy; a lead pass cannot substitute.
 
 ## Dispatch relevant evidence
 
@@ -177,7 +177,7 @@ approved model/effort and read-only boundary can be enforced; otherwise BLOCKED.
 
 These rules apply within active approved correction or engineer-authorized
 re-entry. Completion/publication currentness checks belong directly to the
-Feature Lead. A concern found there first follows the coordinator's shared
+Task Lead. A concern found there first follows the coordinator's shared
 problem discussion boundary; do not start a correction review automatically.
 
 Apply the coordinator's evidence-applicability and reviewed-base/advancing-tip
@@ -202,12 +202,12 @@ as the delta inspection and reports whether the finding is resolved. For
 direct human feedback, the loop owner passes the original comment and
 conditions to an already assigned reviewer who covers that behavior.
 A compatible reviewer session may be reused; a replacement for that role
-receives the prior finding and evidence. Lightweight Task review keeps one
+receives the prior finding and evidence. Lightweight Work review keeps one
 focused reviewer for all perspectives.
 
-A Task correction prompted by integration feedback still receives a full
-Task delta review. The Feature Lead retains the integration finding through
-Task acceptance. Once the corrected integration target has current verification
+A Work correction prompted by integration feedback still receives a full
+Work delta review. The Task Lead retains the integration finding through
+Work acceptance. Once the corrected integration target has current verification
 PASS, every perspective assigned to that named obligation inspects the change
 between the reviewed and corrected integration targets. The role responsible
 for the finding also rechecks the original integration conditions there.
@@ -269,7 +269,7 @@ For ordinary findings, wait for all selected source reviews. Account for every
 original finding, including clear findings from a single reviewer. With zero findings, start no
 assessment session. For each independently testable finding, start a fresh
 [read-only finding session](references/finding-session.md). Independent
-sessions may run in parallel. Group findings from the same task and target
+sessions may run in parallel. Group findings from the same work and target
 only when their evidence must be compared to answer the same question, as
 with duplicate reports of one defect or conflicting claims about one behavior.
 A shared file, reviewer or commit alone does not establish that connection.
@@ -309,14 +309,14 @@ carried evidence; each original finding and its recorded assessment;
 findings, separate authority/policy gaps, concerns, any useful cross-session
 discovery candidates and exact re-entry conditions.
 
-- CLEAN (owning Task/integration review): verification is current, all required
+- CLEAN (owning Work/integration review): verification is current, all required
   coverage is accounted for, and no unexplained source state or policy, design
   or evidence gap remains. A correction requires each perspective's delta
   observation and the rechecks owned by this review.
 - FINDINGS: complete source findings with an assessment for each reported item;
   priority authority escalation includes
   the paused queue. Triage remains with receiving-code-review.
-- BLOCKED (owning Task/integration review): stale target, missing required
+- BLOCKED (owning Work/integration review): stale target, missing required
   coverage/input, policy conflict, unavailable
   allocation/role or incomplete required integration.
 

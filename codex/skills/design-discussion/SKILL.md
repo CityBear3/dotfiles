@@ -157,7 +157,7 @@ retain its exact design authority under the coordinator's continuation rules.
 
 For planned discussion with unresolved requirements or model understanding not
 fully covered by exact current approved authority, save the ignored workspace
-artifact `.work/YYYY-MM-DD-<feature>/checkpoint.md` after workspace
+artifact `.task/tasks/<Task-ID>/checkpoint.md` after workspace
 confirmation. Create or refresh it at alignment completion, phase handoffs and
 planned interruptions; do not require it before the first requirements proposal
 or provisional model. Reuse current approved coverage without manufacturing a
@@ -208,7 +208,7 @@ Identify an existing document to revise or reuse, or the need to create one.
 Reuse exact, current, approved coverage without repeating its decisions or
 approval. A short Design Doc can suffice; do not expand scope to fill it. The
 coordinator's [output policy](../agentic-engineering-workflow/references/planned.md#deliver-the-design-doc)
-owns final approval, preservation, and subsequent Feature Contract approval.
+owns final approval, preservation, and subsequent Task Contract approval.
 This skill does not derive a contract from the checkpoint or enter planning.
 
 Scale alignment to the problem: a small change may take one exchange; a broad
@@ -226,4 +226,4 @@ realization choices, accepted input deferrals and impacts, relevant discovery
 evidence/re-entry condition, and target Design Doc create/revise/reuse coverage.
 Do not label remaining realization choices as input gaps or readiness failures.
 Let the coordinator own transitions to the integrated `architecturing` loop and its
-final approval, preservation, and separate Feature Contract approval.
+final approval, preservation, and separate Task Contract approval.

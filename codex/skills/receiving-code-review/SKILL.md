@@ -11,7 +11,7 @@ fix, dispatch a writer, or advance another workflow phase.
 
 Use a supplied applicable search-cache entry only as navigation. Do not require
 a cache, a lookup before every search, or a miss report. Return costly findings
-worth reusing across independent sessions to the Feature Lead when useful;
+worth reusing across independent sessions to the Task Lead when useful;
 they never replace current Git, authority, verification, review, or triage
 evidence, and this role never edits `search-cache.md`.
 
@@ -38,14 +38,14 @@ existing entry rules.
 
 Require:
 
-- target kind; exact task workspace and branch, planned PR base, merge base,
+- target kind; exact work workspace and branch, planned PR base, merge base,
   current head and range, or exact integration composition; diff, status, and
   changed files;
 - current verification `PASS` and either workflow review `FINDINGS` or complete
   human review feedback attributable to the target, retaining its original
   anchor and any explicit applicability comparison;
 - for workflow `FINDINGS`, complete source reports with each item covered by the
-  applicable task-recorded `finding-integrator` assessment, including separate
+  applicable work-recorded `finding-integrator` assessment, including separate
   results for claims assessed together. Direct human feedback does
   not fabricate workflow evidence, but still requires problem/remedy and
   authority checks before classification;
@@ -56,9 +56,9 @@ Require:
   evidence, which does not need a fabricated finding severity;
 - approved scope, decisions, non-goals, Review context, Review policy, and
   implementation authorization;
-- one exact authority form: approved Design Doc when present, Feature Contract,
-  Implementation Plan, and applicable Task Contracts; the complete lightweight
-  combined Feature/Task Contract with original request authority and exact task
+- one exact authority form: approved Design Doc when present, Task Contract,
+  Implementation Plan, and applicable Work Contracts; the complete lightweight
+  combined Task/Work Contract with original request authority and exact work
   evidence; or the exact eligible legacy plan authority;
 - observed correction attempts and prior triage decisions.
 
@@ -81,7 +81,7 @@ standalone feedback, and the evaluation does not authorize a change.
 
 Derive or use the available Review context and disclose material assumptions.
 Return missing or stale verification as a limitation.
-Do not require Task artifacts, Git ranges or other general-template inputs that
+Do not require Work artifacts, Git ranges or other general-template inputs that
 are irrelevant to the requested bounded evaluation. Block only when the target
 is unidentified/stale or essential evidence prevents the requested classification.
 
@@ -124,10 +124,10 @@ For each item:
 3. Reproduce or verify the claimed problem or improvement benefit against the
    current unchanged target; a quality improvement does not require a current bug.
 4. Check repository guidance, current code and tests, approved scope,
-   non-goals, Design Doc, Feature Contract, Task Contracts, eligible legacy plan
+   non-goals, Design Doc, Task Contract, Work Contracts, eligible legacy plan
    authority, plan, Review context, and Review policy as applicable.
 5. Record whether the current range introduced, worsened, merely exposed, or did
-   not cause the problem, and whether ownership belongs to the current Task,
+   not cause the problem, and whether ownership belongs to the current Work,
    another approved responsibility, an independent pre-existing concern, or an
    authority gap.
 6. Evaluate the proposed remedy separately: whether it achieves the demonstrated
@@ -163,14 +163,14 @@ For `Fix`, return one bounded plain-language correction handoff:
 
 - exact finding and concrete evidence;
 - smallest authorized correction;
-- unchanged planned Feature and applicable Task Contract, unchanged lightweight
-  combined contract, or unchanged eligible legacy task authority, plus shared
+- unchanged planned Task and applicable Work Contract, unchanged lightweight
+  combined contract, or unchanged eligible legacy work authority, plus shared
   interfaces when applicable, constraints, and non-goals;
 - Review context and unchanged Review policy;
 - discipline and responsibility boundaries;
 - a correction commit intent bounded to the finding and either its fixed message
   or explicit writer authority to select the correction message;
-- current planned Task PR base or integration target, verification obligations,
+- current planned Work PR base or integration target, verification obligations,
   and contractually required exact commands;
 - prior reviewed head `H1`, reports and triage, the complete policy-selected
   coverage set, each finding's source and original conditions, and the
@@ -185,15 +185,15 @@ or mechanisms. Once qualified findings are resolved and coverage is complete,
 do not restart improvement discovery over unaffected code merely to keep the loop
 running.
 
-Return the assessment and proposed classification to the task owner. The owner
+Return the assessment and proposed classification to the work owner. The owner
 records its decision, rationale and links to the original assessment in the
-task evidence before acting on the finding.
+work evidence before acting on the finding.
 
-Do not choose the builder here. The Task Lead applies an authorized Task-local
-Fix in its existing `execute-task` loop. The Feature Lead applies lightweight
-Fixes in `execute-lightweight-task`, and routes integration/cross-Task feedback
-through `execute-plan` to the owning Task. Do not relay routine Task-local
-triage through the Feature Lead.
+Do not choose the builder here. The Work Lead applies an authorized Work-local
+Fix in its existing `execute-work` loop. The Task Lead applies lightweight
+Fixes in `execute-lightweight-task`, and routes integration/cross-Work feedback
+through `execute-plan` to the owning Work. Do not relay routine Work-local
+triage through the Task Lead.
 
 For `Push back`, cite controlling code, test, Design, plan, or approved decision
 evidence. The same finding may be reconsidered only with materially new evidence
@@ -236,7 +236,7 @@ For `BLOCKED`, report available target evidence, preserved checks, every gap, an
 the exact safe re-entry condition. Do not report provisional classifications.
 
 An authorized coordinator-managed `Fix` does not need another approval when it
-remains within scope. A Task PR fix still requires bounded implementation, a
+remains within scope. A Work PR fix still requires bounded implementation, a
 single correction commit and new head `H2`, a current-target Verification Matrix
 and fresh affected verification with explicit carry-forward for unaffected rows
 under the coordinator's applicability rule. Every assigned perspective receives
@@ -244,14 +244,14 @@ the `H1..H2` delta, prior evidence and full `base..H2` access; the responsible
 reviewers also recheck findings owned by that target. [Review](../review/SKILL.md#review-the-correction-delta)
 owns correction-review scope and escalation; this
 skill authorizes the bounded fix but does not redefine traversal. An integration
-finding routes to its owning Task Contract, invalidates affected descendants
-through both topologies, and remains with the Feature Lead for recheck on the
-verified integration target after Task acceptance.
+finding routes to its owning Work Contract, invalidates affected descendants
+through both topologies, and remains with the Task Lead for recheck on the
+verified integration target after Work acceptance.
 
 A `Design Escalation` stops unstarted review and correction work for the
 affected target and returns to the engineer immediately. After an approved
-authority change, mark only semantically affected Tasks and their transitive
-dependents stale; directly revalidate and retain unchanged Accepted Tasks.
+authority change, mark only semantically affected Works and their transitive
+dependents stale; directly revalidate and retain unchanged Accepted Works.
 
 For standalone review feedback, return evaluation and proposed steps only. Do
 not implement, start another phase, or imply authorization.

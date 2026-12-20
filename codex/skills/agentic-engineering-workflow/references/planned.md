@@ -10,32 +10,33 @@ history or artifact existence.
 
 For an approved or in-flight plan, follow its
 [original workflow](#continue-an-eligible-legacy-plan) and recorded allocations.
-Keep its existing Feature Lead session available. New defaults do not apply.
+Keep its existing Task Lead session available. New defaults do not apply.
 
 For new work, start design and planning on GPT-6.3 Astra with `xhigh` effort
 in both normal and Plan mode. Before plan approval, resume in the original
 Astra conversation. Verify the effective settings at entry and resume.
 Installation alone does not update a running session. On a mismatch, have the
 engineer select the required settings in that conversation. Verify both modes
-and [recheck the feature context](#coordinate-handoffs-and-re-entry) before continuing.
+and [recheck the task context](#coordinate-handoffs-and-re-entry) before continuing.
 If the required settings cannot be established, preserve the current work and
 report the mismatch to the engineer.
 
 Resolve planned-path entry in this order:
 
 1. Investigate repository facts and existing PBI items, requirements,
-   specifications, and design sources until the purpose and initial feature
+   specifications, and design sources until the purpose and initial task
    boundary are identifiable. Resolve each source's exact reference, revision or
    observation point, authority, applicable scope, currentness, and missing or
    conflicting parts. Existing implementation is context, not automatically a
    requirement. Distinguish missing facts from unresolved product choices.
-2. Use `create-workspace` to establish or confirm the feature checkout, branch,
+2. Apply [artifact storage](artifact-storage.md) and [assignment](assignment.md) for the Task ID.
+   Use `create-workspace` to establish or confirm the task checkout, branch,
    and starting ref before writing the first recoverable planned-path artifact.
    An already suitable current checkout is sufficient.
 3. When requirements or model understanding are unresolved and exact current
    approved authority does not fully cover them, require `design-discussion` to
    retain a concise resume checkpoint in the ignored
-   `.work/YYYY-MM-DD-<feature>/checkpoint.md` after workspace confirmation.
+   `.task/tasks/<Task-ID>/checkpoint.md` after workspace confirmation.
    Save the current phase, aligned scope, exact source references, unresolved
    questions and next action at alignment completion, phase handoffs and planned
    interruptions. The first proposal or provisional model does not require a
@@ -105,18 +106,18 @@ Resolve planned-path entry in this order:
    resume checkpoints and Draft snapshots. Individual choices, experiments,
    chapter editing and snapshots add no separate holistic approval and do not
    replace this one.
-10. Construct a complete Feature Contract. After an approved Design Doc and, for
+10. Construct a complete Task Contract. After an approved Design Doc and, for
     a new or revised document, its transfer check, use `architecturing` to derive it
     from that source and repository evidence.
-11. Write the Feature Contract at
-    `.work/YYYY-MM-DD-<feature>/feature-contract.md` as an ignored,
+11. Write the Task Contract at
+    `.task/tasks/<Task-ID>/contract.md` as an ignored,
     workspace-only execution artifact and require its separate user approval.
     Do not force-add, stage, or commit it unless the user explicitly chooses
     archival. Do not treat Design Doc approval, artifact existence, or a
-    conversation summary as Feature Contract approval.
-12. Only after the Feature Contract is approved and current, use `create-plan` to
-    create the ignored, workspace-only `implementation-plan.md` beside it.
-    Require separate approval of the complete Implementation Plan, its Task
+    conversation summary as Task Contract approval.
+12. Only after the Task Contract is approved and current, use `create-plan` to
+    create the ignored, workspace-only `plan.md` beside it.
+    Require separate approval of the complete Implementation Plan, its Work
     Contract set, Review context, and Review policy before using `execute-plan`.
     Do not force-add, stage, or commit the plan unless the user explicitly
     chooses archival.
@@ -124,7 +125,7 @@ Resolve planned-path entry in this order:
 ## Deliver the Design Doc
 
 Apply [artifact storage](artifact-storage.md): a new Design Doc starts in
-`design/` as the canonical editable document, while `.work/` holds references
+the applicable canonical location, while `.task/` holds references
 and any required immutable comparison snapshot. Keep existing authoritative
 paths when revising or reusing a document; do not add a copy/promotion step.
 
@@ -157,8 +158,8 @@ source references and accepted deferrals before retiring owned resume checkpoint
 and Draft snapshots. A gap retains the sources and returns the affected slice to the loop. Unchanged
 approved reuse needs no new Draft snapshot solely for transfer.
 
-Design Doc approval and this preservation check precede a new Feature Contract;
-its separate approval and Implementation Plan/Task/Review approvals remain
+Design Doc approval and this preservation check precede a new Task Contract;
+its separate approval and Implementation Plan/Work/Review approvals remain
 required. Drafts, resume checkpoints, snapshots, and experiments do not authorize
 production implementation or supply an alternative final design authority.
 
@@ -196,13 +197,13 @@ or probes do not reduce the same material uncertainty.
 
 For a promotion with preserved unaccepted work, also give `create-plan` the
 recorded lightweight base-to-current range and evidence. Require the new plan to
-map every preserved behavior and changed file to its owning Task Contract and a
+map every preserved behavior and changed file to its owning Work Contract and a
 first promotion-reconciliation step. Keep the original lightweight base as the
 aggregate implementation base. If attribution is incomplete, conflicting, or
 unsafe, preserve state and stop; do not bless the current head as a clean base.
 Immediately before execution, refresh the current head and status. Extend the
 reconciliation envelope beyond the recorded promotion head only for attributable
-approved design, contract, or plan artifact state; any intervening feature-source
+approved design, contract, or plan artifact state; any intervening task-source
 change is a new gap and stops execution.
 
 When an applicable Design Doc already exists, verify its exact content,
@@ -213,18 +214,18 @@ partial gap reopens only the missing branch; a changed choice also reopens every
 dependent decision whose meaning may change. A material change to goal, scope,
 responsibility, public or shared interface semantics, invariant, failure
 behavior, compatibility, or verification obligation invalidates the dependent
-approval. Return first to the affected design branch, then reapprove the Feature
-Contract and revalidate the complete plan. A meaning change confined to a Task
+approval. Return first to the affected design branch, then reapprove the Task
+Contract and revalidate the complete plan. A meaning change confined to a Work
 Contract invalidates Implementation Plan approval.
 
-Before presenting a revised plan, identify every previously accepted task whose
-exact Feature Contract authority, assigned Feature clause meaning, Task Contract
+Before presenting a revised plan, identify every previously accepted work whose
+exact Task Contract authority, assigned Task clause meaning, Work Contract
 content, dependency, or consumed shared-interface meaning changed. Mark those
 results and any transitively dependent results stale. A reapproved contract or
 plan does not revive them: require fresh acceptance against both current
 authorities before releasing dependents, aggregating completion, or entering
-final gates. Retain an accepted result only when its exact Feature authority,
-assigned clauses, owning Task Contract, and every relied-on interface and
+final gates. Retain an accepted result only when its exact Task authority,
+assigned clauses, owning Work Contract, and every relied-on interface and
 dependency remain semantically unchanged.
 
 Apply the [continuation classification](execution.md#recover-within-the-authorized-loop) before treating a procedural gap
@@ -234,13 +235,13 @@ publication, merge, discard, destructive
 action, or other missing authority. Do not repeat an approval prompt while its
 exact decision and artifact remain applicable.
 
-After Implementation Plan approval, require its Task Contracts to fix each Task
+After Implementation Plan approval, require its Work Contracts to fix each Work
 workspace mode, branch identity, exact or deterministic starting-ref resolution
 rule, and planned PR base. Treat explicit user authorization to start
 `execute-plan` as authority to create or reuse those exact non-destructive local
-Task workspaces and independent Herdr Task sessions at their approved model and
-effort when their Tasks become dependency-ready. Do not establish every
-Task workspace before execution or repeat approval for each planned branch or
+Work workspaces and independent Herdr Work sessions at their approved model and
+effort when their Works become dependency-ready. Do not establish every
+Work workspace before execution or repeat approval for each planned branch or
 worktree creation.
 
 That execution authority does not cover an absent or ambiguous identity, a
@@ -249,26 +250,30 @@ coordination checkout, an operation outside the approved plan, or a destructive,
 history-rewriting, external, publication, merge, or cleanup action. Preserve the
 observed state and stop at the applicable authority or correction boundary.
 
+Record waiting / planning while approval or start permission is pending.
+Only both together make the Task ready / planning. File creation or moving a
+board card cannot dispatch anyone.
+
 Once both gates hold, the initiating Astra session follows the
-[Feature Lead handoff](feature-lead-handoff.md) to start or resume a separate,
-visible Astra/xhigh Feature Lead session. Pass exact authority paths and
-approval/currentness evidence, applicable Feature Contract clauses and Task
+[Task Lead handoff](task-lead-handoff.md) to start or resume a separate,
+visible Astra/xhigh Task Lead session. Pass exact authority paths and
+approval/currentness evidence, applicable Task Contract clauses and Work
 Contracts, Review context, complete policy,
-coordination workspace, Task DAG, PR topology, task workspace rules, retained
+coordination workspace, Work DAG, PR topology, work workspace rules, retained
 decisions, the explicit execution-start authorization, and any promoted
 unaccepted range to `execute-plan`. Apply [discovery-sharing.md](discovery-sharing.md) only when another independent
 session is likely to reuse costly discovery. Include an existing optional search-cache
 path and relevant reusable entries only when useful to the receiving session.
 Reference unchanged source prose instead of copying unrelated sections into
 every handoff.
-That skill owns readiness, Herdr dispatch of independent Task sessions,
-candidate/authoritative handoffs, workspace/session mappings, cross-Task
-staleness, promotion reconciliation and exact evidence aggregation. Each Task
-Lead is sole writer and local `execute-task` loop owner, dispatching its native
-check leaves itself. Feature Lead consumes Accepted under the [Accepted consumption boundary](execution.md#consume-accepted-as-a-completed-task-decision),
-releases dependencies and alone accepts the Feature. Lightweight work remains
-directly Feature-Lead-written without planned artifacts. Task and leaf allocations are
-engineer-confirmed with plan approval; the Feature Lead startup binding is set by the workflow, outside the
+That skill owns readiness, Herdr dispatch of independent Work sessions,
+candidate/authoritative handoffs, workspace/session mappings, cross-Work
+staleness, promotion reconciliation and exact evidence aggregation. Each Work
+Lead is sole writer and local `execute-work` loop owner, dispatching its native
+check leaves itself. Task Lead consumes Accepted under the [Accepted consumption boundary](execution.md#consume-accepted-as-a-completed-work-decision),
+releases dependencies and alone accepts the Task. Lightweight work remains
+directly Task-Lead-written without planned artifacts. Work and leaf allocations are
+engineer-confirmed with plan approval; the Task Lead startup binding is set by the workflow, outside the
 plan, and no runtime promotion/fallback is allowed.
 
 ### Continue an eligible legacy plan
@@ -287,9 +292,9 @@ Doc or decision sources remain applicable, no material ambiguity prevents safe
 continuation, and the owner did not choose migration.
 
 For that narrow case, keep the approved legacy plan and its referenced design
-sources as the execution authority. Resume its existing task specifications,
+sources as the execution authority. Resume its existing work specifications,
 Review context and policy, verification, review, correction, and completion
-criteria without manufacturing Feature or Task Contract files or requiring
+criteria without manufacturing Task or Work Contract files or requiring
 reapproval solely for format. Pass the explicit legacy status and authority to
 `execute-plan` and every final gate.
 

@@ -1,9 +1,9 @@
 ---
 name: finish-branch
-description: Handle publication, merge, retention, or cleanup choices after Task or Feature acceptance.
+description: Handle publication, merge, retention, or cleanup choices after Work or Task acceptance.
 ---
 
-# Finish a Task PR or accepted feature
+# Finish a Work PR or accepted task
 
 Do not choose publication, merge, cleanup, or branch disposition for the user.
 
@@ -11,37 +11,37 @@ Do not choose publication, merge, cleanup, or branch disposition for the user.
 
 Use exactly one mode:
 
-- **Task mode:** an exact Task PR is internally `Accepted` and may be published
-  before the rest of the feature is accepted.
-- **Lightweight mode:** one exact lightweight Task PR is internally `Accepted`
-  and therefore also Feature Accepted under its recoverable combined contract.
-- **Feature mode:** every Task PR and integration-only obligation is current and
-  the coordinator returned Feature Accepted.
+- **Work mode:** an exact Work PR is internally `Accepted` and may be published
+  before the rest of the task is accepted.
+- **Lightweight mode:** one exact lightweight Work PR is internally `Accepted`
+  and the initiator confirmed Task Acceptance including required exploration.
+- **Task mode:** every Work PR, required exploration and integration obligation is current and
+  the coordinator returned Task Accepted.
 - **Eligible legacy mode:** follow the unchanged completion contract of a plan
-  already executing before PR-scoped task execution.
+  already executing before PR-scoped work execution.
 
-Do not use planned task mode as feature completion or require Feature Accepted
-before an individual planned Task PR may be published. Do not force lightweight
-work into planned task or feature evidence forms.
+Do not use planned work mode as task completion or require Task Accepted
+before an individual planned Work PR may be published. Do not force lightweight
+work into planned work or task evidence forms.
 
-Consume current Task Accepted results under the coordinator's Accepted
+Consume current Work Accepted results under the coordinator's Accepted
 boundary. Completion consumes the established local quality verdict and its
-evidence references; it does not re-audit Task matrices, raw reports or reviewer
+evidence references; it does not re-audit Work matrices, raw reports or reviewer
 judgments. The checks below resolve the result's identity and applicability to
 the selected operation, along with remaining named integration obligations.
-Inspect detailed Task evidence only for a concrete discrepancy or requested
+Inspect detailed Work evidence only for a concrete discrepancy or requested
 diagnosis. Eligible legacy work retains its unchanged completion contract.
 
-## Require current Task PR evidence
+## Require current Work PR evidence
 
-For task mode inspect:
+For work mode inspect:
 
-- approved Feature Contract, applicable Task Contract, Implementation Plan,
+- approved Task Contract, applicable Work Contract, Implementation Plan,
   Review context and policy, and their currentness;
-- Task DAG and PR topology position, workspace, branch, planned base ref and
+- Work DAG and PR topology position, workspace, branch, planned base ref and
   exact commit, merge base, current head, exact range, status, diff, changed
   files, and commits;
-- the current Task Accepted result attesting to its required verification,
+- the current Work Accepted result attesting to its required verification,
   review and resolved triage, with retained evidence references;
 - current logical dependencies, shared interfaces, and ancestor evidence;
 - publication state, human-feedback state, concerns, and every gap.
@@ -49,50 +49,50 @@ For task mode inspect:
 Require no unexplained in-scope state and no candidate or stale result. Resolve
 the branch, base, head, merge base, range, status, and PR topology directly from
 Git. A successful local command, writer report, or preliminary common-base check
-is not task acceptance.
+is not work acceptance.
 
-Task mode must not remove, archive, stage, or commit the active Feature Contract
+Work mode must not remove, archive, stage, or commit the active Task Contract
 or Implementation Plan. Those artifacts remain necessary for dependents,
-staleness propagation, human-feedback re-entry, and feature acceptance.
+staleness propagation, human-feedback re-entry, and task acceptance.
 
 ## Require current lightweight evidence
 
 For lightweight mode inspect:
 
-- the complete recoverable combined in-memory Feature/Task Contract, original
+- the complete recoverable combined in-memory Task/Work Contract, original
   request authority and design sources, Review context, and Review policy;
 - its exact workspace, branch, planned base ref and commit, merge base, current
   head, range, status, diff, changed files, and commits;
-- the current Task Accepted result attesting to its required independent gates
+- the current Work Accepted result attesting to its required independent gates
   and resolved triage, with retained evidence references;
-- the coordinator's Feature Accepted result for that unchanged exact Task PR;
+- the coordinator's Task Accepted result for that unchanged exact Work PR;
 - publication state, human-feedback state, concerns, and every gap.
 
 Require no unresolved promotion condition, material contract change,
 unexplained in-scope state, candidate, or stale result. Resolve the Git evidence
-directly. Do not require a Design Doc, Feature Contract file, Task Contract file,
-Implementation Plan, Task DAG, multi-PR topology, integration composition, or
+directly. Do not require a Design Doc, Task Contract file, Work Contract file,
+Implementation Plan, Work DAG, multi-PR topology, integration composition, or
 separate artifact approval when the combined contract supplies the authority.
 
-## Require current Feature Accepted evidence
+## Require current Task Accepted evidence
 
-For feature mode inspect:
+For task mode inspect:
 
-- approved Design Doc when applicable, Feature Contract, complete Task Contract
+- approved Design Doc when applicable, Task Contract, complete Work Contract
   set, Implementation Plan, Review context and policy;
 - both exact topologies and one current authoritative `Accepted` result for
-  every Task PR;
-- the approved Feature-clause mapping to Accepted Tasks and every named
+  every Work PR;
+- the approved Task-clause mapping to Accepted Works and every named
   integration-only verification and targeted review result;
-- all task workspaces, branches, bases, heads, ranges, publication states,
+- all work workspaces, branches, bases, heads, ranges, publication states,
   triage decisions, temporary integration workspaces or refs and their cleanup
   eligibility, concerns, and gaps;
-- the coordinator's Feature Accepted result for those unchanged inputs.
+- the coordinator's Task Accepted result for those unchanged inputs.
 
-Re-resolve every affected ref and workspace. Return `BLOCKED` if a task is a
+Re-resolve every affected ref and workspace. Return `BLOCKED` if a work is a
 candidate or stale, topology or status changed, coverage is incomplete, an
 integration-only obligation is unproved, or a finding or gap survives. Do not
-rerun an ordinary full-feature verification or review to manufacture feature
+rerun an ordinary full-task verification or review to manufacture task
 completion.
 
 ## Require eligible legacy evidence
@@ -101,25 +101,25 @@ For eligible legacy mode, require its exact approved plan and referenced design
 sources, unchanged approval and in-flight status, original completion criteria,
 current branch, base, head, range, status, verification, review, triage, and
 publication evidence. Require no material ambiguity or owner migration choice.
-Do not manufacture new contract artifacts, Task PR topology, or weaker evidence.
+Do not manufacture new contract artifacts, Work PR topology, or weaker evidence.
 Apply artifact retention or retirement only when and as its unchanged completion
-contract requires; do not impose the new planned-feature lifecycle.
+contract requires; do not impose the new planned-task lifecycle.
 
 ## Keep workspace-only artifacts with their worktree
 
 Apply the [artifact storage policy](../agentic-engineering-workflow/references/artifact-storage.md).
-New execution artifacts use `.work/`; retain existing authoritative paths and
+New execution artifacts use `.task/`; retain existing authoritative paths and
 the canonical Design Doc without creating a publication copy or extra guide.
 
-This section applies only to new-format planned Task and Feature modes.
+This section applies only to new-format planned Work and Task modes.
 Eligible legacy mode follows its original completion and retention contract,
 does not require `search-cache.md`, and does not manufacture new-format
 artifacts.
 
-Do not remove the planned feature's ignored `feature-contract.md`,
-`implementation-plan.md`, or any existing optional `search-cache.md` as a
-separate Feature Accepted action. Confirm that the contract, plan, and any
-created cache remain ignored, untracked, unstaged, and inside the current feature
+Do not remove the planned task's ignored `contract.md`,
+`plan.md`, or any existing optional `search-cache.md` as a
+separate Task Accepted action. Confirm that the contract, plan, and any
+created cache remain ignored, untracked, unstaged, and inside the current task
 plan directory. A search cache is not required; do not create one or block
 completion because it is absent. Keep the existing artifacts in the
 coordination worktree through publication, human-feedback re-entry, and
@@ -139,7 +139,7 @@ from its current completion evidence to user-controlled choices.
 
 ## Present applicable choices
 
-In task mode present only choices applicable to that exact Task PR:
+In work mode present only choices applicable to that exact Work PR:
 
 1. push its current branch;
 2. create its PR against the planned base;
@@ -152,12 +152,12 @@ In lightweight mode present the same exact-branch publication, PR, merge, keep,
 and separately confirmed discard choices, but do not refer to continued plan
 work or planned workspace-artifact lifecycle.
 
-In feature mode present the remaining choices for the complete topology:
+In task mode present the remaining choices for the complete topology:
 
-1. publish any still-local accepted Task PRs;
+1. publish any still-local accepted Work PRs;
 2. merge or land current PRs in topology order;
 3. keep branches and worktrees as-is;
-4. clean up exact task or integration branches and worktrees only after their
+4. clean up exact work or integration branches and worktrees only after their
    retention is no longer required and the user explicitly confirms destructive
    targets.
 
@@ -172,28 +172,28 @@ refs and operations it names.
 
 ## Revalidate before a state change
 
-The Feature Lead performs this bounded read-only check directly under the
+The Task Lead performs this bounded read-only check directly under the
 coordinator's completion discussion boundary and evidence-applicability rule.
 Reuse accepted evidence, including explicitly mapped pre-commit observations;
 do not dispatch a reviewer or reconstruct an Acceptance gate for publication.
 
 Before any selected operation, re-resolve:
 
-- mode, Task and Feature authority;
+- mode, Work and Task authority;
 - exact local and remote refs, planned PR base, branch and head object IDs;
-- task and descendant acceptance state;
+- work and descendant acceptance state;
 - status, changed files, worktrees, and active Git operation state;
 - prior publication and merge state.
 
 Apply the coordinator's reviewed-base/advancing-tip rule before treating a base
 tip update as changed acceptance evidence. A confirmed compatible fast-forward
-preserves the original Task evidence and permits authorized publication without
+preserves the original Work evidence and permits authorized publication without
 re-review. It does not authorize a changed merge destination object or other
 operation outside the user's approved values. If the actual target, authority,
 or dependencies changed in a way that invalidates required evidence, or required
 evidence is missing, preserve state and
 hold the affected operation. Share the facts, possible impact and unknowns with
-the engineer through the Feature Lead. Reach shared problem understanding before
+the engineer through the Task Lead. Reach shared problem understanding before
 discussing a response; do not autonomously dispatch checks, triage or correction.
 Resume only within the engineer-agreed response and execution authority. Keep
 the original acceptance evidence bound to its original target.
@@ -220,6 +220,10 @@ report the result; do not reset, publish, or
 continue landing descendants.
 
 ## Execute the selected choice
+
+For planned delivery apply [delivery reconciliation](../agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+before any external action and on resume. Preserve the coordination record,
+including active and closed Task evidence. Carry out only authorized steps.
 
 - For publication or push, write only the exact authorized remote and ref;
   never infer force push or retargeting.

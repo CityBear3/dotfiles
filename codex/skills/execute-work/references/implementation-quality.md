@@ -30,7 +30,7 @@ constraints. Avoid speculative abstractions, unrelated cleanup and generic
 hardening.
 
 Keep consequential, non-obvious rationale available in the implementation or
-Task evidence when it helps assess the result. Do not require a fixed number of
+Work evidence when it helps assess the result. Do not require a fixed number of
 alternatives, a separate comparison document, or a justification for every
 helper. The quality of the implementation and its evidence matters more than
 the amount of recorded deliberation.

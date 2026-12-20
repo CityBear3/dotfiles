@@ -55,10 +55,15 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
         fs::write(codex_home.join("agents").join(name), b"old managed role\n")
             .expect("write old managed role");
     }
+    for name in ["dispatch-task-leads", "execute-task"] {
+        let legacy = skills_home.join(name);
+        fs::create_dir(&legacy).expect("create prior managed skill");
+        fs::write(legacy.join("SKILL.md"), b"old role").expect("seed prior role");
+    }
     let manifest = serde_json::json!({
         "version": 1,
         "global_agents": false,
-        "skills": [],
+        "skills": ["dispatch-task-leads", "execute-task"],
         "agents": owned_agents,
     });
     fs::write(
@@ -81,21 +86,27 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     .expect("write unmanaged configuration");
 
     // Act
-    let output = Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"))
-        .env_clear()
-        .env("HOME", temporary.path().join("unused-home"))
-        .env("TMPDIR", temporary.path())
-        .env("PATH", "/usr/bin:/bin")
-        .arg("--source-root")
-        .arg(&source_root)
-        .args(["install", "--agent-threads", "4", "--codex-home"])
-        .arg(&codex_home)
-        .arg("--skills-home")
-        .arg(&skills_home)
-        .arg("--state-dir")
-        .arg(&state_dir)
-        .output()
-        .expect("run real installer on isolated destinations");
+    let install = || {
+        Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"))
+            .env_clear()
+            .env("HOME", temporary.path().join("unused-home"))
+            .env("TMPDIR", temporary.path())
+            .env("PATH", "/usr/bin:/bin")
+            .arg("--source-root")
+            .arg(&source_root)
+            .args(["install", "--agent-threads", "4", "--codex-home"])
+            .arg(&codex_home)
+            .arg("--skills-home")
+            .arg(&skills_home)
+            .arg("--state-dir")
+            .arg(&state_dir)
+            .output()
+            .expect("run real installer on isolated destinations")
+    };
+
+    let output = install();
+    assert!(output.status.success(), "{output:?}");
+    let output = install();
 
     // Assert: installed consumers receive the complete new bundle, not stale roles.
     assert!(
@@ -112,10 +123,18 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     let mut installed_skills = directory_files(&skills_home);
     installed_skills.remove(Path::new("unmanaged/SKILL.md"));
     assert_eq!(installed_skills, source_skills);
-    assert!(
-        installed_skills.contains_key(Path::new("execute-task/references/task-lead.md")),
-        "independent roots need their installed shared role contract"
-    );
+    for path in [
+        "execute-work/references/work-lead.md",
+        "dispatch-work-leads/SKILL.md",
+        "agentic-engineering-workflow/scripts/assignment.py",
+        "agentic-engineering-workflow/references/task-lead-handoff.md",
+        "exploratory-testing/SKILL.md",
+    ] {
+        assert!(installed_skills.contains_key(Path::new(path)), "{path}");
+    }
+    for retired in ["execute-task", "dispatch-task-leads"] {
+        assert!(!skills_home.join(retired).exists());
+    }
     let bindings = installed_agents
         .iter()
         .map(|(path, bytes)| {
@@ -150,6 +169,12 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             "verification-runner",
             "gpt-6-luna",
             "low",
+            "workspace-write",
+        ),
+        (
+            "exploratory-tester",
+            "gpt-6.3-astra",
+            "high",
             "workspace-write",
         ),
         ("focused-reviewer", "gpt-6.3-astra", "high", "read-only"),
