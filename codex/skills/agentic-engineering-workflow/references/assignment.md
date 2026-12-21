@@ -55,12 +55,16 @@ Keep request IDs unique across the Task. They correlate calls, not credentials.
 
 ## Save progress and references
 
-Only the starting session records overall progress until Task receipt. Then
-the Task Lead owns it. Use `save` with just changed fields. Never directly
-rewrite task.json. For an assigned Work include its current acknowledged
-`request` in the body, taken from the report, and pass the Work ID as the
-last argument. Reject stale reports even when a newer version is available.
-Before assignment a Work can be recorded without a request.
+Until Task receipt only the starting session records overall progress.
+During planning it saves Work details in Task-level fields or versioned
+references, omitting the Work ID argument. After receipt the Task Lead
+owns progress. Only the acknowledged Task Lead can use `save` with a Work
+ID. Use just changed fields. Never directly rewrite task.json.
+
+For an unassigned Work, the Task Lead passes the Work ID without a
+`request` in the body. For a report from an acknowledged Work Lead, include
+the current `request` from the report as well. Reject stale reports even
+when a newer version is available.
 
 Between claim and ack only the assigning side (`start` for the Task or
 the acknowledged Task Lead for a Work) may save a hold or explicit
