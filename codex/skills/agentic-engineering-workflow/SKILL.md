@@ -6,7 +6,7 @@ description: Select the workflow and next phase for engineering investigation, d
 # Agentic engineering workflow
 
 Own path classification and cross-phase transitions only. Let each phase skill
-own investigation, task execution, plan orchestration, scheduling, verification,
+own investigation, work execution, plan orchestration, scheduling, verification,
 review, triage, and publication mechanics. Follow repository guidance and
 explicit user instructions when they are stricter.
 
@@ -19,19 +19,30 @@ next phase.
 
 | Role | Responsibility |
 | --- | --- |
-| Design and planning session | For new planned work, the engineer and the initiating Astra session own design, the Feature Contract and the Implementation Plan through approval. |
-| Feature Lead | For new plans, a separate Astra session coordinates authorized execution, dependencies, integration and Feature Acceptance. For lightweight work, the initiating session implements directly. |
-| Task Lead | Implement and correct one planned Task as its sole writer in an independent Codex session; own its verification and review loop. |
-| Finding integrator | Challenge each source finding in a fresh read-only Codex session. Compare claims together when they require the same evidence to be weighed jointly. The calling task records the result and decides each disposition. |
+| Design and planning session | For new planned work, the engineer and the initiating Astra session own design, the Task Contract and the Implementation Plan through approval. |
+| Task Lead | For new plans, a separate Astra session coordinates authorized execution, dependencies, integration and Task Acceptance. For lightweight work, the initiating session implements directly. |
+| Work Lead | Implement and correct one planned Work as its sole writer in an independent Codex session; own its verification and review loop. |
+| Finding integrator | Challenge each source finding in a fresh read-only Codex session. Compare claims together when they require the same evidence to be weighed jointly. The calling work records the result and decides each disposition. |
 | Check agents (native leaves) | Execute verification and source review; return evidence without editing source. |
 
-The Feature Lead uses [dispatch-task-leads](../dispatch-task-leads/SKILL.md)
-through `execute-plan` to start or resume independent Herdr Task sessions.
+The Task Lead uses [dispatch-work-leads](../dispatch-work-leads/SKILL.md)
+through `execute-plan` to start or resume independent Herdr Work sessions.
 Within each session, `verify` and `review` use
 [dispatch-check-agents](../dispatch-check-agents/SKILL.md) for their native
-agents. Task Leads start their own check agents; the Feature Lead starts them
-for lightweight, integration-only, and standalone checks. These are separate
-dispatch responsibilities; check agents never become another Task implementer.
+agents. Work Leads start their own check agents; the Task Lead starts them
+for integration and exploration. The initiator owns lightweight and standalone checks. These are separate
+dispatch responsibilities; check agents never become another Work implementer.
+
+## Locate a planned Task
+
+For a project and Task ID resume request, first resolve the approved workflow
+revision and storage. Keep legacy work on its original bundle. For this
+workflow follow [assignment and recovery](references/assignment.md) before
+launch, send, reassignment or progress updates. A board is optional and
+cannot authorize execution. For planned exploration the Task Lead uses
+[exploratory-testing](../exploratory-testing/SKILL.md) after Work acceptance
+and any required integration verification. Lightweight and standalone checks
+stay with the initiator.
 
 ## Classify the request
 
@@ -53,7 +64,7 @@ For every transition retain:
 - the active path and phase;
 - approved scope, non-goals, and the exact alignment source with its approval
   state and currentness;
-- the applicable design authority and the Feature Contract's
+- the applicable design authority and the Task Contract's
   source, approval state, storage form, and currentness;
 - for planned work, the input/alignment resume checkpoint location, shared working-model
   alignment state, requirements-source identities, applicable scope and
@@ -64,7 +75,7 @@ For every transition retain:
   create/revise/reuse coverage, relied-on evidence and limits, any finalization
   Draft snapshot, and discovery re-entry evidence;
 - the Review context and complete active Review policy;
-- for planned work, the Task dependency DAG, PR topology, task workspaces,
+- for planned work, the Work dependency DAG, PR topology, work workspaces,
   accepted and candidate results, stale descendants, and integration-only
   composition;
 - the next automatic action or user-controlled gate;
@@ -79,7 +90,7 @@ Do not load all routes or references at entry.
 
 - **Artifact placement, creation or retirement:** read
   [artifact-storage.md](references/artifact-storage.md) for the canonical Design
-  Doc in `design/`, ignored execution artifacts in `.work/`, existing-path
+  Doc location, ignored execution artifacts in `.task/`, existing-path
   continuity and the approved scope of document generation.
 - **Read-only explanation, diagnosis, or planning:** investigate and report
   within the requested scope. No execution or acceptance reference is needed
@@ -98,14 +109,13 @@ Do not load all routes or references at entry.
 - **Execution or gate recovery:** before entering an authorized implementation,
   correction, dependency-release or acceptance loop, read
   [execution.md](references/execution.md). It owns shared execution constraints,
-  recoverable gaps, Task Accepted consumption and Feature/integration acceptance.
+  recoverable gaps, Work Accepted consumption and Task/integration acceptance.
 - **Evidence decisions:** before preparing verification/review or deciding
   whether an existing result applies, read [evidence.md](references/evidence.md).
   It owns coverage reuse, invalidation and advancing-base comparisons.
-- **Completion or publication:** before finishing a branch, preparing publication
-  or responding to a concern after loop completion, read
-  [completion.md](references/completion.md). A completed loop's concern boundary
-  also applies when following an execution or evidence reference.
+- **Delivery or completion:** read [completion.md](references/completion.md)
+  for publication, supplied PR review or CI results, merge confirmation and
+  reopening a completed Task. Keep unfinished delivery on the same Task.
 - **Reusable discovery:** read [discovery-sharing.md](references/discovery-sharing.md)
   only when costly findings may be reused across independent planned sessions.
 

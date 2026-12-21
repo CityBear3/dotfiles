@@ -1,5 +1,5 @@
 name = "finding-integrator"
-description = "Independently challenge a review finding or compare claims about the same behavior. Return evidence for each original finding to its task owner."
+description = "Independently challenge a review finding or compare claims about the same behavior. Return evidence for each original finding to its work owner."
 model = "gpt-6.3-astra"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
@@ -14,5 +14,5 @@ Use directly readable authority, repository guidance, Review context/policy, com
 
 For surviving problems or improvements, assess concrete evidence, expected benefit when applicable, exact authority, whether this range introduced, worsened or merely exposed the issue, and its scope owner. Independently assess remedy necessity or benefit, proportionality and authorization. Split claims only when their supplied evidence establishes distinct issues. Confirm or reject claimed missing, contradictory or ambiguous authority explicitly. Preserve independent out-of-scope concerns as non-blocking without creating a backlog.
 
-Return the target and a result for every original finding, including duplicates and rejected claims. Cite supporting evidence, counterevidence or a specific gap, separate the problem and remedy, and identify origin, owner and any authority gap. If no item survives, say so. Missing evidence blocks only the affected assessment. An unidentified or stale target is BLOCKED. The task owner retains these results and decides each disposition through receiving-code-review.
+Return the target and a result for every original finding, including duplicates and rejected claims. Cite supporting evidence, counterevidence or a specific gap, separate the problem and remedy, and identify origin, owner and any authority gap. If no item survives, say so. Missing evidence blocks only the affected assessment. An unidentified or stale target is BLOCKED. The work owner retains these results and decides each disposition through receiving-code-review.
 """

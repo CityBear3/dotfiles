@@ -66,16 +66,17 @@ The temporary `checkpoint.md` retains the current input/alignment resume state
 and source references at alignment completion, handoffs and planned interruptions.
 Requirements originals, supplements, and relied-on evidence survive its
 retirement after approval and a preservation check. An exact pre-finalization
-Draft snapshot separately supports that preservation comparison. Feature Contracts
+Draft snapshot separately supports that preservation comparison. Task Contracts
 and Implementation Plans turn the design into authorized execution, followed by
 the autonomous implementation, verification, review, and correction loops.
 See the [planned workflow](skills/agentic-engineering-workflow/references/planned.md)
 for transitions and approvals.
 
-New Design Docs start in `design/YYYY-MM-DD-<feature>.md` and remain the same
+For new Design Docs use the engineer's destination, then an applicable
+project convention such as `design/`, otherwise `.task/design/`. Revise one
 canonical document through Draft, approval and later revisions. Checkpoints,
 contracts, plans, optional search caches and required immutable Draft snapshots
-use the Git-ignored `.work/YYYY-MM-DD-<feature>/` directory. Existing documents
+use the Git-ignored `.task/tasks/<Task-ID>/` directory. Existing documents
 and in-flight paths retain their identities, and requirements originals remain
 at durable sources. There is no copy-to-publish step or automatic generation of
 extra design-and-usage documentation. See the
@@ -188,62 +189,83 @@ Automatic selection uses logical CPU count and physical memory:
 ### Agent hierarchy and inventory
 
 For new planned work the engineer and Astra own design and planning. After
-plan approval and permission to start, a separate Astra Feature Lead coordinates
-Task readiness, dependency release, cross-Task staleness, integration and
-Feature Acceptance in the engineer's visible Herdr workspace. Each new planned Task
+plan approval and permission to start, a separate Astra Task Lead coordinates
+Work readiness, dependency release, cross-Work staleness, integration and
+Task Acceptance in the engineer's visible Herdr workspace. Each new planned Work
 uses an independent Codex root session in its approved Herdr worktree. That
-Task Lead is both sole writer and local implementation/check/correction loop
+Work Lead is both sole writer and local implementation/check/correction loop
 owner; there is no separate implementer.
 
-The Feature Lead uses [dispatch-task-leads](skills/dispatch-task-leads/SKILL.md)
+The Task Lead uses [dispatch-work-leads](skills/dispatch-work-leads/SKILL.md)
 to start or resume those independent Herdr sessions. Within each session,
 `verify` and `review` use
 [dispatch-check-agents](skills/dispatch-check-agents/SKILL.md) for native check
 agents. The shared check dispatcher handles role/model binding, handoffs and
 restart safety; verification and review retain their own decision criteria.
 
-New Task workspaces use their initial pane for the Task Lead after verifying
-the Task worktree and shell readiness. Preparation does not open an editor or
+New Work workspaces use their initial pane for the Work Lead after verifying
+the Work worktree and shell readiness. Preparation does not open an editor or
 create an editor-only pane. Open and rearrange an editor manually when needed,
-coordinating saves with the Task Lead. Dispatch and re-entry use the recorded
-Task Lead pane ID rather than its screen position or current focus.
+coordinating saves with the Work Lead. Dispatch and re-entry use the recorded
+Work Lead pane ID rather than its screen position or current focus.
 
 ~~~text
 Engineer + Astra (design and planning)
   |
   | approved plan + permission to execute
   v
-Feature Lead (Astra, separate visible Herdr tab)
+Task Lead (Astra, separate visible Herdr tab)
   |
-  +-- named Task server --> Task session A / worktree A
+  +-- visible server --> Work session A / worktree A
   |               +-- native verification-runner
   |               +-- native spec, implementation-quality and design-alignment reviews
   |               +-- native risk reviewer for each of the nine perspectives
   |               `-- on-demand independent finding session
   |
-  `-- same Task server ---> Task session B / worktree B
-                  `-- native checks owned by Task Lead B
+  `-- same visible server ---> Work session B / worktree B
+                  `-- native checks owned by Work Lead B
 ~~~
 
-Task workspaces appear only on the named Task server. The Feature Lead monitors
-them and relays blocked questions to the engineer. Design changes go back to the
-original design conversation. See the [Feature Lead handoff](skills/agentic-engineering-workflow/references/feature-lead-handoff.md).
+Use the same visible Herdr server for all Leads. New tabs and workspaces
+preserve focus. If a project view omits a Work, look up the Task ID and Work
+ID in the coordination checkout's `.task/tasks/<Task-ID>/task.json`. From
+any session, name the project and Task ID to resume. The
+[assignment protocol](skills/agentic-engineering-workflow/references/assignment.md)
+uses Python 3 and Git to guard updates. Active owners are joined. A stopped
+coordinator can resume without replaying implementation. Preserve local edits,
+pending questions and original approvals. See the
+[Task Lead handoff](skills/agentic-engineering-workflow/references/task-lead-handoff.md).
+
+After Work acceptance the Task Lead runs required integration verification,
+[agreed exploration](skills/exploratory-testing/SKILL.md) and targeted review
+on one target. Exploration uses one independent tester within the original
+time and trial limits. Incomplete required evidence or suspected violations
+hold acceptance. Implementation Tasks normally reach `completed` once
+acceptance is current and the Task Lead confirms every target PR merged
+into its intended destination with the accepted changes present. The
+engineer normally merges. An explicit alternative delivery agreement takes
+precedence. Permission to open a PR alone does not change the default.
+Resume [delivery](skills/agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+on the same Task for supplied reviews or CI results. Ready dependents can
+start before merge.
+Retain local results and report.md even after cancellation or Work cleanup.
 
 Lightweight work stays in the initiating session and uses independent
-native verification-runner and focused-reviewer gates. Feature integration and
-standalone source reviewers are also native leaves of the Feature session. Every new
+native verification-runner and focused-reviewer gates. Integration and
+standalone checks belong to their respective Task Lead and initiator. Every new
 native leaf has empty inherited history and no descendants.
 
 The default for `codex` is GPT-6.3 Astra with `xhigh` effort in both normal
-and Plan mode. New planned Feature and Task Leads start with explicit model
+and Plan mode. New planned Task and Work Leads start with explicit model
 and effort settings for both modes. The task keeps each independent
 [finding assessment](skills/review/references/finding-session.md) and records its own disposition.
 Previously approved plans retain their recorded model and effort assignments.
 
 | Role | Model / effort | Boundary |
 | --- | --- | --- |
-| Feature Lead (new plans) | GPT-6.3 Astra/xhigh | Separate Herdr session coordinating execution and Feature Acceptance |
-| Task Lead (new plans) | GPT-6.3 Astra/high | Independent Herdr session; sole Task writer |
+| Task Lead (new plans) | GPT-6.3 Astra/xhigh | Separate Herdr session coordinating execution and Task Acceptance |
+| Work Lead (new plans) | GPT-6.3 Astra/high | Independent Herdr session; sole Work writer |
+| exploratory-tester | GPT-6.3 Astra/high | Agreed disposable data only |
 | verification-runner | GPT-6 Luna/low | Declared commands/observations only |
 | focused-reviewer | GPT-6.3 Astra/high | One combined reviewer for all lightweight perspectives |
 | spec-reviewer | GPT-6.3 Astra/high | Planned contract compliance |
@@ -270,12 +292,12 @@ approval. Previously approved plans retain their recorded allocations. An
 unavailable allocation is `BLOCKED`. See the
 [plan-time allocation guidance](skills/create-plan/references/model-allocation.md).
 
-The shared Task root instructions at `skills/execute-task/references/task-lead.md`
+The shared Work root instructions at `skills/execute-work/references/work-lead.md`
 install with that Skill. The launch handoff gives these instructions to each
-independent Task root. Herdr forwards the approved model, both normal/Plan-mode
+independent Work root. Herdr forwards the approved model, both normal/Plan-mode
 effort settings and the exact worktree as explicit Codex arguments.
 
-Every safe `agents/*.toml` source is installer-managed. The seven source
+Every safe `agents/*.toml` source is installer-managed. The eight source
 profiles and their model/sandbox contracts install together with the Skills.
 Retired writer, duplicate quality/test, specialist-risk and duplicate-integrator
 profiles are removed only when previously installer-owned. Unrelated destination
@@ -284,7 +306,7 @@ agents and system Skills remain untouched.
 The tracked configuration retains `agents.max_threads = 6` and
 `agents.max_depth = 2`. Installation still changes only max_threads according
 to the existing tier/override. These limits govern native session trees, not a
-shared Feature-to-independent-Task tree or unlimited aggregate service capacity.
+shared Task-to-independent-Work tree or unlimited aggregate service capacity.
 Runtime-rejected leaves stay pending in order and retry after progress.
 Use bounded event-responsive waits within current tool/responsiveness limits;
 do not busy-poll unchanged state or introduce leases or another scheduler.
@@ -300,8 +322,8 @@ do not trigger verification or review. The owner compares content, relevant
 dependencies, requirements and execution conditions, retaining original reports
 and explicit applicability reasons. Current coverage may combine fresh checks
 with carried evidence. Independent pre-commit or standalone reports can cover
-Task obligations after explicit content, authority, coverage and independence
-mapping; a label change or writer self-check does not supply a Task gate.
+Work obligations after explicit content, authority, coverage and independence
+mapping; a label change or writer self-check does not supply a Work gate.
 
 Normal planned review uses independent spec and implementation-quality reviewers
 in parallel after PASS. New plans assign design alignment and all nine risk
@@ -320,7 +342,7 @@ broad coverage, and missing depth is not an automatic upgrade. Reused evidence
 must actually support the receiving policy's depth without relabeling old reports.
 
 Planned and lightweight writers use the shared
-[implementation quality guidance](skills/execute-task/references/implementation-quality.md)
+[implementation quality guidance](skills/execute-work/references/implementation-quality.md)
 to evaluate meaningful internal choices using language Skills, relevant hints,
 existing code and version-appropriate official documentation. The
 [test contract](skills/test-driven-development/SKILL.md#test-contract) asks who
@@ -334,7 +356,7 @@ project rules and approved scope. Concrete benefits must justify change,
 complexity and verification cost; qualifying Should Improve findings enter normal
 triage and authorized correction. Correction review starts at the changed delta
 without restarting improvement discovery over unaffected code. Source reviews
-can disclose partial bounded coverage; required Task/integration gates still
+can disclose partial bounded coverage; required Work/integration gates still
 need complete coverage. See the [review boundaries](skills/review/references/review-boundaries.md).
 Every independently testable finding gets a fresh read-only Codex session.
 Only claims that need joint comparison, such as duplicate reports of one defect
@@ -342,43 +364,43 @@ or conflicting claims about the same behavior, share a session. Each original
 finding gets its own assessment and task decision. Clean reviews start no finding
 sessions.
 
-A correction retains the Task Lead session and creates H2 with fresh affected
+A correction retains the Work Lead session and creates H2 with fresh affected
 verification and explicitly carried unaffected rows.
 Every source-review perspective inspects the delta from the last reviewed target
 and records its effect or why it has no impact. The original finding owner also
 checks that the correction resolves it. Lightweight review covers all perspectives
 in one assignment. See [correction review](skills/review/SKILL.md#review-the-correction-delta).
 
-Task results carry exact Git/authority and independent gate evidence or direct
+Work results carry exact Git/authority and independent gate evidence or direct
 references. Herdr readiness/lifecycle, terminal output, agent identity and
 conversation are not Acceptance. A wait timeout does not authorize another
-writer. Task Accepted completes the local quality decision. The Feature Lead
-matches that result to its assigned Task, authority, actual target and relied-on
+writer. Work Accepted completes the local quality decision. The Task Lead
+matches that result to its assigned Work, authority, actual target and relied-on
 inputs before releasing dependencies; it does not re-audit local test adequacy,
-raw reports or reviewer judgments. Task-owned gate details remain accessible by
-reference for concrete discrepancies or requested diagnosis. Feature coverage
-maps approved clauses to Accepted Tasks and named integration obligations;
-it does not reassess each Task's test coverage. Only the Feature Lead issues
-Feature Accepted.
+raw reports or reviewer judgments. Work-owned gate details remain accessible by
+reference for concrete discrepancies or requested diagnosis. Task coverage
+maps approved clauses to Accepted Works and named integration obligations;
+it does not reassess each Work's test coverage. Only the Task Lead issues
+Task Accepted.
 
 The optional `search-cache.md` shares costly discoveries worth reusing across
-independent Task Lead sessions. Create it only when that reuse is likely; use a
-Task handoff directly for one-off sharing. It is not a same-session memory log
+independent Work Lead sessions. Create it only when that reuse is likely; use a
+Work handoff directly for one-off sharing. It is not a same-session memory log
 or a record of every search. The planning session owns the cache and transfers
-it to the Feature Lead at handoff. Consumers use
+it to the Task Lead at handoff. Consumers use
 applicable findings and their sources only as navigation, rechecking changed
 sources or assumptions. No empty cache, routine lookup, or miss report is
 required, and cache absence or staleness never blocks progress. If created,
 the ignored file stays with the plan through authorized worktree removal.
 It never replaces current authority, Git, verification, or review evidence.
 TDD and focused writer checks likewise remain distinct from current independent
-Task Acceptance evidence.
+Work Acceptance evidence.
 
 During active approved work, a procedural discrepancy or a phase's `BLOCKED`
 report returns to its owning loop for recovery. The owner resolves discoverable
 inputs, completes handoffs or current evidence, and resumes pending gates under
-the same authority and policy. Independent ready Tasks continue while an
-affected Task is held. Historical procedure gaps are disclosed, but ordinary
+the same authority and policy. Independent ready Works continue while an
+affected Work is held. Historical procedure gaps are disclosed, but ordinary
 TDD instructions or named RED/GREEN plan steps do not make past execution an
 independent Acceptance gate. A current material problem or an explicit original
 history deliverable needs its own evidence. The loop requests engineer input
@@ -388,12 +410,13 @@ checks, independent review, allocations and publication boundaries still hold.
 
 Install the coherent asset revision only with separate owner authorization.
 
-The dispatch Skills now use names that distinguish Task sessions from native
+The dispatch Skills now use names that distinguish Work sessions from native
 check agents:
 
 | Previous name | Current name |
 | --- | --- |
-| `dispatching-parallel-agents` | `dispatch-task-leads` |
+| `execute-task` | `execute-work` |
+| `dispatch-task-leads` | `dispatch-work-leads` |
 | `agent-teams-driven-development` | `dispatch-check-agents` |
 
 Use the current names in explicit Skill invocations and new plans. Installation
@@ -401,9 +424,16 @@ creates the renamed Skill directories and removes the old directories only
 when they were previously installer-owned; no old-name alias is installed.
 Unmanaged skills retain the existing preservation and conflict rules.
 
+Before upgrading, identify every in-flight plan's exact source commit,
+installed inventory, profiles, instructions and configuration. Secure a
+directly readable coherent revision first, for example with a verified local
+Git archive to an empty isolated destination. Keep the original .work paths.
+Use only the matching runtime and role files on resume. Never interpret old
+execute-task as Task coordination. Hold affected work if recovery is unavailable.
+
 Previously approved/in-flight plans are not silently migrated: retain their exact
 prior assets/topology/models, or stop for recovery or explicit migration.
-Do not use a half-updated bundle or change an active Task's coordinator/model.
+Do not use a half-updated bundle or change an active Work's coordinator/model.
 Installing does not update an already-running Codex session; new-session smoke
 testing and live Herdr startup remain separate operator actions.
 

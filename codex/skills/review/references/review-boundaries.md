@@ -55,14 +55,14 @@ declaring an input missing, inspect directly available relevant sources.
 - A source reviewer returns CLEAN or FINDINGS for a meaningfully inspected,
   stable bounded scope, stating complete or partial coverage, unavailable
   surfaces, assumptions and any unfulfilled requested obligation. Missing
-  unrelated tests, a base diff, or Task artifacts does not block a standalone
+  unrelated tests, a base diff, or Work artifacts does not block a standalone
   fileset review merely because those inputs appear in a general role template.
 - Return BLOCKED when the target cannot be identified or remains stale, the
   assigned review cannot be meaningfully performed, or an essential prerequisite
   such as required authority, access or independent allocation is unavailable.
   Identify the affected obligation and exact recovery condition. Preserve
   independently usable observations; do not invent certainty about the gap.
-- A partial leaf CLEAN is never complete Task/integration Acceptance evidence.
+- A partial leaf CLEAN is never complete Work/integration Acceptance evidence.
   The owner holds the affected gate until every required obligation has current
   verification and review coverage. Recover missing inputs or dispatch only
   uncovered/invalidated checks under the existing policy. An authority gap
@@ -71,5 +71,5 @@ declaring an input missing, inspect directly available relevant sources.
 
 For example, an examples-only standalone review can be CLEAN with a disclosed
 absence of test bodies. A required test-quality pass with those same bodies
-unavailable leaves that Task gate held. An unknown or concurrently changed
+unavailable leaves that Work gate held. An unknown or concurrently changed
 target is BLOCKED.

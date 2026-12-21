@@ -1,57 +1,54 @@
 # Engineering artifact storage and ownership
 
-Apply this policy when selecting, creating, revising or retiring workflow
-artifacts. Explicit repository placement rules and approved existing artifact
-identities take precedence over these defaults. Keep existing authoritative
-documents and in-flight paths in place; a new convention does not authorize
-moving, copying or deleting them.
+Preserve existing authorities and approved in-flight paths. For new planned
+work resolve the coordination checkout, stable project and Task ID before
+creating artifacts. Follow the [record protocol](assignment.md).
 
 ## Keep one living Design Doc
 
-For a new Design Doc, use `design/YYYY-MM-DD-<feature>.md` from its first Draft
-through approval and later revisions. Edit that same canonical document in the
-design loop. Do not maintain a living Design Doc under `.work/` and copy it into
-`design/` at approval or implementation completion.
+Revise the existing canonical document in place. For a new document use the
+engineer's explicit destination first. Otherwise inspect project rules and
+examples applicable to this subject. Prefer an applicable `./design/` or
+follow a more specific convention such as `docs/design/`. Avoid directories
+for another team, unrelated tooling or unclear purposes. Without an applicable
+location use `.task/design/` in the coordination checkout. Keep the same source
+from Draft through approval and revision. Record each Task's approved revision.
 
-Keep the document's Draft/approval state and exact approved revision explicit
-in the document or existing handoff evidence. When revising an approved design,
-distinguish the proposed changes from the exact prior approved authority.
-Neither its path, existence nor a status label proves approval. Placement in
-`design/` makes it eligible for version control; it does not authorize staging,
-committing, publication or implementation.
+Only on explicit instruction, move ongoing shared authorship to the chosen
+canonical location, update references and preserve each approved version.
+For temporary sharing use a revision-labelled snapshot and leave the original
+in place. Location never grants permission to stage, publish or change tracking.
 
-Existing checkpoints and handoffs reference the canonical Design Doc's path,
-revision and state rather than duplicate its contents. When the preservation
-check needs a pre-finalization Draft snapshot, keep an immutable copy under the
-feature's `.work/` directory, labelled with its source path and exact revision
-or content fingerprint. It is comparison evidence, never a second editable
-design or approval source. Retire it only under the existing preservation rules.
+## Protect local state
 
-## Keep workspace-only execution artifacts under .work
+Before the first save, inspect `git ls-files -- .task`, filesystem ownership,
+all linked checkouts and effective `git check-ignore -v -- .task/`. Refuse
+tracked, linked, unrelated or ambiguous existing assets. For a new namespace
+ensure an effective anchored `/.task/` exclusion under project policy. When
+authorized use Git's local info/exclude, preserving existing entries and
+checking its actual path and the impact on linked checkouts first. Never hide
+unrelated files. If unsafe, hold the write. The first helper save creates
+the private namespace and owner.json. Use the same root thereafter. Check
+containment, exclusion and ownership before every artifact write, including
+snapshots and reports. Never follow links or overwrite another owner's files.
 
-Use `.work/YYYY-MM-DD-<feature>/` for the resume checkpoint, Feature Contract,
-Implementation Plan, optional search cache and required temporary snapshots.
-Ensure `/.work/` is ignored before writing workspace-only artifacts, using the
-repository's exclusion policy. Do not force-add, stage or commit these files
-unless the user explicitly chooses archival. Do not create empty placeholders,
-extra indexes or optional artifacts merely to populate the directory.
+Keep `contract.md`, `plan.md`, task.json, any checkpoint, required immutable
+Draft snapshots, optional search cache, check results, decisions and report.md
+under `.task/tasks/<Task-ID>/`. Keep requirements originals and relied-on
+sources durable. Avoid placeholders, duplicate indexes, secret values and
+terminal transcripts. Preserve records there on completion or cancellation,
+even after Work cleanup. Never automatically archive, move, delete or stage
+them. Keep legacy .work paths intact. This policy grants no additional public
+documentation or other deliverables.
 
-Keep the existing approval, authority, sole-writer and retention rules for each
-artifact. Ignoring a file does not make it disposable: contracts and plans stay
-available through their existing worktree lifecycle. Requirements originals,
-agreed supplements and relied-on evidence that must survive cleanup remain at
-durable, referenced sources; `.work/` must not be their only surviving location.
-Retain the project's established requirements location instead of relocating
-originals to fit this layout.
+## Work evidence
 
-## Bound document generation by the approved work
-
-Keep architectural explanation and decision rationale in the canonical Design
-Doc, with references to its inputs. Creating or completing a design, Task,
-review or branch does not authorize an additional architecture overview,
-design-and-usage guide, README, runbook or other public documentation.
-
-Create or expand user-facing documentation only when the request, approved
-scope or explicit repository rules require it. Update the appropriate existing
-document where possible. This does not prohibit required code documentation,
-authorized requirements sources or the workflow artifacts defined above.
+Reserve `.task/tasks/<Task-ID>/` exclusively for the coordination checkout.
+Even an empty directory at that path in another linked checkout holds all
+updates for that Task. Keep Work-local evidence in a separate authorized,
+ignored location such as `.task/evidence/<Task-ID>/<Work-ID>/` in the Work
+checkout, applying the same containment and ownership checks. Return the
+absolute path, target revision and evidence fingerprint to the Task Lead.
+The Task Lead preserves the required results beside the coordination record
+before any separately authorized cleanup. Do not relocate existing assets
+automatically.

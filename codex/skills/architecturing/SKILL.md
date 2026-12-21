@@ -1,6 +1,6 @@
 ---
 name: architecturing
-description: Explore architecture and coauthor the Draft Design Doc after the shared working model is aligned. Finalize Design Doc approval, then derive the Feature Contract.
+description: Explore architecture and coauthor the Draft Design Doc after the shared working model is aligned. Finalize Design Doc approval, then derive the Task Contract.
 ---
 
 # Architecturing
@@ -31,9 +31,9 @@ authority while developing the changed slice. A user-authored Draft can be the
 editing starting point, but does not establish alignment or approve its proposals.
 
 Apply the [artifact storage policy](../agentic-engineering-workflow/references/artifact-storage.md).
-Start a new Design Doc directly in `design/YYYY-MM-DD-<feature>.md` and edit that
+Start a new Design Doc at the selected canonical location and edit that
 same canonical document from Draft through approval and later revisions.
-Preserve an existing authoritative path for revision or reuse. `.work/` holds
+Preserve an existing authoritative path for revision or reuse. Each Task directory holds
 references and required immutable snapshots, not a second editable Design Doc.
 
 After `Model Aligned`, create or revise a working Draft even while architecture
@@ -45,7 +45,7 @@ that emerge in exploration. Explore proposals in the design loop, then consolida
 organized findings in the document. Mark it as Draft and distinguish unresolved
 questions from individually settled choices. The coordinator identifies the
 target; add no whether-to-document approval. Drafting and scoped discovery do not authorize production
-implementation, staging, publication, or a Feature Contract.
+implementation, staging, publication, or a Task Contract.
 
 ## Explore, validate, and write together
 
@@ -345,7 +345,7 @@ approval and successful preservation checking. If coverage is missing, retain
 the sources and report the gap; do not silently fill a new material decision.
 If repairing a preservation gap changes the final text, present the repaired
 exact version for the existing whole-document approval before completing
-transfer or deriving the Feature Contract. Do not repeat settled design choices
+transfer or deriving the Task Contract. Do not repeat settled design choices
 or introduce another kind of approval.
 Requirements originals, agreed supplements, and relied-on experiment evidence
 must remain available. An unchanged exact approved document needs no repeated
@@ -357,13 +357,13 @@ readiness result, exact approval state, preservation-check result, temporary
 checkpoint/snapshot lifecycle, and any affected re-entry. This skill does not enter
 implementation planning.
 
-## Derive the Feature Contract after approval
+## Derive the Task Contract after approval
 
 Only after the coordinator confirms approval of the exact Design Doc and, for a
 new or revised document, a successful authority-transfer check, derive a
-separate Feature Contract for the current feature. Use the approved document as
+separate Task Contract for the current Task. Use the approved document as
 the durable design source and repository evidence for its current application.
-The Feature Contract must state:
+The Task Contract must state:
 
 - context and goal;
 - scope and non-goals;
@@ -380,15 +380,15 @@ performance, migration, or rollback. Place interface detail at the earliest
 layer where an independent consumer or implementation task depends on it; do not
 promote private helper structure into the contract.
 
-If a complete Feature Contract cannot be derived without changing or adding a
+If a complete Task Contract cannot be derived without changing or adding a
 material architecture, responsibility, public contract, schema, error model,
 scope, or trade-off, return the gap to the coordinator so the Design Doc or
 design discussion can be reopened. Do not silently supplement an approved Design
 Doc during contract drafting.
 
-Return the complete Feature Contract for separate user approval and
+Return the complete Task Contract for separate user approval and
 workspace-only storage at
-`.work/YYYY-MM-DD-<feature>/feature-contract.md`. Keep it ignored and do not
+`.task/tasks/<Task-ID>/contract.md`. Keep it ignored and do not
 force-add, stage, or commit it unless the user explicitly chooses archival.
 Design Doc approval does not approve this artifact, and this skill does not
 enter planning.

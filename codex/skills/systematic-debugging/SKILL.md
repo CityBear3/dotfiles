@@ -43,7 +43,7 @@ supported hypotheses, and remaining uncertainty. A confirmed root cause identifi
 - evidence that rules out leading alternatives.
 
 For a diagnosis-only request, return the findings to the user. When a correction
-is already authorized, return the diagnosis to the existing `execute-task` or
+is already authorized, return the diagnosis to the existing `execute-work` or
 `execute-lightweight-task` loop and continue within that authority without a new
 approval merely for completing diagnosis. That loop owns the permanent change,
 applicable development discipline, verification, review, and acceptance.

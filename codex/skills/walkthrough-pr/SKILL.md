@@ -146,4 +146,4 @@ Completion means the engineer can explain the overall change and judge its
 important guarantees using concrete evidence while knowing the limits of that
 evidence. Do not infer comprehension merely from finishing the explanation.
 The engineer decides whether that understanding is sufficient to accept the PR;
-completing the walkthrough is not approval, verification PASS, or Task Acceptance.
+completing the walkthrough is not approval, verification PASS, or Work Acceptance.
