@@ -51,7 +51,11 @@ affected descendants stale through both topologies; a new head alone does not.
 Return `Escalate` to the owning approval gate. Any
 resulting push, restack, retarget, or PR update remains separately authorized.
 
-After Task Accepted, pass the complete topology and task evidence to
+After lightweight Task Accepted, pass the exact Work and its current
+evidence to `finish-branch` Lightweight mode. No planned topology, plan
+artifacts or assignment record is required.
+
+After planned Task Accepted, pass the complete topology and task evidence to
 `finish-branch` task mode. Apply [artifact storage](artifact-storage.md).
 Keep the canonical Design Doc in place; completion adds no publication copy or
 new design-and-usage document. Keep ignored plan artifacts and any existing
@@ -62,7 +66,7 @@ or its records through ordinary completion.
 
 ## Reconcile delivery
 
-Follow [the record protocol](assignment.md). Keep accepted / delivery as a
+For planned Tasks follow [the record protocol](assignment.md). Keep accepted / delivery as a
 resume candidate. Save authorized destination, exact revision and intent
 before acting. After interruption query actual destination state and compare
 the operation, refs and result before proceeding. Record confirmed success
@@ -70,7 +74,7 @@ once. Retry only proven non-delivery under current authority. Hold ambiguous
 effects. Mark completed only after the full agreed handoff is confirmed.
 A single Work publication cannot complete the Task by itself.
 
-On completion or cancellation use [session teardown](../../session-teardown/SKILL.md).
+On planned completion or cancellation use [session teardown](../../session-teardown/SKILL.md).
 Keep the contracts, plan, evidence and report.md in place. Summarize the result
 and revision, applicable design, delegated scope and reasons, acceptance basis,
 key review and exploration findings and responses, gaps, live owners, actual

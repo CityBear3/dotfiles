@@ -13,8 +13,13 @@ For an approved or in-flight plan, follow its
 Keep its existing Task Lead session available. New defaults do not apply.
 
 For new work, start design and planning on GPT-6.3 Astra with `xhigh` effort
-in both normal and Plan mode. Before plan approval, resume in the original
-Astra conversation. Verify the effective settings at entry and resume.
+in both normal and Plan mode. Prefer the original Astra conversation on
+resume. If unavailable, recover the design and planning session with the
+engineer from the canonical documents and Task record. Verify attribution,
+authority, open questions, approved revisions and remaining gates. Hold any
+decision that cannot be reconstructed. Keep the same allocation and require
+affected approvals and execution permission again after material changes.
+Verify the effective settings at entry and resume.
 Installation alone does not update a running session. On a mismatch, have the
 engineer select the required settings in that conversation. Verify both modes
 and [recheck the task context](#coordinate-handoffs-and-re-entry) before continuing.

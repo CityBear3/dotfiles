@@ -40,3 +40,15 @@ terminal transcripts. Preserve records there on completion or cancellation,
 even after Work cleanup. Never automatically archive, move, delete or stage
 them. Keep legacy .work paths intact. This policy grants no additional public
 documentation or other deliverables.
+
+## Work evidence
+
+Reserve `.task/tasks/<Task-ID>/` exclusively for the coordination checkout.
+Even an empty directory at that path in another linked checkout holds all
+updates for that Task. Keep Work-local evidence in a separate authorized,
+ignored location such as `.task/evidence/<Task-ID>/<Work-ID>/` in the Work
+checkout, applying the same containment and ownership checks. Return the
+absolute path, target revision and evidence fingerprint to the Task Lead.
+The Task Lead preserves the required results beside the coordination record
+before any separately authorized cleanup. Do not relocate existing assets
+automatically.

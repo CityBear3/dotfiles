@@ -39,7 +39,11 @@ receipt and pre-assignment progress. After Task receipt the actor for all
 saves and Work operations is the Task Lead's **own original request ID**.
 Keep request IDs unique across the Task. They correlate calls, not credentials.
 
-- Exit 0 returns the updated record and version. Only the winner may take
+- Exit 0 returns the updated record and version. For routine progress saves
+  when only the new version is needed, append `--version-only` to the
+  `save` command above. This returns just `{"version":1}` on that first
+  success. Conflicts still return the entire current record.
+  Only the winner may take
   the corresponding next action. Re-read before acting after an interruption.
 - Exit 3 returns the current record on conflict. Do not launch or send.
   Reconcile the winner, authority and changes. For unrelated concurrent
@@ -56,14 +60,26 @@ the Task Lead owns it. Use `save` with just changed fields. Never directly
 rewrite task.json. For an assigned Work include its current acknowledged
 `request` in the body, taken from the report, and pass the Work ID as the
 last argument. Reject stale reports even when a newer version is available.
-Before assignment a Work can be recorded without a request. Each Work Lead
-keeps local evidence and returns its ID, request, target, result, references,
-gaps and open questions. It does not write a coordination copy.
+Before assignment a Work can be recorded without a request.
+
+Between claim and ack only the assigning side (`start` for the Task or
+the acknowledged Task Lead for a Work) may save a hold or explicit
+cancellation. Include the pending request ID even for the Task, e.g.
+`{"request":"r17","status":"blocked","reason":"reply unavailable","next":"check terminal"}`.
+Use waiting, blocked or cancelled, with reason, next and optional questions.
+Preserve phase and route. A hold grants no permission to act or replay.
+Recheck the latest version, ownership and reason before continuing. After
+a matched ack the new owner reports current progress. Never dispatch or
+acknowledge cancelled work.
+
+Each Work Lead keeps [local evidence](artifact-storage.md#work-evidence)
+and returns its ID, request, target, result, references, gaps and open
+questions. It does not write a coordination copy.
 
 Keep the following entries current at handoffs, phase changes, interruptions
 and decisions. Use compact printable strings (up to 1024 characters) or
-references to versioned local evidence beside the record, under `works/<ID>/`
-for Work details. Prepare only safe summaries and references. Never pass
+references to versioned local evidence. Only the coordinator stores Work
+details under `works/<ID>/` beside the record. Prepare only safe summaries and references. Never pass
 secrets, transcript dumps or arbitrary output to the helper.
 
 | Entry | Required information when applicable |
@@ -95,6 +111,12 @@ Check the branch, starting and reviewed bases, HEAD, commits, index, worktree,
 untracked inputs, diff ownership and all old checks. Verify the actual
 allocation and role. A reused pane, missing listing, idle, done or timeout
 alone proves neither identity, stop, receipt nor acceptance.
+
+After an independent finding session, Herdr's `agent_session` may still
+identify the evaluation child. Continue with the recorded parent only if
+the child ID and its exit are confirmed and the parent's actual thread,
+request, foreground process, terminal and all route and Git checks match.
+Limit process inspection to the relevant pane and PIDs. Hold on ambiguity.
 
 - Join a live matching coordinator. Return its route without relaunch.
 - If only coordination stopped, restore that role and retain active writers
@@ -135,7 +157,10 @@ alone proves neither identity, stop, receipt nor acceptance.
    The assigning side or validated recovery owner records receipt. After Task
    receipt the design side can leave. No lock spans Herdr or a response wait.
 4. With a pending claim and a proven stopped **pre-send** attempt, reconcile
-   any existing shell or root and compete through the same send operation.
+   the actual destination. For an empty shell, compete for a fresh claim
+   with a new request ID. Only its winner may start the root. For an
+   already running, matching, ready root, compete through send on the
+   existing claim. Only its winner may prompt.
    Once `sending` is present, assume possible delivery until positively
    reconciled. Recover a matching receipt, or hold. Only proven non-delivery
    and stopped attempts allow a fresh claim. A timeout or unreadable reply

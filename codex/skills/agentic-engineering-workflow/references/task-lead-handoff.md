@@ -54,8 +54,10 @@ approval settings.
 The Task Lead pauses the affected Works and their dependents and presents
 the engineer with the evidence, affected authority and decision needed. Use the
 original design conversation for the decision when available. Otherwise
-reconstruct the question from the record with the engineer. If direct delivery is unavailable,
-give the engineer that same handoff to carry to the recorded conversation.
+[recover the design session](planned.md#use-approval-gates-on-the-planned-path)
+with the engineer from the canonical documents and Task record. If direct
+delivery is unavailable, give the engineer the handoff for that original or
+recovered session.
 The engineer and the design session revise the affected authority there.
 Return its exact revisions, approvals and execution authorization to the recorded
 Task Lead session. The Task Lead rechecks stale results and dependencies

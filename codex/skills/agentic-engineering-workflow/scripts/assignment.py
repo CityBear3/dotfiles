@@ -24,17 +24,21 @@ def require(condition):
 
 def change(record, args, body):
     coordinator = record.get("lead", {})
-    if args.work or args.operation == "save":
-        if coordinator:
-            if "thread" not in coordinator or args.actor != coordinator["request"]:
-                return False
-        elif args.actor != "start" or args.operation != "save":
+    if args.work:
+        if "thread" not in coordinator or args.actor != coordinator["request"]:
+            return False
+    elif args.operation == "save":
+        owner = coordinator["request"] if "thread" in coordinator else "start"
+        if args.actor != owner:
             return False
     else:
         require(args.actor == "start")
 
     target = record if not args.work else record["works"].get(args.work, {})
     lead = target.get("lead", {})
+    if "cancelled" in (record.get("status"), target.get("status")):
+        if args.operation != "save" or body.get("status", "cancelled") != "cancelled":
+            return False
     if args.operation == "claim":
         require(body.keys() == ROUTE and body["request"] != "start")
         if body["request"] in record["requests"]:
@@ -53,9 +57,15 @@ def change(record, args, body):
             return False
         target["lead"] = body
     else:
-        if args.work:
-            if body.pop("request", None) != lead.get("request") or (lead and "thread" not in lead):
+        if lead and "thread" not in lead:
+            # Only the assigning side can record a hold. Delivery stays unresolved.
+            if body.pop("request", None) != lead["request"]:
                 return False
+            if body.get("status") not in ("waiting", "blocked", "cancelled"):
+                return False
+            require({"reason", "next"} <= body.keys() <= {"status", "reason", "next", "questions"})
+        elif args.work and body.pop("request", None) != lead.get("request"):
+            return False
         require(body and body.keys() <= PROGRESS)
         target.update(body)
     if args.work:
@@ -83,7 +93,14 @@ def check_location(root, task):
         if item.startswith(b"worktree "):
             other = Path(os.fsdecode(item[9:]))
             if other != root:
-                require(not os.path.lexists(other / ".task/tasks" / task))
+                require(other.resolve(strict=True) == other)
+                with directory(other) as checkout:
+                    try:
+                        with directory(".task", checkout) as local, directory("tasks", local) as tasks:
+                            os.stat(task, dir_fd=tasks, follow_symlinks=False)
+                    except FileNotFoundError:
+                        continue
+                    raise ValueError("duplicate Task directory")
 
 
 @contextmanager
@@ -135,7 +152,8 @@ def validate(record, args, common):
     require(isinstance(record["works"], dict) and isinstance(record["requests"], list))
     for request in record["requests"]:
         identifier(request)
-    require(len(set(record["requests"])) == len(record["requests"]))
+    requests = set(record["requests"])
+    require(len(requests) == len(record["requests"]))
     for work in record["works"]:
         identifier(work)
     for entry in [record, *record["works"].values()]:
@@ -144,7 +162,7 @@ def validate(record, args, common):
         lead = entry.get("lead")
         if "lead" in entry:
             require(lead.keys() in (ROUTE, ROUTE | {"thread"}, ROUTE | {"sending"}))
-            require(lead.get("sending", True) is True and lead["request"] in record["requests"])
+            require(lead.get("sending", True) is True and lead["request"] in requests)
             require(os.path.isabs(lead["cwd"]) and os.path.isabs(lead["socket"]))
         for field in (entry.keys() & PROGRESS) | (set(lead or {}) - {"sending"}):
             value = entry[field] if field in PROGRESS else lead[field]
@@ -214,13 +232,15 @@ def main():
     parser.add_argument("version", type=int)
     parser.add_argument("actor")
     parser.add_argument("work", nargs="?")
+    parser.add_argument("--version-only", action="store_true", help="short output on successful save")
     args = parser.parse_args()
     try:
+        require(not args.version_only or args.operation == "save")
         code, record = update(args, json.load(sys.stdin, object_pairs_hook=unique))
     except (ValueError, OSError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
         print("Blocked: check project, exclusion, assignment input and record integrity.", file=sys.stderr)
         return 2
-    print(json.dumps(record))
+    print(json.dumps({"version": record["version"]} if args.version_only and code == 0 else record))
     return code
 
 

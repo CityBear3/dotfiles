@@ -70,7 +70,8 @@ Check the recorded pending request against your actual route and handoff.
 Reply promptly with request, Task/Work IDs, approval revision, workspace and
 Codex thread. Verify the sender's ack in the coordination record before edits.
 Report progress, questions, Git attribution and result references with that
-request to the Task Lead. Keep evidence in authorized local storage. Never
+request to the Task Lead. Keep [Work evidence](../agentic-engineering-workflow/references/artifact-storage.md#work-evidence)
+outside the coordination namespace. Never
 write the coordination record or launch exploration.
 
 Before edits confirm effective model and both normal/Plan-mode effort against

@@ -51,7 +51,9 @@ handoff and the returned evidence to the file paths and content fingerprints.
 
 The work owner saves the returned assessment outside the thread in its existing
 durable work record. If no such record exists, use a work-scoped report in
-authorized ignored local storage. Return Work references to the Task Lead
+authorized ignored local storage. For planned Work follow the separate
+[Work evidence location](../../agentic-engineering-workflow/references/artifact-storage.md#work-evidence).
+Return Work references to the Task Lead
 for retention before workspace cleanup. Never duplicate task.json.
 Keep earlier assessments when appending a new target or decision.
 Bind each result to the target, original finding and source. Record support,

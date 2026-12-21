@@ -85,7 +85,8 @@ in the Task session. Recheck that the same Work and dialog are waiting,
 then relay the engineer's answer using
 `herdr agent send-keys <agent> <keys...>` for that
 dialog. Confirm the Work continued. A blocked dialog rejects `agent prompt`.
-Return design decisions through the original planning conversation.
+Return design decisions through the Task Lead to the original or
+[recovered planning session](../agentic-engineering-workflow/references/task-lead-handoff.md#return-a-design-decision).
 
 Use Herdr's bounded, event-responsive wait/read facilities within the active
 tool and responsiveness limits. Avoid repeated unchanged polling. A lifecycle
