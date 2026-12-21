@@ -9,6 +9,10 @@ Perform best-effort cleanup without changing completed repository work.
 
 ## Inspect
 
+Ending a turn while awaiting review, CI or merge confirmation leaves the
+Task resumable. Apply [delivery reconciliation](../agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+before treating it as complete.
+
 At completion or cancellation the Task Lead stops new assignments. Use
 [the recorded assignment](../agentic-engineering-workflow/references/assignment.md)
 and the same visible server. Each Lead reconciles its own checks and process

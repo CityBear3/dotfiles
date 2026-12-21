@@ -94,7 +94,7 @@ secrets, transcript dumps or arbitrary output to the helper.
 | questions, reason, next | Unanswered choices, affected scope, blocker or wait condition and next action |
 | evidence | Check identities and activity, results, acceptance, corrections, integration tree and remaining obligations |
 | exploration | Deadline from first dispatch, attempts delegated, consumed and left, tester, report and stop |
-| delivery | Authorized operation and destination, intent before action, observed result, remaining steps and report.md |
+| delivery | Agreed completion condition, PR and base per Work, accepted and published revisions, authorized intent, feedback decisions, merge and destination evidence, remaining steps and report.md |
 
 Use pending for missing prerequisites, ready when assignable, in_progress
 while advancing, waiting for a known event, blocked for unsafe continuation,
@@ -133,9 +133,11 @@ Limit process inspection to the relevant pane and PIDs. Hold on ambiguity.
   or start over. Reconstruct pending decisions from the canonical records if
   the original conversation is unavailable. Reconfirm affected approvals and
   execution permission when decisions change.
-- For accepted resume only delivery after checking currentness. Exclude only
-  completed and cancelled from normal resume. Inspect history only for an
-  explicit purpose. A past approval or result grants no new Task authority.
+- Resume accepted or waiting delivery by [reconciling each PR](completion.md#reconcile-delivery)
+  against current acceptance. Route supplied review or CI results through
+  [the same Task](completion.md#handle-delivery-feedback). Exclude completed
+  and cancelled Tasks from normal resume. Inspect history only for an explicit
+  purpose. A past approval or result grants no new Task authority.
 
 ## Commit intent before launch and send
 

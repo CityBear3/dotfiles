@@ -45,8 +45,10 @@ Fix Task ID, coordination root, visible Herdr server and return route.
 Keep all Leads visible there, each Work in a separate workspace and checkout.
 Specify the applicable workflow revision, including profiles and global
 guidance. Record the [assignment protocol](../agentic-engineering-workflow/references/assignment.md)
-and exact Work role file. Define any agreed delivery separately from technical
-acceptance and its operation-specific authority.
+and exact Work role file. List target PRs and intended destinations. Record
+the [delivery condition](../agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+separately from technical acceptance and operation-specific authority.
+Default to all merges confirmed unless the engineer explicitly agrees otherwise.
 
 Decide explicitly whether user observations should guide subsequent actions.
 If so, include the full [exploration agreement](../exploratory-testing/SKILL.md)

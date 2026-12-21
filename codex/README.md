@@ -240,7 +240,14 @@ After Work acceptance the Task Lead runs required integration verification,
 [agreed exploration](skills/exploratory-testing/SKILL.md) and targeted review
 on one target. Exploration uses one independent tester within the original
 time and trial limits. Incomplete required evidence or suspected violations
-hold acceptance. Confirm delivery before changing accepted to completed.
+hold acceptance. Implementation Tasks normally reach `completed` once
+acceptance is current and the Task Lead confirms every target PR merged
+into its intended destination with the accepted changes present. The
+engineer normally merges. An explicit alternative delivery agreement takes
+precedence. Permission to open a PR alone does not change the default.
+Resume [delivery](skills/agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+on the same Task for supplied reviews or CI results. Ready dependents can
+start before merge.
 Retain local results and report.md even after cancellation or Work cleanup.
 
 Lightweight work stays in the initiating session and uses independent

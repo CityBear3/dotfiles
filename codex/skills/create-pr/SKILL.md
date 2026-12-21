@@ -132,4 +132,6 @@ Do not push a missing remote branch, create follow-up issues, add reviewers, or 
 Return the PR URL, base and head, stack parent when applicable, and the
 verification and review evidence included in the description. PR creation does
 not remove Task Contract or Implementation Plan artifacts, remove their
-worktree, or grant merge authority.
+worktree, or grant merge authority. Return the result to the coordinator
+for [delivery reconciliation](../agentic-engineering-workflow/references/completion.md#reconcile-delivery).
+Only an explicit agreement can make PR creation the delivery endpoint.

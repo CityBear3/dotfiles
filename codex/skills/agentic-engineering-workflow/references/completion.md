@@ -2,6 +2,11 @@
 
 ## Handle publication and completion boundaries
 
+For review or CI results received while a Task is still open, use
+[delivery feedback](#handle-delivery-feedback). Publication alone does
+not close the Task. The discussion rule below covers reopening a completed
+Task and concerns discovered during publication preflight.
+
 Once the relevant execution loop is complete, the Task Lead directly makes
 a bounded read-only check of changes since the accepted target, using retained
 context and evidence. Inspect only the delta and the assumptions or behavior it
@@ -40,17 +45,6 @@ evidence to `finish-branch` work mode. Publication is optional for dependency
 release, remains an external-write gate, and never retires Task Contract or
 Implementation Plan artifacts.
 
-When human feedback arrives for a published Work PR, re-resolve that exact
-branch, planned base, head, range, and contract authority. Apply the completion
-discussion boundary above before routing the anchored feedback to triage or a
-correction loop. Once the response and execution are authorized, use
-`receiving-code-review` where applicable, preserve an accepted result for a
-verified `Push back`, and route an authorized `Fix` through the owning Work
-Contract and correction loop. Changed consumed inputs or requirements make
-affected descendants stale through both topologies; a new head alone does not.
-Return `Escalate` to the owning approval gate. Any
-resulting push, restack, retarget, or PR update remains separately authorized.
-
 After lightweight Task Accepted, pass the exact Work and its current
 evidence to `finish-branch` Lightweight mode. No planned topology, plan
 artifacts or assignment record is required.
@@ -66,13 +60,56 @@ or its records through ordinary completion.
 
 ## Reconcile delivery
 
-For planned Tasks follow [the record protocol](assignment.md). Keep accepted / delivery as a
-resume candidate. Save authorized destination, exact revision and intent
-before acting. After interruption query actual destination state and compare
-the operation, refs and result before proceeding. Record confirmed success
-once. Retry only proven non-delivery under current authority. Hold ambiguous
-effects. Mark completed only after the full agreed handoff is confirmed.
-A single Work publication cannot complete the Task by itself.
+For implementation Tasks the Task Lead marks `completed` only with current
+technical acceptance and confirmation that **every target PR** merged into
+its planned destination with the accepted changes present. A partial merge,
+closure without merge or an unconfirmed result leaves delivery open. Required
+post-merge evidence, such as a measurement, still counts toward acceptance.
+An explicit agreement with the engineer replaces only the delivery
+condition. For example, if delivery ends at PR creation, confirm creation of
+all target PRs and current acceptance. Permission to create PRs alone does
+not establish that agreement.
+
+The engineer normally merges. Require specific authority for each external
+action, including push, PR creation or update, review reply and merge.
+For planned Tasks use [the record protocol](assignment.md). Record each
+Work's PR, intended base, accepted and published revisions, feedback decisions,
+merge status and evidence. Save intent before acting. On resume compare the
+actual PRs, branches and destination contents to the accepted changes.
+Record confirmed effects once. Retry only proven non-delivery within authority.
+Hold uncertain operations.
+
+Keep `accepted / delivery` while only publication or merge confirmation
+remains, including after corrections. Use `waiting / delivery` when a review
+answer or CI result is needed for the next decision. Preserve applicable
+evidence, outstanding PRs, next action and resume condition. End the turn
+when only external events remain. Do not monitor or poll. Release ready
+dependents on current Work acceptance without waiting for publication or merge.
+
+## Handle delivery feedback
+
+When a review or CI result arrives before Task completion, the Task Lead matches
+the Work, PR, planned base, reported revision, current head and diff. Check applicability
+and authority, then record the decision on the same Task, Work and PR.
+Apply this even to a Work published before Task acceptance. Preserve unrelated
+progress and use `receiving-code-review` for review findings.
+
+- **Fix** within scope. Hold affected acceptance, return to
+  `in_progress / execution` and resume the owning Work Lead through
+  [planned correction](../../execute-plan/SKILL.md#re-enter-for-a-planned-correction).
+  After affected verification, delta review and Work reacceptance, check
+  descendants and integration across both topologies. Refresh affected
+  obligations before restoring Task acceptance. Push the correction to the
+  same PR only when authorized.
+- **Push back** with evidence. Record why the finding does not apply or
+  warrants no change and which acceptance results remain current.
+- **Escalate** design, scope or authority gaps to the engineer with affected
+  work and resume conditions. Hold only the affected actions.
+
+For lightweight work the initiator handles both sides in the existing
+lightweight loop without adding planned records or Leads.
+
+## Close the Task
 
 On planned completion or cancellation use [session teardown](../../session-teardown/SKILL.md).
 Keep the contracts, plan, evidence and report.md in place. Summarize the result

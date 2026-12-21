@@ -113,10 +113,9 @@ Do not load all routes or references at entry.
 - **Evidence decisions:** before preparing verification/review or deciding
   whether an existing result applies, read [evidence.md](references/evidence.md).
   It owns coverage reuse, invalidation and advancing-base comparisons.
-- **Completion or publication:** before finishing a branch, preparing publication
-  or responding to a concern after loop completion, read
-  [completion.md](references/completion.md). A completed loop's concern boundary
-  also applies when following an execution or evidence reference.
+- **Delivery or completion:** read [completion.md](references/completion.md)
+  for publication, supplied PR review or CI results, merge confirmation and
+  reopening a completed Task. Keep unfinished delivery on the same Task.
 - **Reusable discovery:** read [discovery-sharing.md](references/discovery-sharing.md)
   only when costly findings may be reused across independent planned sessions.
 

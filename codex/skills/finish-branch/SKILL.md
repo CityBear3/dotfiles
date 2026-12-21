@@ -221,9 +221,10 @@ continue landing descendants.
 
 ## Execute the selected choice
 
-For planned delivery apply [delivery reconciliation](../agentic-engineering-workflow/references/completion.md#reconcile-delivery)
-before any external action and on resume. Preserve the coordination record,
-including active and closed Task evidence. Carry out only authorized steps.
+Outside legacy mode apply [delivery reconciliation](../agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+before external action, on resume and after each result. The engineer normally
+merges. Report each PR's actual destination and whether the accepted changes
+landed. Preserve planned records and carry out only authorized steps.
 
 - For publication or push, write only the exact authorized remote and ref;
   never infer force push or retargeting.

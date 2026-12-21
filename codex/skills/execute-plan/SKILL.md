@@ -194,9 +194,9 @@ Work sessions or new review rules onto legacy authority.
 
 ## Propagate stale results
 
-These rules govern active approved execution. For a concern found after the
-loop has completed and control has moved to completion/publication, return to
-the coordinator's engineer discussion boundary before reopening a Work.
+Apply these rules during active execution and authorized delivery corrections.
+For publication preflight concerns or a completed Task, follow the
+[discussion boundary](../agentic-engineering-workflow/references/completion.md#handle-publication-and-completion-boundaries).
 
 Before every scheduling wave and task aggregation, re-resolve the Work DAG,
 PR topology, contract authorities, shared interfaces, work branches, bases,
@@ -276,9 +276,10 @@ do not add it to accepted results, task coverage, or dependency release until
 
 ## Re-enter for a planned correction
 
-For completed-work feedback, require the coordinator's established shared
-problem understanding and engineer-agreed response and execution authority.
-An old implementation or publication approval alone does not reopen the loop.
+For a published PR on an unfinished Task, apply
+[delivery feedback](../agentic-engineering-workflow/references/completion.md#handle-delivery-feedback)
+and continue an authorized Fix here. Reopening a completed Task requires
+shared problem understanding and an engineer-agreed response and authority.
 
 Treat an authorized correction as work on its owning Work PR. Preserve every
 other work's exact result and the original implementation base. For new-format
@@ -398,4 +399,6 @@ targeted integration review in that order where required. Return to integration
 phase for review. If no integration checks are required still perform agreed
 exploration. Route corrections from either gate through the existing Work
 loop above. Record accepted / delivery only after the complete Task decision.
+Then [reconcile delivery](../agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+on entry and resume. Keep the Task resumable until its delivery condition holds.
 On a stop return the exact gap to the coordinator. Do not publish, merge, or choose branch disposition.

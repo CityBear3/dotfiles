@@ -29,7 +29,9 @@ new source-review pass during triage.
 
 ## Coordinator-managed entry
 
-For completed-work feedback, first require the coordinator's shared problem
+For a published PR on an unfinished Task, return the assessment to the
+Task Lead for [delivery feedback](../agentic-engineering-workflow/references/completion.md#handle-delivery-feedback).
+For a completed Task, first require the coordinator's shared problem
 understanding with the engineer and an agreed response and execution authority.
 Do not use triage to bypass that discussion or treat prior implementation or
 publication approval alone as permission to reopen the completed loop. Active
