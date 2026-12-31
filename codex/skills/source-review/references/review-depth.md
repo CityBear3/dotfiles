@@ -2,7 +2,7 @@
 
 Coverage mode chooses perspectives. Depth governs investigation within each
 source reviewer's assigned perspective and exact target. Use `deep` by default
-for new policies, including eligible lightweight and new standalone reviews.
+for new policies, including Task and standalone reviews.
 Honor explicitly narrowed requests within applicable gates. Existing approved
 policies retain their original meaning; a missing depth field is not permission
 to upgrade them. Depth is separate from model reasoning effort and never changes
@@ -18,7 +18,7 @@ Trace material execution or interpretation paths through actual callers,
 collaborators and tests. Follow relevant boundary inputs, error outcomes,
 partial state, ordering or concurrency only when the assigned perspective and
 realistic risk justify them. Reading surrounding dependencies to understand a
-path does not claim coverage of another perspective or an unrelated Work.
+path does not claim coverage of another perspective or an unrelated Task.
 
 Form concrete risk hypotheses and try counterexamples against those paths.
 Check disconfirming evidence before retaining a claim: validation in another
@@ -35,7 +35,7 @@ invent consumers, guarantees or architecture to make a hypothesis succeed.
 判断を支持する証拠も確認し、根拠のない批判は残さない。
 
 For assigned implementation-quality coverage, use the decision criteria in the
-[shared implementation quality guidance](../../execute-work/references/implementation-quality.md)
+[shared implementation quality guidance](../../dispatch-implementation-agents/references/implementation-quality.md)
 to assess actual responsibility placement, dependencies, state/error handling,
 readability and testability. Use hints and version-appropriate official
 documentation where they resolve a material question; evaluate the resulting

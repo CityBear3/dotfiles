@@ -27,8 +27,8 @@
 
 ## Engineering workflow
 
-- Use `agentic-engineering-workflow` for engineering requests that may cross investigation, design, planning, implementation, verification, review, and branch completion. Follow its route-specific references for approval gates, Task and Work ownership, model allocation, evidence reuse, recovery, and completion; phase skills retain their own mechanics.
-- For planned work use the approved workflow revision. For new plans a Task Lead coordinates the outcome and each Work Lead owns one implementation. Resume by project and Task ID through the recorded assignment before dispatch. Keep both roles visible in the same Herdr server.
+- Use `agentic-engineering-workflow` for engineering requests that may cross investigation, design, planning, implementation, verification, review, and branch completion. Follow its route-specific references for approval gates, Task ownership, model allocation, evidence reuse, recovery, and completion; phase skills retain their own mechanics.
+- For planned work use the approved workflow revision. For new Tasks use one short-lived branch and one resumable Task Lead on the visible Herdr server. The Task Lead delegates implementation and independent checks directly to subagents without nesting. Resume by project and Task ID through the recorded assignment before dispatch.
 - Continue authorized local implementation, verification, review, and in-scope correction without repeated approval prompts. Stop when the coordinator identifies a user-owned decision, missing authority, plan deviation, material scope expansion, or publication or branch-disposition choice.
 - Return procedural discrepancies and `BLOCKED` results to the owning loop for the coordinator's recovery classification before requesting engineer intervention.
 

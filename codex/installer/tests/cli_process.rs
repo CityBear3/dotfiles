@@ -173,7 +173,7 @@ fn compiled_binary_help_uses_successful_stdout() {
             "Options:\n",
             "      --dry-run                      \n",
             "      --adopt-existing               \n",
-            "      --agent-threads <auto|2..=32>  [default: auto]\n",
+            "      --agent-threads <auto|2..=32>  [default: 16]\n",
             "      --codex-home <PATH>            \n",
             "      --skills-home <PATH>           \n",
             "      --state-dir <PATH>             \n",

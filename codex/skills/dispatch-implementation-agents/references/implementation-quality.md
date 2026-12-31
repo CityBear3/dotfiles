@@ -1,13 +1,12 @@
 # Implementation quality within delegated scope
 
-Use this guidance when choosing or revising internal implementation in planned
-or lightweight work. Repository guidance, approved design and contracts, and
+Use this guidance when choosing or revising internal implementation in a Task. Repository guidance, approved design and contracts, and
 established compatibility requirements take precedence.
 
 ## Ground consequential implementation choices
 
 Read applicable language implementation Skills and use relevant
-[language review hints](../../review/hints/) as questions about the actual
+[language review hints](../../source-review/hints/) as questions about the actual
 implementation. Hints are investigation starting points, not mandatory
 conventions, an exhaustive checklist, or a reason to adopt every suggested
 pattern. Apply their concrete concerns within the owned scope.
@@ -30,7 +29,7 @@ constraints. Avoid speculative abstractions, unrelated cleanup and generic
 hardening.
 
 Keep consequential, non-obvious rationale available in the implementation or
-Work evidence when it helps assess the result. Do not require a fixed number of
+Task evidence when it helps assess the result. Do not require a fixed number of
 alternatives, a separate comparison document, or a justification for every
 helper. The quality of the implementation and its evidence matters more than
 the amount of recorded deliberation.

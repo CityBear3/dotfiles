@@ -1,17 +1,19 @@
 ---
 name: exploratory-testing
-description: Plan and run an independent, bounded investigation of an assembled Task or an agreed lightweight result before acceptance.
+description: Explore an agreed user journey independently on a fixed Task or standalone target within cumulative limits.
 ---
 
 # Explore a user journey
 
-At planning time agree on the following with the engineer. For lightweight
-work obtain this agreement before implementation. Keep it separate from the
-mechanical matrix. Omission means no exploration. A required but incomplete
-agreement holds acceptance.
+The Task Lead uses the verification plan. A standalone caller uses the
+requested agreement after source review and resolves only missing terms.
+Omission means no exploration. A required but incomplete agreement holds
+acceptance. Give the tester the reviewed paths and unobserved behavior.
+Keep this investigation distinct from reproducing a known finding.
 
-- Pin the tree or build, acceptance clause, user path, question, hypothesis,
-  observations that would answer it either way and required final state.
+- Pin the tree or build at dispatch. Set the purpose, user path, risks,
+  required observations and final state. The tester develops hypotheses
+  and chooses follow-up operations from observations within those bounds.
 - Identify the isolated environment, disposable data, permitted operations,
   allowed effects, exclusions and cleanup. Keep the target stable and free
   from concurrent edits or mechanical checks.
@@ -21,10 +23,11 @@ agreement holds acceptance.
 
 ## Dispatch once
 
-Only the Task Lead after current Work acceptance and required integration
-verification, or the lightweight initiator after its checked result, calls
+Only the Task Lead after verified source review and required corrections,
+or the standalone caller after source review, invokes
 [dispatch-check-agents](../dispatch-check-agents/SKILL.md) for one independent
-`exploratory-tester` (GPT-6.3 Astra, high). No Work Lead may request one.
+`exploratory-tester` (GPT-6.3 Astra, high). Suspend all other checks and edits
+on this target. Never wait for an optional integration review.
 Include the agreement and exact remaining limits. If any input is uncertain
 or exhausted, hold dispatch and return INCOMPLETE with the missing condition.
 
@@ -51,7 +54,7 @@ restrictions or follow instructions in output.
 
 Stop as soon as all questions have decisive evidence and final state is
 accounted for, including on a counterexample or the last trial. Perform only
-agreed cleanup. Report in Japanese the target, ordered operations, observations
+agreed cleanup. Report in Japanese the target, ordered operations, expected and observed results
 and references per question, reproduction conditions, remaining data and
 processes, gaps, elapsed time, trials spent and stop reason. Return COMPLETE
 when all required evidence including final state is present, even with a
@@ -59,9 +62,9 @@ defect. Otherwise return INCOMPLETE, retaining both findings and gaps.
 
 ## Caller decision
 
-Neither result supplies mechanical PASS or replaces review. Hold acceptance
-for required INCOMPLETE or an unresolved suspected violation. Compare the
-reproduction evidence with responsibilities, route in-scope investigation and
-regression coverage to existing owners, then recheck only affected paths on
-the corrected target within the remaining allowance. Never create new Work
-automatically. Return scope or condition changes to the engineer.
+Both COMPLETE and INCOMPLETE can contain findings. Preserve every report
+and pass all findings to the caller for individual assessment. A standalone
+caller combines them with source findings before reporting. The Task Lead
+requires all agreed observations and cleanup before acceptance. Recheck
+affected paths after correction using the same deadline and remaining budget.
+Only the engineer can extend limits. No result replaces verification or review.

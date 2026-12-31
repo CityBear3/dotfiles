@@ -157,8 +157,8 @@ retain its exact design authority under the coordinator's continuation rules.
 
 For planned discussion with unresolved requirements or model understanding not
 fully covered by exact current approved authority, save the ignored workspace
-artifact `.task/tasks/<Task-ID>/checkpoint.md` after workspace
-confirmation. Create or refresh it at alignment completion, phase handoffs and
+`checkpoint` inside `.task/tasks/<Task-ID>/task.json` after workspace
+confirmation using the [record protocol](../agentic-engineering-workflow/references/assignment.md). Create or refresh it at alignment completion, phase handoffs and
 planned interruptions; do not require it before the first requirements proposal
 or provisional model. Reuse current approved coverage without manufacturing a
 duplicate checkpoint.

@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "refuted",
+        "needs_evidence"
+      ]
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "counterevidence": {
+      "type": "string"
+    },
+    "missing": {
+      "type": "string"
+    },
+    "cause": {
+      "type": "string"
+    },
+    "remedy": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "target",
+    "verdict",
+    "evidence",
+    "counterevidence",
+    "missing",
+    "cause",
+    "remedy"
+  ],
+  "additionalProperties": false
+}

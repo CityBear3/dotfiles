@@ -68,6 +68,77 @@ class Assignments(unittest.TestCase):
         self.assertEqual(saved["version"], version + 1)
         return saved
 
+    def new_task(self):
+        checkpoint = dict(summary="設計", pending=[], decisions=["one branch"],
+                          blockers=[], next="plan")
+        return self.ok("save", 0, dict(workflow="task-v2", status="in_progress",
+                                       phase="design", checkpoint=checkpoint))
+
+    def test_task_checkpoint_and_phase_change_together(self):
+        state = self.new_task()
+        self.assertNotIn("works", state)
+        self.assertEqual(state["workflow"], "task-v2")
+        for phase in ("planning", "implementation", "verification", "review",
+                      "exploration", "acceptance", "delivery"):
+            checkpoint = dict(state["checkpoint"], summary=phase, pending=["E-01"])
+            state = self.ok("save", state["version"], dict(phase=phase, checkpoint=checkpoint))
+            self.assertEqual((state["phase"], state["checkpoint"]), (phase, checkpoint))
+
+    def test_task_lead_is_the_only_writer_after_receipt(self):
+        self.new_task()
+        lead = route(self.root, "owner")
+        self.ok("claim", 1, lead)
+        self.ok("send", 2, lead)
+        state = self.ok("ack", 3, dict(lead, thread="thread-1"))
+        self.assertEqual(self.call("save", 4, dict(reason="stale")).returncode, 3)
+        self.assertNotEqual(self.call("claim", 4, route(self.root, "other"),
+                                      work="W1", actor="owner").returncode, 0)
+        self.assertEqual(json.loads(self.record.read_bytes()), state)
+        saved = self.ok("save", 4, dict(evidence="review/F1"), actor="owner")
+        self.assertEqual(saved["checkpoint"], state["checkpoint"])
+
+    def test_task_rejects_partial_checkpoint_and_legacy_phase_without_mutation(self):
+        state = self.new_task()
+        checkpoint = state["checkpoint"]
+        for delta in (dict(checkpoint={"summary": "missing"}),
+                      dict(checkpoint=dict(checkpoint, pending="item")),
+                      dict(checkpoint=dict(checkpoint, decisions=[{}])),
+                      dict(phase="execution", checkpoint=checkpoint), dict(phase="delivery"),
+                      dict(workflow="other"), dict(works={})):
+            with self.subTest(delta=delta):
+                self.assertEqual(self.call("save", 1, delta).returncode, 2)
+                self.assertEqual(json.loads(self.record.read_bytes()), state)
+
+    def test_task_race_preserves_the_winning_checkpoint(self):
+        initial = self.new_task()
+        self.race(initial["version"])
+        result = self.call("save", 1, dict(checkpoint=dict(initial["checkpoint"], next="stale")))
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(json.loads(result.stdout)["checkpoint"], initial["checkpoint"])
+
+    def test_task_hold_preserves_the_sent_request_and_resume_point(self):
+        state = self.new_task()
+        lead = route(self.root, "owner")
+        self.ok("claim", 1, lead)
+        self.ok("send", 2, lead)
+        checkpoint = dict(state["checkpoint"], blockers=["no receipt"], next="inspect terminal")
+        hold = dict(status="waiting", reason="no receipt", checkpoint=checkpoint)
+        self.assertEqual(self.call("save", 3, dict(hold, request="other")).returncode, 3)
+
+        saved = self.ok("save", 3, dict(hold, request="owner"))
+
+        self.assertEqual(saved["checkpoint"], checkpoint)
+        self.assertEqual(saved["lead"], dict(lead, sending=True))
+        self.assertEqual(self.call("send", 4, lead).returncode, 3)
+        self.ok("ack", 4, dict(lead, thread="thread-1"))
+
+    def test_record_formats_cannot_be_switched_by_a_progress_save(self):
+        original = self.ok("save", 0, dict(phase="planning", next="check plan"))
+        checkpoint = dict(summary="resume", next="check", pending=[], decisions=[], blockers=[])
+        result = self.call("save", 1, dict(workflow="task-v2", checkpoint=checkpoint))
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(self.record.read_bytes()), original)
+
     def test_two_initial_coordinators_only_one_can_launch(self):
         saved = self.race(0)
         self.assertIn(saved["lead"]["request"], ("one", "two"))

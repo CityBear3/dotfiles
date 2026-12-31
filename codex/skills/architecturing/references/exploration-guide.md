@@ -145,10 +145,10 @@ implementation tasks depends on that exact choice. Leave helper decomposition
 and representations that preserve settled guarantees to implementation; they
 are not material open questions or deferrals.
 
-Use the [writing guide](writing-guide.md) for C4 structural views drawn with
-Mermaid flowcharts, focused model/API views, sequence diagrams, and connected
-prose. Sketches explain candidates as well as selected decisions; do not make
-a provisional diagram look like an approved contract.
+Follow the [diagram guidance](writing-guide.md#architecture-and-behavioral-views)
+for C4 structural views, model/API relationships and sequences. Use English
+ASCII by default and explain the sketch in the surrounding prose. Make clear
+whether it shows a candidate or an agreed decision.
 
 ## Validate frequently and proportionately
 
@@ -198,12 +198,11 @@ without requiring a state engine or a label on every sentence. Only an explicit
 user choice settles a material decision; a polished explanation or passing PoC
 does not. A deferral requires the user's acceptance of its intent and impact.
 
-The input/alignment `checkpoint.md` retains the latest resume state and exact
+The input/alignment `task.json` checkpoint retains the latest resume state and exact
 source references. Keep requirements in their originals or agreed supplements,
 and evolving architecture in the Draft. Link those sources rather than copy
-their contents into the checkpoint. Keep the checkpoint until the
-final approval and preservation check, even though architecture updates now
-live in the Draft.
+their contents into the checkpoint. After approval and preservation checking, refresh the same
+checkpoint with the next phase and the approved revision.
 
 For a revision, retain the exact prior approved document/revision as authority
 for unchanged decisions while developing the changed slice in the Draft.

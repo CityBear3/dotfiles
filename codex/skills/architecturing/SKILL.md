@@ -216,14 +216,19 @@ develop, and remove superseded drafting prompts and empty placeholders before
 final presentation without losing reasons, evidence or accepted deferrals. Do
 not copy the finished example's decisions.
 
-Open Detailed design with the important properties or decision criteria, the
-conditions that make them difficult to achieve, and the central approach. Build
-the following sections around how the mechanisms address those difficulties,
-including reasons and accepted constraints. Use natural prose, lists or diagrams;
-do not require fixed headings or invent a difficulty. Keep unknowns explicit in
-a Draft. Explain architecture, state transitions, invariants, public interfaces,
-schemas, error models and trade-offs when they are part of the contract. Leave
-private helper structure and step-by-step implementation to code and the plan.
+Once the design takes shape, [open Detailed design](references/writing-guide.md#orient-the-detailed-design-chapter)
+with the desired properties, a concrete situation that exposes their trade-offs,
+and how the chosen approach addresses them. Explain what it prioritizes and what
+it costs. Develop the mechanisms, guarantees and reasons under the questions
+that drove those choices. Keep unknowns explicit and avoid invented conflicts.
+Explain architecture, state transitions, invariants, public interfaces, schemas
+and error models when they are part of the contract. Leave private helper
+structure and step-by-step implementation to code and the plan.
+
+Use [English ASCII diagrams](references/writing-guide.md#architecture-and-behavioral-views)
+by default. Show one relationship or interaction per view, use the design's
+names and aim for 80 columns or fewer. Explain each view in the language of
+the document. Reserve Mermaid for complex sequences that ASCII obscures.
 
 For gRPC API sections meeting its applicability conditions, read
 [references/api-section-format.md](references/api-section-format.md). Describe
@@ -290,9 +295,10 @@ For both human- and AI-authored material, check:
   are easy to locate, with reasons and causal links preserved nearby;
 - the explanation builds on established understanding at significant
   transitions, with actual premises, referents, and causal or other links;
-- Detailed design connects important properties, actual difficulties and the
-  central approach to the mechanisms, reasons and constraints in its sections;
-  lists serve their explanatory or navigation role, with needed interpretation;
+- the opening of Detailed design connects the desired properties and actual
+  trade-offs to the chosen approach and its costs. The following sections
+  explain how the mechanisms deliver the stated guarantees and why they fit.
+- lists serve their explanatory or navigation role, with needed interpretation.
 - condensation and reorganization preserve material decisions, guarantees,
   constraints, and rationale in the appropriate sections or surviving sources;
 - goals and non-goals are distinguishable;
@@ -340,8 +346,8 @@ check preservation of unchanged prior approved decisions. Verify:
 - explicitly accepted deferrals with their intent and impact.
 
 Do not compare the final document only to itself or discard working notes before
-this check. Retire the owned resume checkpoint and Draft snapshot only after exact
-approval and successful preservation checking. If coverage is missing, retain
+this check. After exact approval and successful preservation checking, refresh the
+`task.json` checkpoint and retire only the temporary Draft snapshot. If coverage is missing, retain
 the sources and report the gap; do not silently fill a new material decision.
 If repairing a preservation gap changes the final text, present the repaired
 exact version for the existing whole-document approval before completing

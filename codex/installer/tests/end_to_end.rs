@@ -49,13 +49,21 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
         "adversarial-integrator",
         "review-integrator",
         "task-orchestrator",
+        "finding-integrator",
     ];
     let owned_agents = retired.map(|name| format!("{name}.toml"));
     for name in &owned_agents {
         fs::write(codex_home.join("agents").join(name), b"old managed role\n")
             .expect("write old managed role");
     }
-    for name in ["dispatch-task-leads", "execute-task"] {
+    let retired_skills = [
+        "dispatch-task-leads",
+        "execute-task",
+        "execute-work",
+        "dispatch-work-leads",
+        "execute-lightweight-task",
+    ];
+    for name in retired_skills {
         let legacy = skills_home.join(name);
         fs::create_dir(&legacy).expect("create prior managed skill");
         fs::write(legacy.join("SKILL.md"), b"old role").expect("seed prior role");
@@ -63,7 +71,7 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     let manifest = serde_json::json!({
         "version": 1,
         "global_agents": false,
-        "skills": ["dispatch-task-leads", "execute-task"],
+        "skills": retired_skills,
         "agents": owned_agents,
     });
     fs::write(
@@ -124,17 +132,39 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     installed_skills.remove(Path::new("unmanaged/SKILL.md"));
     assert_eq!(installed_skills, source_skills);
     for path in [
-        "execute-work/references/work-lead.md",
-        "dispatch-work-leads/SKILL.md",
+        "dispatch-implementation-agents/SKILL.md",
+        "workflow-review/SKILL.md",
+        "source-review/SKILL.md",
+        "source-review/references/review-depth.md",
+        "review/SKILL.md",
+        "challenge-findings/SKILL.md",
+        "challenge-findings/references/assessor.md",
+        "challenge-findings/references/result.json",
+        "challenge-findings/scripts/challenge.py",
         "agentic-engineering-workflow/scripts/assignment.py",
         "agentic-engineering-workflow/references/task-lead-handoff.md",
         "exploratory-testing/SKILL.md",
     ] {
         assert!(installed_skills.contains_key(Path::new(path)), "{path}");
     }
-    for retired in ["execute-task", "dispatch-task-leads"] {
+    let backup_id = fs::read_to_string(state_dir.join("backups/latest")).expect("selected backup");
+    let backup = state_dir
+        .join("backups")
+        .join(backup_id.trim())
+        .join("payload");
+    for retired in retired_skills {
         assert!(!skills_home.join(retired).exists());
+        assert_eq!(
+            fs::read(backup.join("skills-home").join(retired).join("SKILL.md"))
+                .expect("previous skill retained for existing plans"),
+            b"old role"
+        );
     }
+    assert_eq!(
+        fs::read(backup.join("codex-home/agents/finding-integrator.toml"))
+            .expect("previous assessment profile retained"),
+        b"old managed role\n"
+    );
     let bindings = installed_agents
         .iter()
         .map(|(path, bytes)| {
@@ -186,7 +216,12 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             "read-only",
         ),
         ("risk-reviewer", "gpt-6.3-astra", "high", "read-only"),
-        ("finding-integrator", "gpt-6.3-astra", "xhigh", "read-only"),
+        (
+            "implementation-agent",
+            "gpt-6.3-astra",
+            "xhigh",
+            "workspace-write",
+        ),
         (
             "design-alignment-reviewer",
             "gpt-6.3-astra",
@@ -231,6 +266,7 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
         declared_config["shell_environment_policy"]
     );
     assert_eq!(config["agents"]["max_threads"].as_integer(), Some(4));
+    assert_eq!(config["agents"]["max_depth"].as_integer(), Some(1));
     assert_eq!(
         config["features"]["context_management"]["experimental_mode"].as_bool(),
         Some(true)

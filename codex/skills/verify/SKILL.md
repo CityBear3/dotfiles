@@ -1,38 +1,25 @@
 ---
 name: verify
-description: Run a prepared Verification Matrix for Work acceptance, integration, or a requested standalone check.
+description: Run a prepared Verification Matrix for Task acceptance or a requested standalone check.
 ---
 
 # Mechanical verification
 
-Separate owner-side preparation from runner execution. The Work Lead owns
-planned Work verification; the Task Lead owns integration verification.
-The initiator owns lightweight and standalone verification. The dispatched runner executes observations only.
-No source/index writes, semantic diagnosis, remedies, review or phase advance
-are authorized here. Normal ignored command artifacts require a declared
-boundary.
+The Task Lead owns verification for the Task. A standalone caller owns
+a requested check outside a Task. The runner only performs the specified
+checks. Preserve sources and index. Only declared build and disposable
+artifacts are allowed. No diagnosis, review or acceptance by the runner.
 
 ## Owner: bind an exact target and complete matrix
 
-Resolve directly through Git one target:
-
-- Work PR: authority identity/currentness, workspace, branch, exact planned
-  base, merge base, head/range or exact pre-commit snapshot, changed files and
-  index/worktree/relevant untracked status;
-- integration: exact composed tree, ordered accepted input heads/trees and
-  named integration-only obligations, or the accepted lightweight head/tree;
-- standalone: committed range, current staged/unstaged/untracked snapshot, or
-  explicit bounded fileset with content fingerprints and known limitations.
-
-Keep full applicable authority directly readable. Work verification needs no
-prior Work Accepted result or review. Require no unexplained in-scope state
-outside the bound range or snapshot. Integration verifies only its named remaining
-obligations, not a replay of accepted Work checks. Lightweight authority is the
-recoverable combined contract; do not add a plan, DAG, or contract file.
-Standalone results retain the label `standalone-only`; later Work use requires
-the coordinator's explicit applicability, obligation and independence mapping.
-Eligible legacy inputs require their exact unchanged approved execution
-authority; no silent migration or new contract artifacts.
+Resolve the approved Task Contract and verification plan, cwd, Git branch,
+reviewed base, merge base, head, range and staged, unstaged and relevant
+untracked inputs, or the explicit standalone fileset and fingerprints.
+Pin the corresponding build. Account for unexplained changes before dispatch.
+Prefer existing scripts and Make targets. If a reproducible check is missing,
+have it prepared within approved implementation scope. When project files
+are prohibited, use a permitted local location. Do not turn prose quality
+into a string-presence test or claim runtime guarantees from static inspection.
 
 The loop owner, not the runner, maps each required observable obligation to:
 
@@ -44,7 +31,7 @@ The loop owner, not the runner, maps each required observable obligation to:
 
 Define the precondition and final mutation checks, including their commands,
 expected values and mechanically comparable fingerprints. Include source/index
-and relevant untracked state, not just HEAD. For clean Work ranges, use bounded
+and relevant untracked state, not just HEAD. For clean Task ranges, use bounded
 target/clean-state and source observations; for pre-commit or standalone snapshots,
 include staged, unstaged, untracked and bounded-file content. This is an
 in-memory current-target matrix, not a new persistent schema.
@@ -70,7 +57,7 @@ return the evidence mapping without dispatch. Writer checks and TDD history
 cannot supply this independent gate.
 
 Under the coordinator's reviewed-base/advancing-tip rule, a confirmed compatible
-base-tip advance leaves Work verification current on its original target; do
+base-tip advance leaves Task verification current on its original target; do
 not rebuild or execute its matrix for that alone. A latest-base integration
 matrix requires fresh affected rows when their actual composition inputs change.
 
@@ -91,7 +78,7 @@ Review policy, topology, previous transcripts and discovery-cache duties.
 
 No runner may dispatch another runner. A rejected spawn remains pending until
 safe retry; unavailable allocation is BLOCKED without fallback. A required
-Work gate cannot use a lead pass instead. Only an explicitly authorized no-agent
+Task gate cannot use a lead pass instead. Only an explicitly authorized no-agent
 standalone request permits the lead to execute the same mechanical rows and
 label the result `standalone-only`.
 
@@ -133,4 +120,4 @@ and reasons; gaps; and exactly one result:
   could not be established.
 
 Return to the owning loop (or standalone requester). PASS proves only that the
-mechanical observations matched, not semantic correctness or Work Acceptance.
+mechanical observations matched, not semantic correctness or Task acceptance.

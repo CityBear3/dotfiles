@@ -32,23 +32,11 @@ the private namespace and owner.json. Use the same root thereafter. Check
 containment, exclusion and ownership before every artifact write, including
 snapshots and reports. Never follow links or overwrite another owner's files.
 
-Keep `contract.md`, `plan.md`, task.json, any checkpoint, required immutable
-Draft snapshots, optional search cache, check results, decisions and report.md
-under `.task/tasks/<Task-ID>/`. Keep requirements originals and relied-on
-sources durable. Avoid placeholders, duplicate indexes, secret values and
-terminal transcripts. Preserve records there on completion or cancellation,
-even after Work cleanup. Never automatically archive, move, delete or stage
-them. Keep legacy .work paths intact. This policy grants no additional public
-documentation or other deliverables.
-
-## Work evidence
-
-Reserve `.task/tasks/<Task-ID>/` exclusively for the coordination checkout.
-Even an empty directory at that path in another linked checkout holds all
-updates for that Task. Keep Work-local evidence in a separate authorized,
-ignored location such as `.task/evidence/<Task-ID>/<Work-ID>/` in the Work
-checkout, applying the same containment and ownership checks. Return the
-absolute path, target revision and evidence fingerprint to the Task Lead.
-The Task Lead preserves the required results beside the coordination record
-before any separately authorized cleanup. Do not relocate existing assets
-automatically.
+Use `.task/tasks/<Task-ID>/` in the coordination checkout only. Reserve
+that namespace across all linked checkouts. Keep `task.json` with its
+structured checkpoint, `contract.md`, `plan.md`, `verification-plan.md`,
+`report.md`, necessary immutable comparison snapshots and private evidence
+under `evidence/{verification,review,exploration,assessment}/`. Keep exact
+versions and ownership. Do not duplicate progress in another file or tree.
+Retain records after cleanup. No secrets, transcript dumps, placeholder
+artifacts, automatic staging or deletion. Keep legacy paths intact.

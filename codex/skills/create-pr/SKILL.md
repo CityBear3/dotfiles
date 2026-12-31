@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: Create a GitHub Work PR when publication is authorized and accepted evidence is available.
+description: Create a GitHub Task PR when publication is authorized and accepted evidence is available.
 ---
 
 # Create a pull request
@@ -14,88 +14,20 @@ before submission and after any interrupted response. Verify existing PR,
 source, target, head and requested content before creating or updating.
 A confirmed result needs no replay. Hold uncertain delivery.
 
-Resolve one exact publication authority: a planned Work Contract and PR topology
-entry; a recoverable lightweight combined Task/Work Contract and its accepted
-planned base; or an eligible legacy work authority and its approved base. Do not
-substitute the repository default for a resolved base. Inspect:
+Resolve the authorized repository, source branch, destination and exact
+accepted Task revision. Confirm the approved outcome, branch relationship,
+current contract, plans, report and limitations. Keep legacy PRs on the
+approved workflow revision. For direct publication outside a planned Task,
+use the engineer's explicit scope, base, permissions and actual evidence.
 
-- `git status --short`;
-- the exact head branch and object, planned base branch and object, merge base,
-  and current parent PR state when stacked;
-- commits in `<base>..HEAD`;
-- `git diff --stat <base>...HEAD` and the accepted change summary; keep the full
-  diff available for describing the change or investigating a concrete delta,
-  without repeating Work quality review;
-- relevant planned Design Doc, Task Contract, Implementation Plan, and Work
-  Contract content and original paths, including an exact captured publication
-  handoff after an authorized prior workspace-lifecycle action removed their
-  source paths; the complete
-  lightweight combined contract and original request authority; or the exact
-  eligible legacy sources;
-- for planned or lightweight work, the current Work Accepted result for that
-  exact PR range, its original evidence references and any named integration
-  result required for publication;
-- for eligible legacy work, current verification, review, and triage evidence
-  satisfying its unchanged approved completion criteria, without requiring a
-  new internal `Accepted` state;
-- the repository PR template, preferring `.github/pull_request_template.md`, then other conventional template locations.
-
-Treat the accepted publication handoff as the source of verification, review,
-and triage evidence. The Task Lead directly re-resolves the base, head, merge
-base, range, and status to confirm that the handoff still names the current
-target, using the coordinator's completion discussion boundary. Entering the
-publication phase or the passage of time does not by itself make unchanged
-evidence stale. Apply the coordinator's evidence-applicability rule to a
-content-preserving commit or other Git identity change. Retain original reports
-and the accepted mapping to the current PR; pre-commit observations need no
-rerun solely because they are now committed.
-
-Apply the coordinator's Accepted consumption boundary. The result attests to
-Work-local verification, review and triage; PR preparation does not reopen their
-adequacy or require rereading all raw reports. Recover an omitted reference from
-the owning Work's retained evidence. Investigate detail only for a concrete
-contradiction, relevant target/input change or requested diagnosis, preserving
-the completed-work discussion boundary for an actual problem.
-
-Apply the coordinator's reviewed-base/advancing-tip rule before declaring a
-base mismatch. A fast-forward of the same base branch is compatible with the
-accepted handoff when the reviewed head/tree, merge base, PR commit set/diff,
-status, authority and relied-on dependencies remain unchanged. Record the old
-and current observed tips and comparison, retain the original evidence, and
-continue publication without a Work-loop or reviewer dispatch. Keep the reviewed
-base commit fixed; do not require the current branch tip to be an ancestor of
-the reviewed head or rebase merely to satisfy preflight. Any named latest-base
-integration obligation remains separate and must have current evidence when
-required for publication.
-
-Do not invoke `verify`, `review`, or `receiving-code-review`, and do not rerun
-their checks solely to create the PR. Git identity and status checks in this
-skill are publication preflight checks, not a new Acceptance gate. If the
-publication evidence is no longer applicable to the target or its controlling
-authority, or required evidence
-is missing, hold publication and return the facts, possible impact and unknowns
-to the Task Lead for shared problem understanding with the engineer. Do not
-automatically reopen verification, review, triage or correction. Discuss the
-response only after understanding the problem together; execution requires the
-engineer's applicable authority. Do not recreate Acceptance evidence inside
-`create-pr` or use publication approval as authority to repair the mismatch.
-
-Stop if the branch, reviewed base, range, ancestry, applicable accepted or legacy
-completion evidence, or status differs from the approved publication target,
-unless the identity change is authorized and evidence applicability is
-established as above. An evidence comparison never authorizes retargeting,
-rewriting history or publishing different refs. A
-candidate or stale work is not publishable. Do not push a missing branch,
-retarget a PR, or restack history from this skill.
-
-Do not require planned artifact files from lightweight work or manufacture the
-new Work PR topology for eligible legacy work.
-
-For planned work, normally use the ignored contract and plan artifacts while
-their coordination worktree exists. If an authorized prior workspace-lifecycle
-action already removed those sources, require the exact captured contract
-content and topology evidence from `finish-branch`; do not reconstruct their
-content from memory.
+Inspect `git status --short`, the exact head and base objects, merge base,
+commits in `<base>..HEAD`, `git diff --stat <base>...HEAD` and the actual
+diff. Check that the published branch matches the approved source. Confirm
+the same destination, accepted evidence and scope under
+[evidence applicability](../agentic-engineering-workflow/references/evidence.md).
+Do not widen the approved diff, publish ignored records or re-run unrelated
+checks. Stop for changed scope, ambiguous destination or stale acceptance.
+Reconcile a previous attempt before creating anything.
 
 ## Draft
 
@@ -129,7 +61,7 @@ use `gh pr create` with explicit resolved `--base` and `--head` arguments.
 
 Do not push a missing remote branch, create follow-up issues, add reviewers, or comment elsewhere without authorization.
 
-Return the PR URL, base and head, stack parent when applicable, and the
+Return the PR URL, base and head, and the
 verification and review evidence included in the description. PR creation does
 not remove Task Contract or Implementation Plan artifacts, remove their
 worktree, or grant merge authority. Return the result to the coordinator

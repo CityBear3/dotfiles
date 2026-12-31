@@ -1,18 +1,12 @@
 # Standalone checks
 
-## Route standalone read-only checks
+Resolve the requested range, snapshot or fileset and its authority. Preserve
+the target. The requesting session calls [verify](../../verify/SKILL.md)
+for declared mechanical checks or [review](../../review/SKILL.md) for source
+review, optional agreed exploration and individual assessment. No prior PASS
+is required for standalone review. No Task, new checkout or plan is needed.
 
-Treat a user-requested verification or review outside a planned, lightweight,
-integration-only, or eligible legacy Work gate as standalone authority. Resolve
-an exact committed range, current index/worktree snapshot, or explicit bounded
-fileset and pass it to `verify` or `review`. Standalone is not a CLI, session,
-branch, or worktree mode and does not require Herdr, a Work Contract, DAG, or
-PR topology.
-
-The root owns the standalone target and its native verification-runner,
-reviewer leaves and any independent finding session directly. Runtime admission determines which selected
-roles start; retain a rejected spawn as pending and retry after a completion or
-mailbox event without reducing selected scope. When the user explicitly
-prohibits agents, the lead may run compatible checks and perspectives
-sequentially. Label the original result `standalone-only`. It is not Work or
-Task Acceptance; any later use must pass the [evidence-applicability and coverage mapping](evidence.md#reuse-evidence-by-applicability). Lead-only checks cannot supply an independent gate.
+The caller owns direct dispatch. Respect any restriction on agents or commands.
+If it prevents the required evidence, report that limitation or BLOCKED.
+Never replace independent assessment with self-judgment. Return observations
+as `standalone-only`. No edits, triage, acceptance or publication follow.

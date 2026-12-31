@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROUTE = set("request agent socket workspace tab pane terminal cwd revision".split())
 PROGRESS = set("status phase authority git dependencies questions reason next evidence exploration delivery".split())
+TASK_WORKFLOW = "task-v2"
+TASK_PHASES = "design planning implementation verification review exploration acceptance delivery".split()
 
 
 def require(condition):
@@ -23,6 +25,8 @@ def require(condition):
 
 
 def change(record, args, body):
+    task_only = "workflow" in record
+    require(not (task_only and args.work))
     coordinator = record.get("lead", {})
     if args.work:
         if "thread" not in coordinator or args.actor != coordinator["request"]:
@@ -63,10 +67,19 @@ def change(record, args, body):
                 return False
             if body.get("status") not in ("waiting", "blocked", "cancelled"):
                 return False
-            require({"reason", "next"} <= body.keys() <= {"status", "reason", "next", "questions"})
+            if task_only:
+                require({"reason", "checkpoint"} <= body.keys() <=
+                        {"status", "reason", "checkpoint", "questions"})
+            else:
+                require({"reason", "next"} <= body.keys() <= {"status", "reason", "next", "questions"})
         elif args.work and body.pop("request", None) != lead.get("request"):
             return False
-        require(body and body.keys() <= PROGRESS)
+        if task_only:
+            require(body and body.keys() <= (PROGRESS - {"next"}) | {"checkpoint"})
+            if "phase" in body and body["phase"] != record.get("phase"):
+                require("checkpoint" in body)
+        else:
+            require(body and body.keys() <= PROGRESS)
         target.update(body)
     if args.work:
         record["works"][args.work] = target
@@ -146,18 +159,43 @@ def identifier(value):
     require(isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", value))
 
 
+def validate_text(value):
+    require(isinstance(value, str) and value.strip() and value.isprintable() and len(value) <= 1024)
+
+
+def validate_checkpoint(checkpoint):
+    require(isinstance(checkpoint, dict))
+    require(checkpoint.keys() == {"summary", "pending", "decisions", "blockers", "next"})
+    validate_text(checkpoint["summary"])
+    validate_text(checkpoint["next"])
+    for key in ("pending", "decisions", "blockers"):
+        require(isinstance(checkpoint[key], list))
+        for item in checkpoint[key]:
+            validate_text(item)
+
+
 def validate(record, args, common):
     require(record["root"] == str(args.root) and record["project"] == common)
     require(record["task"] == args.task and type(record["version"]) is int and record["version"] > 0)
-    require(isinstance(record["works"], dict) and isinstance(record["requests"], list))
+    task_only = "workflow" in record
+    if task_only:
+        require(record["workflow"] == TASK_WORKFLOW and "works" not in record and "next" not in record)
+        require("status" in record and record["phase"] in TASK_PHASES)
+        validate_checkpoint(record["checkpoint"])
+        works = {}
+    else:
+        works = record["works"]
+    require(isinstance(works, dict) and isinstance(record["requests"], list))
     for request in record["requests"]:
         identifier(request)
     requests = set(record["requests"])
     require(len(requests) == len(record["requests"]))
-    for work in record["works"]:
+    for work in works:
         identifier(work)
-    for entry in [record, *record["works"].values()]:
-        fields = {"root", "project", "task", "version", "works", "requests"} if entry is record else set()
+    for entry in [record, *works.values()]:
+        fields = {"root", "project", "task", "version", "requests"} if entry is record else set()
+        if entry is record:
+            fields.update({"workflow", "checkpoint"} if task_only else {"works"})
         require(entry.keys() <= fields | PROGRESS | {"lead"})
         lead = entry.get("lead")
         if "lead" in entry:
@@ -165,11 +203,10 @@ def validate(record, args, common):
             require(lead.get("sending", True) is True and lead["request"] in requests)
             require(os.path.isabs(lead["cwd"]) and os.path.isabs(lead["socket"]))
         for field in (entry.keys() & PROGRESS) | (set(lead or {}) - {"sending"}):
-            value = entry[field] if field in PROGRESS else lead[field]
-            require(isinstance(value, str) and value.strip() and value.isprintable() and len(value) <= 1024)
+            validate_text(entry[field] if field in PROGRESS else lead[field])
         if "status" in entry:
             require(entry["status"] in "pending ready in_progress waiting blocked accepted completed cancelled".split())
-        if "phase" in entry:
+        if not task_only and "phase" in entry:
             phases = ("design planning execution integration exploration delivery" if entry is record
                       else "implementation verification review triage correction")
             require(entry["phase"] in phases.split())
@@ -201,8 +238,13 @@ def update(args, body):
     require(project(Path(os.fsdecode(git(".", "rev-parse", "--show-toplevel")[:-1]))) == common)
     initial = None
     if args.version == 0:
-        initial = dict(root=str(args.root), project=common, task=args.task,
-                       version=0, works={}, requests=[])
+        initial = dict(root=str(args.root), project=common, task=args.task, version=0, requests=[])
+        if "workflow" in body:
+            require(args.operation == "save" and body["workflow"] == TASK_WORKFLOW)
+            initial["workflow"] = body.pop("workflow")
+        else:
+            # Preserve the unversioned invocation contract of pinned Work plans.
+            initial["works"] = {}
         require(change(initial, args, body))
         validate(initial, args, common)
     # Serialize initial namespace reservation across linked checkouts. Normal
