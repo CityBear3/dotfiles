@@ -177,15 +177,12 @@ Document:
    its assumptions, and the question or evidence needed to evaluate it. Do not
    make a proposal settled merely by writing it here.
 
-Use the [writing guide](writing-guide.md) for chapter responsibilities,
-structural and behavioral diagrams, and examples. Open a substantial Detailed
-Design chapter with the properties or decision criteria that matter, the actual
-conditions that make them difficult to achieve, and the central approach. Build
-connected sections explaining how the mechanisms address those difficulties,
-with their reasons and accepted constraints. Keep proposals and still-open
-questions distinguishable from decisions; do not invent a difficulty to fill
-the structure. In an initial Draft, retain only the chapter heading and a short
-writing guide, then add subsections from the actual questions in exploration.
+In an initial Draft, keep only the chapter heading and a short writing guide.
+As decisions emerge, [frame the chapter](writing-guide.md#orient-the-detailed-design-chapter)
+around desired properties, concrete trade-offs, the chosen approach and its
+costs. Develop subsections from the actual design questions. Distinguish open
+questions and proposals from decisions.
+
 These axes select relevant content; they are not mandatory output subsections
 or a checklist to serialize into prose. Keep the mechanism, rationale, and
 material consequences close together, and check that each significant
