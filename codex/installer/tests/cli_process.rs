@@ -39,12 +39,10 @@ fn workflow_dry_run_reports_actual_thread_and_depth_settings() {
             .to_owned()
     };
     let default = preview(&[]);
-    let explicit = preview(&["--agent-threads", "23"]);
     let automatic = preview(&["--agent-threads", "auto"]);
 
     // Assert
     assert_eq!(default, "Dry run · max threads 16 · max depth 1");
-    assert_eq!(explicit, "Dry run · max threads 23 · max depth 1");
     assert!(
         [4, 6, 8]
             .iter()

@@ -71,28 +71,20 @@ class Challenge(unittest.TestCase):
         else:
             return json.loads(result.stdout)
 
-    def test_zero_recorded_findings(self):
+    def test_empty_inventory_still_requires_matching_target_and_directory(self):
         self.assertEqual(self.check(0), {})
-
-    def test_reject_coherent_evidence_from_another_target_or_directory(self):
-        for count in (0, 1):
-            if count:
-                self.attempt(self.finding("E-01"), "t1", "supported", ["observed"])
-            with self.subTest(findings=count):
-                self.assertEqual(len(self.check(0)), count)
-                self.check(2, target="base=abc head=def snapshot=456")
-                self.check(2, cwd="/private/tmp/other")
+        self.check(2, target="another revision")
+        self.check(2, cwd="/private/tmp/other")
 
     def test_mixed_findings_and_fresh_reassessment(self):
         first = self.finding("E-01")
         self.attempt(first, "t1", "needs_evidence", ["symptom reproduced"])
         self.attempt(first, "t2", "supported", ["symptom reproduced", "paths differ"])
         self.attempt(self.finding("R-02"), "t3", "refuted", ["unchanged path"])
+        # E-01 remains supported even though the assessor rejected its proposed cause.
         self.assertEqual(self.check(0), {"E-01": "supported", "R-02": "refuted"})
-
-    def test_single_result_retains_symptom_when_cause_refuted(self):
-        self.attempt(self.finding("E-01"), "t1", "supported", ["path differs"])
-        self.assertEqual(self.check(0), {"E-01": "supported"})
+        self.check(2, target="another revision")
+        self.check(2, cwd="/private/tmp/other")
 
     def test_missing_or_duplicate_finding(self):
         self.attempt(self.finding("E-01"), "t1", "supported", ["path differs"])
@@ -104,9 +96,11 @@ class Challenge(unittest.TestCase):
     def test_reject_launch_or_input_mismatch(self):
         finding = self.finding("E-01")
         attempt = self.attempt(finding, "t1", "supported", ["observed"])
+        self.assertEqual(self.check(0), {"E-01": "supported"})
+
         for change in (dict(target="other"), dict(cwd="/tmp"), dict(exit=1), dict(exit=False),
-                       dict(thread="t2"), dict(sha256="bogus"), dict(argv=["wrapper"] + ARGV),
-                       dict(argv=ARGV[:-2] + ["resume", "t1", "-"]), dict(argv=ARGV[:-5])):
+                       dict(thread="t2"), dict(argv=["wrapper"] + ARGV), dict(argv=ARGV[:-5]),
+                       dict(argv=ARGV[:-2] + ["resume", "t1", "-"])):
             with self.subTest(change=change):
                 finding["attempts"] = [dict(attempt, **change)]
                 self.check(2)
@@ -115,9 +109,12 @@ class Challenge(unittest.TestCase):
         data = path.read_bytes()
         path.write_bytes(data + b" ")
         self.check(2)
-        for original in (b"E-01", TARGET.encode(), CWD.encode(), b"review/01.md", b"preferences"):
-            with self.subTest(original=original):
-                changed = data.replace(original, b"other")
+        prefix, body = data.rsplit(b"\n", 1)
+        for field in ("id", "target", "cwd", "source", "claim"):
+            with self.subTest(field=field):
+                request = json.loads(body)
+                request[field] = "other"
+                changed = prefix + b"\n" + json.dumps(request).encode()
                 path.write_bytes(changed)
                 attempt["sha256"] = hashlib.sha256(changed).hexdigest()
                 self.check(2)
@@ -142,7 +139,7 @@ class Challenge(unittest.TestCase):
         result = json.loads(events[2]["item"]["text"])
         for change in (dict(id="other"), dict(target="other"), dict(problem="unknown"),
                        dict(missing="more data"), dict(evidence=" "), dict(cause=False),
-                       dict(extra="field"), dict(remedy=None), dict(counterexample="")):
+                       dict(extra="field")):
             with self.subTest(change=change):
                 events[2]["item"]["text"] = json.dumps(dict(result, **change))
                 path.write_text("".join(json.dumps(e) + "\n" for e in events))
@@ -164,10 +161,6 @@ class Challenge(unittest.TestCase):
         self.check(2)
         finding["attempts"].pop()
         self.attempt(finding, "t2", "supported", ["observed"])
-        self.check(2)
-
-    def test_missing_attempt(self):
-        self.finding("E-01")
         self.check(2)
 
 

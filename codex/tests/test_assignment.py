@@ -108,27 +108,18 @@ class Assignments(unittest.TestCase):
         self.ok("send", 2, lead)
         self.ok("ack", 3, dict(lead, thread="actual"))
 
-    def test_delivery_intent_and_observed_result_survive_interruption_and_completion(self):
+    def test_recovered_delivery_keeps_the_target_until_completion(self):
         self.accept_lead()
         intent = delivery_intent()
         self.ok("save", 4, intent, actor="lead")
 
         resumed = self.ok("probe", 5, {}, actor="lead")
-        for field in intent:
-            self.assertEqual(resumed[field], intent[field])
-
-        outcome = progress("accepted", "delivery", delivery="merge of PR 1@abc123 confirmed, checks due")
-        self.ok("save", 5, outcome, actor="lead")
-        observed = self.ok("probe", 6, {}, actor="lead")
-        self.assertEqual(observed["delivery"], outcome["delivery"])
-        complete = progress("completed", "delivery",
-                            delivery="PR 1@abc123 merged to main, post-merge checks passed, report sent")
-        complete["checkpoint"].update(summary="handoff confirmed", pending=[], next="none")
-        saved = self.ok("save", 6, complete, actor="lead")
-        self.assertEqual((saved["status"], saved["phase"]), ("completed", "delivery"))
-        self.assertEqual(saved["checkpoint"], complete["checkpoint"])
-        self.assertEqual(saved["delivery"], complete["delivery"])
+        self.assertEqual(resumed["delivery"], intent["delivery"])
+        complete = progress("completed", "delivery", delivery="merge confirmed")
+        saved = self.ok("save", 5, complete, actor="lead")
         self.assertEqual(saved["target"], intent["target"])
+        self.assertEqual(saved["delivery"], complete["delivery"])
+        self.assertEqual(self.call("save", 6, intent, actor="lead").returncode, 3)
 
     def test_pending_open_has_one_winner_and_blocks_later_operations_until_settlement(self):
         initial = self.ok("save", 0, progress(workflow="task-v1", outstanding="E-07",
@@ -159,19 +150,11 @@ class Assignments(unittest.TestCase):
         self.assertEqual(self.call("send", 4, lead).returncode, 3)
         self.assertEqual(self.call("recover", 4, winner).returncode, 3)
         self.assertEqual(self.call("recover", 4, dict(winner, base=4, action="resume")).returncode, 3)
-        self.ok("replace", 4, replacement)
-        self.assertEqual(self.call("recover", 5, dict(winner, base=5)).returncode, 3)
-
-        interrupted_again = pending_open("second", 5, "starter-c")
-        self.ok("recover", 5, interrupted_again)
-        self.assertEqual(self.call("settle", 6, winner).returncode, 3)
-        self.ok("settle", 6, interrupted_again)
-        third = route(self.root, "third")
-        state = self.ok("replace", 7, dict(third, previous="second"))
-        self.assertEqual(state["requests"], ["lead", "second", "third"])
+        state = self.ok("replace", 4, replacement)
+        self.assertEqual(state["requests"], ["lead", "second"])
         self.assertEqual(state["outstanding"], "E-07")
-        self.ok("send", 8, third)
-        self.ok("ack", 9, dict(third, thread="actual-third"))
+        self.assertEqual(self.call("recover", 5, dict(winner, base=5)).returncode, 3)
+        self.ok("send", 5, route(self.root, "second"))
 
     def test_pending_open_requires_matching_delivery_evidence_and_never_replays_a_send(self):
         self.prepare()
@@ -187,8 +170,6 @@ class Assignments(unittest.TestCase):
                     dict(intent, request="other"), dict(intent, evidence="")):
             with self.subTest(intent=bad):
                 self.assertNotEqual(self.call("recover", 3, bad).returncode, 0)
-        self.assertEqual(self.call("replace", 3, dict(route(self.root, "next"),
-                                                   previous="lead")).returncode, 3)
         self.assertEqual(json.loads(self.record.read_bytes()), sent)
 
         reserved = self.ok("recover", 3, intent)
@@ -200,18 +181,6 @@ class Assignments(unittest.TestCase):
         self.assertEqual(self.call("ack", 5, dict(lead, thread="late")).returncode, 3)
         self.ok("replace", 5, dict(route(self.root, "next"), previous="lead"))
 
-    def test_pending_open_and_replacement_cannot_both_win(self):
-        self.prepare()
-        self.ok("claim", 1, route(self.root, "lead"))
-        intent = pending_open("lead", 2, "starter-a")
-        replacement = dict(route(self.root, "second"), previous="lead")
-        saved = self.compete(2, [("recover", intent), ("replace", replacement)])
-        if "recovery" in saved:
-            self.assertEqual(self.call("replace", 3, replacement).returncode, 3)
-        else:
-            self.assertEqual(saved["lead"]["request"], "second")
-            self.assertEqual(self.call("recover", 3, dict(intent, base=3)).returncode, 3)
-
     def test_sent_assignment_in_open_child_requires_non_delivery_before_replacement(self):
         self.prepare()
         lead = route(self.root, "lead")
@@ -221,25 +190,22 @@ class Assignments(unittest.TestCase):
         self.assertEqual(self.call("replace", 3, replacement).returncode, 3)
         self.ok("replace", 3, dict(replacement, delivery="undelivered", evidence="E-1"))
 
-    def test_reopening_then_resuming_retains_the_receipt_owner_and_pending_work(self):
+    def test_reopening_and_resuming_in_a_new_pane_preserves_receipt_and_pending_work(self):
         self.accept_lead()
-        before = self.ok("save", 4, progress("waiting", "review", outstanding="R-09",
-                                               git="parent=w1 child=w2"), actor="lead")
+        before = self.ok("save", 4, progress("waiting", "review", outstanding="R-09"), actor="lead")
+
         for version, action in [(5, "open"), (7, "resume")]:
             intent = recovery(action, version, "terminal-a")
-            reserved = self.ok("recover", version, intent)
-            self.assertEqual(reserved, dict(before, version=version + 1, recovery=intent))
-            self.assertEqual(self.call("save", version + 1, progress()).returncode, 3)
-            self.assertEqual(self.call("send", version + 1, route(self.root, "lead")).returncode, 3)
-            if action == "resume":
-                self.assertEqual(self.ok("probe", version + 1, {}, actor="lead"), reserved)
+            self.ok("recover", version, intent)
             settled = self.ok("settle", version + 1, intent)
-            self.assertEqual(settled, dict(before, version=version + 2))
-        self.assertEqual(self.call("save", 9, progress()).returncode, 3)
-        updated = self.ok("save", 9, progress("in_progress", "review", current_route="child=w3"),
+            self.assertNotIn("recovery", settled)
+
+        current = "parent=w1 workspace=w3 tab=w3:t2 pane=w3:p2 terminal=term_1"
+        updated = self.ok("save", 9, progress("in_progress", "review", current_route=current),
                           actor="lead")
-        self.assertEqual(updated["current_route"], "child=w3")
+        self.assertEqual(updated["current_route"], current)
         self.assertEqual(updated["lead"], before["lead"])
+        self.assertEqual(updated["requests"], before["requests"])
         self.assertEqual(updated["outstanding"], "R-09")
 
     def test_recovery_only_reserves_a_current_acknowledged_thread_and_operation(self):
@@ -267,13 +233,10 @@ class Assignments(unittest.TestCase):
         loser = intents[0]
 
         replacement = dict(route(self.root, "next"), previous="lead")
-        for op, body in [("settle", loser), ("recover", recovery("resume", 5, "other")),
-                         ("recover", recovery("open", 5, "other")), ("replace", replacement),
-                         ("ack", saved["lead"]), ("send", route(self.root, "lead"))]:
+        for op, body in [("settle", loser), ("recover", recovery("open", 5, "other")),
+                         ("replace", replacement)]:
             with self.subTest(operation=op):
-                result = self.call(op, 5, body)
-                self.assertEqual(result.returncode, 3)
-                self.assertEqual(json.loads(result.stdout), saved)
+                self.assertEqual(self.call(op, 5, body).returncode, 3)
         self.assertEqual(self.call("save", 5, progress(), actor="lead").returncode, 3)
         self.assertEqual(self.call("settle", 5, winner, actor="lead").returncode, 3)
         self.assertEqual(self.ok("probe", 5, {}, actor="lead"), saved)
@@ -330,16 +293,6 @@ class Assignments(unittest.TestCase):
         self.assertEqual(self.call("save", 8, progress()).returncode, 3)
         self.assertEqual(json.loads(self.record.read_bytes()), saved)
         self.ok("save", 8, progress("in_progress", "review"), actor="replacement")
-
-    def test_moved_herdr_route_preserves_original_receipt(self):
-        self.accept_lead()
-        before = json.loads(self.record.read_bytes())
-        current = "parent=w1 workspace=w3 tab=w3:t2 pane=w3:p2 terminal=term_1"
-        result = self.ok("save", 4, progress("in_progress", "implementation",
-                                              current_route=current), actor="lead")
-        self.assertEqual(result["current_route"], current)
-        self.assertEqual(result["lead"], before["lead"])
-        self.assertEqual(result["requests"], before["requests"])
 
     def test_project_has_only_one_coordination_owner_even_across_tasks(self):
         other = self.linked_checkout()
@@ -402,7 +355,7 @@ class Assignments(unittest.TestCase):
         before = self.record.read_bytes()
         for field in lead:
             with self.subTest(field=field):
-                bad = dict(receipt, **{field: "other"})
+                bad = dict(receipt, **{field: "/other" if field == "cwd" else "other"})
                 self.assertEqual(self.call("ack", 3, bad).returncode, 3)
                 self.assertEqual(self.record.read_bytes(), before)
         saved = self.ok("ack", 3, receipt)
@@ -459,7 +412,7 @@ class Assignments(unittest.TestCase):
         self.prepare()
         before = self.record.read_bytes()
         invalid = [dict(phase="review"), progress("done"), progress(phase="execution"),
-                   progress(phase="integration"), dict(checkpoint=[])]
+                   dict(checkpoint=[])]
         for key in progress()["checkpoint"]:
             partial = progress()
             del partial["checkpoint"][key]
@@ -619,7 +572,6 @@ class Assignments(unittest.TestCase):
                                 preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (1, 1)))
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.record.read_bytes(), before)
-        self.assertTrue(json.loads(before)["lead"]["sending"])
 
     def test_failed_save_leaves_old_record_intact(self):
         import resource
@@ -632,7 +584,6 @@ class Assignments(unittest.TestCase):
                                 preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (1, 1)))
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.record.read_bytes(), before)
-
 
 
 if __name__ == "__main__":

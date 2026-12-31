@@ -5,9 +5,10 @@ description: Determine TDD applicability before a production behavior change or 
 
 # Test-driven development
 
-Select the reliable oracle for the material property. When TDD applies,
-establish evidence that its test or coherent matrix detects the missing behavior
-before writing production code.
+Protect behavior that callers need over time with the least test code that
+provides adequate evidence. Use the [test contract](#test-contract) to
+decide what to keep. When TDD applies, demonstrate the missing behavior
+before editing production code.
 
 For Rust work, read [references/rust.md](references/rust.md) before choosing test placement or structure.
 
@@ -59,8 +60,7 @@ Run independent mechanical post-edit checks only after focused GREEN.
 ## Red
 
 1. Select one causal behavioral slice.
-2. Write the smallest test or coherent matrix that expresses the expected
-   result; each test still covers one behavioral viewpoint.
+2. Reuse, extend or write the smallest test or matrix that exposes the gap.
 3. Structure each test as Arrange, Act, Assert.
 4. Run the focused test or matrix and confirm every RED fails for the intended
    missing behavior.
@@ -103,30 +103,35 @@ still follows the required discipline.
 
 ## Test contract
 
-When selecting a test boundary or refactoring tests while green, ask:
+Use these questions to decide whether to add or keep a test.
 
-- Which component owns the responsibility this test proves?
-- Would its actual assertions detect an implementation that violates that
-  responsibility, rather than merely prove fixture or mock behavior?
-- Would replacing internals with another implementation of the same contract
-  break the test unnecessarily?
+1. Who relies on the observable result, error, state or side effect?
+   Which component owns that guarantee?
+2. Which plausible regression would escape detection without this evidence?
+3. Does an existing test already catch it? Prefer extending a case when
+   a new input exposes a distinct failure.
+4. Is the risk worth the ongoing setup, runtime and maintenance cost?
+5. Would a one-time reproduction or an existing check settle the question?
 
-Place detailed failure cases with the component that owns the guarantee. For
-example, when a storage component owns retry or atomicity, prove it there;
-a handler proves how collaborator outcomes become application responses. Keep
-integration tests for required guarantees across composed components, including real
-infrastructure failures reaching a response. Such a journey is valid without
-making the handler suite the only proof of every lower-level failure case.
-Choose real collaborators or fakes by the behavior being proved; these questions
-do not require one test per layer, blanket mocking, or test-count quotas.
+If a one-time check suffices, report the observation and leave the suite
+unchanged. Preserve required coverage. Consolidate duplicates and omit cases
+that add no protection. Never write or run tests of skill prose.
 
-- One test covers one behavioral viewpoint, not necessarily one function call.
-- Assert returned values and errors directly.
-- Assert side effects when they are part of that test's behavior.
-- Prefer complete value comparisons over a sequence of weak field assertions.
-- Keep tests deterministic, independent, and parallel-safe.
-- Use real collaborators when inexpensive; fake only at a meaningful boundary.
-- Do not change production visibility solely to reach internals.
+A useful test fails when the promised behavior breaks and stays green when
+only the implementation changes. Rewrite or remove tests that fail either
+criterion. Derive expectations from requirements and exercise the public
+interface. Avoid assertions about fixture setup or private calls.
+
+Test each guarantee at the simplest boundary that can observe it. For
+example, test atomic writes at the storage layer and error responses at
+the handler. Use integration tests for guarantees spanning components.
+Avoid repeating the same cases at every layer or setting test-count quotas.
+
+- Cover one behavioral viewpoint per test.
+- Compare complete results when practical and check promised side effects.
+- Keep tests deterministic, independent and parallel-safe.
+- Prefer inexpensive real collaborators. Fake only at meaningful boundaries.
+- Do not widen production visibility to reach internals.
 
 ## Exploration and non-example evidence
 
