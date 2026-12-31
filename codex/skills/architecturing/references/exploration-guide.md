@@ -198,7 +198,7 @@ without requiring a state engine or a label on every sentence. Only an explicit
 user choice settles a material decision; a polished explanation or passing PoC
 does not. A deferral requires the user's acceptance of its intent and impact.
 
-The input/alignment `checkpoint.md` retains the latest resume state and exact
+The input/alignment checkpoint within `task.json` retains the latest resume state and exact
 source references. Keep requirements in their originals or agreed supplements,
 and evolving architecture in the Draft. Link those sources rather than copy
 their contents into the checkpoint. Keep the checkpoint until the

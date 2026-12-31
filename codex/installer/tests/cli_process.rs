@@ -6,6 +6,53 @@ use std::process::Command;
 use support::{process_tempdir, source_fixture};
 
 #[test]
+fn workflow_dry_run_reports_actual_thread_and_depth_settings() {
+    // Arrange
+    let temporary = process_tempdir("workflow-dry-run");
+    let destination = temporary.path().join("home");
+    let source = source_fixture(temporary.path());
+    fs::write(
+        source.join("config.toml"),
+        include_bytes!("../../config.toml"),
+    )
+    .expect("snapshot tracked configuration");
+
+    // Act
+    let preview = |options: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"))
+            .env_clear()
+            .env("HOME", &destination)
+            .env("TMPDIR", temporary.path())
+            .env("PATH", "/usr/bin:/bin")
+            .arg("--source-root")
+            .arg(&source)
+            .args(["install", "--dry-run"])
+            .args(options)
+            .output()
+            .expect("preview tracked workflow bundle");
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8(output.stdout)
+            .expect("UTF-8 report")
+            .lines()
+            .next()
+            .expect("dry-run summary")
+            .to_owned()
+    };
+    let default = preview(&[]);
+    let automatic = preview(&["--agent-threads", "auto"]);
+
+    // Assert
+    assert_eq!(default, "Dry run · max threads 16 · max depth 1");
+    assert!(
+        [4, 6, 8]
+            .iter()
+            .any(|n| automatic == format!("Dry run · max threads {n} · max depth 1")),
+        "{automatic}"
+    );
+    assert!(!destination.exists());
+}
+
+#[test]
 fn compiled_binary_dry_run_is_non_mutating() {
     // Arrange
     let temporary = process_tempdir("compiled-dry-run");
@@ -55,7 +102,7 @@ fn compiled_binary_dry_run_is_non_mutating() {
         output.status.code()
     );
     assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
-    assert!(stdout.starts_with("Dry run · max threads 6\n\n"));
+    assert!(stdout.starts_with("Dry run · max threads 6 · max depth 2\n\n"));
     assert!(stdout.contains("STATUS  ACTION"));
     assert!(stdout.contains("ASSET"));
     assert!(stdout.contains("PATH"));
@@ -173,7 +220,7 @@ fn compiled_binary_help_uses_successful_stdout() {
             "Options:\n",
             "      --dry-run                      \n",
             "      --adopt-existing               \n",
-            "      --agent-threads <auto|2..=32>  [default: auto]\n",
+            "      --agent-threads <auto|2..=32>  [default: 16]\n",
             "      --codex-home <PATH>            \n",
             "      --skills-home <PATH>           \n",
             "      --state-dir <PATH>             \n",

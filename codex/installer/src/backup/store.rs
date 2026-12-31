@@ -1,33 +1,25 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
-use std::io::{self, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
-
-use serde::Deserialize;
 
 use crate::InstallerError;
 use crate::content::{CapturedContent, ContentPayload, capture_optional, materialize_durable};
 use crate::ownership::validate_manifest;
-use crate::path::{Locator, RootId, normalize_directory};
+use crate::path::{Locator, RootId};
 use crate::platform::{EntryKind, Platform};
 use crate::source::{validate_agent_name, validate_asset_name};
 
 use super::model::{
-    BACKUP_VERSION, Backup, BackupEntry, BackupJournal, BackupRequest, EnsureBackup, PreparedBackup,
+    Backup, BackupEntry, BackupJournal, BackupRequest, EnsureBackup, PreparedBackup,
+};
+use super::selection::{
+    BACKUP_VERSION, JOURNAL_NAME, LATEST_NAME, LATEST_TEMP_NAME, PUBLICATION_TEMP_NAME,
+    filesystem_error, invalid_backup, latest_backup_id, latest_roots, read_journal,
+    validate_backup_id, validate_roots,
 };
 
-const JOURNAL_NAME: &str = "journal-v1.json";
 const PAYLOAD_NAME: &str = "payload";
-const LATEST_NAME: &str = "latest";
-const LATEST_TEMP_NAME: &str = "latest.tmp";
-const PUBLICATION_TEMP_NAME: &str = ".publication.tmp";
-
-#[derive(Deserialize)]
-struct BackupJournalHeader {
-    version: u32,
-    backup_id: String,
-    roots: super::BackupRoots,
-}
 
 pub(crate) struct BackupStore<'a, P> {
     platform: &'a P,
@@ -65,41 +57,14 @@ impl<'a, P: Platform> BackupStore<'a, P> {
     }
 
     pub(crate) fn load_latest(&self) -> Result<Option<Backup>, InstallerError> {
-        let Some(backup_id) = self.load_latest_backup_id()? else {
+        let Some(backup_id) = latest_backup_id(&self.backups_dir)? else {
             return Ok(None);
         };
         self.load_backup(&backup_id).map(Some)
     }
 
     pub(crate) fn load_latest_roots(&self) -> Result<Option<super::BackupRoots>, InstallerError> {
-        let Some(backup_id) = self.load_latest_backup_id()? else {
-            return Ok(None);
-        };
-        self.load_backup_roots(&backup_id).map(Some)
-    }
-
-    fn load_latest_backup_id(&self) -> Result<Option<String>, InstallerError> {
-        match self.kind(&self.backups_dir, "inspect backups directory")? {
-            None => return Ok(None),
-            Some(EntryKind::Directory) => {}
-            Some(_) => {
-                return Err(invalid_backup(format!(
-                    "backups path is not an ordinary directory: {}",
-                    self.backups_dir.display()
-                )));
-            }
-        }
-        let marker = self.backups_dir.join(LATEST_NAME);
-        match self.kind(&marker, "inspect latest marker")? {
-            None => Ok(None),
-            Some(EntryKind::File) => {
-                let bytes = fs::read(&marker)
-                    .map_err(|error| filesystem_error("read latest marker", &marker, error))?;
-                let backup_id = parse_latest_marker(&bytes)?;
-                Ok(Some(backup_id.to_owned()))
-            }
-            Some(_) => Err(invalid_backup("latest marker is not an ordinary file")),
-        }
+        latest_roots(&self.state_dir)
     }
 
     pub(crate) fn select_latest(&self, backup_id: &str) -> Result<(), InstallerError> {
@@ -264,7 +229,7 @@ impl<'a, P: Platform> BackupStore<'a, P> {
         mut request: BackupRequest,
     ) -> Result<PreparedBackup, InstallerError> {
         validate_backup_id(&request.backup_id).map_err(|_| invalid_backup("unsafe backup ID"))?;
-        self.validate_roots(&request.roots)?;
+        validate_roots(&self.state_dir, &request.roots)?;
         if let Some(ownership) = &request.ownership {
             validate_manifest(ownership)
                 .map_err(|error| invalid_backup(format!("invalid backup ownership: {error}")))?;
@@ -390,35 +355,6 @@ impl<'a, P: Platform> BackupStore<'a, P> {
         self.load_backup(backup_id)
     }
 
-    fn load_backup_roots(&self, backup_id: &str) -> Result<super::BackupRoots, InstallerError> {
-        validate_backup_id(backup_id).map_err(|_| invalid_backup("unsafe backup ID"))?;
-        let directory = self.backups_dir.join(backup_id);
-        if self.kind(&directory, "inspect backup directory")? != Some(EntryKind::Directory) {
-            return Err(invalid_backup(format!(
-                "selected backup is not an ordinary directory: {}",
-                directory.display()
-            )));
-        }
-        let journal_path = directory.join(JOURNAL_NAME);
-        let journal_bytes = ordinary_file_bytes(self.platform, &journal_path, "backup journal")?;
-        let header: BackupJournalHeader = serde_json::from_slice(&journal_bytes)
-            .map_err(|error| invalid_backup(format!("invalid backup journal: {error}")))?;
-        if header.version != BACKUP_VERSION {
-            return Err(invalid_backup(format!(
-                "unsupported backup journal version: {}",
-                header.version
-            )));
-        }
-        validate_backup_id(&header.backup_id).map_err(|_| invalid_backup("unsafe backup ID"))?;
-        if header.backup_id != backup_id {
-            return Err(invalid_backup(
-                "backup journal ID does not match its directory",
-            ));
-        }
-        self.validate_roots(&header.roots)?;
-        Ok(header.roots)
-    }
-
     fn load_backup(&self, backup_id: &str) -> Result<Backup, InstallerError> {
         validate_backup_id(backup_id).map_err(|_| invalid_backup("unsafe backup ID"))?;
         let directory = self.backups_dir.join(backup_id);
@@ -448,7 +384,7 @@ impl<'a, P: Platform> BackupStore<'a, P> {
             ));
         }
         let journal_path = directory.join(JOURNAL_NAME);
-        let journal_bytes = ordinary_file_bytes(self.platform, &journal_path, "backup journal")?;
+        let journal_bytes = read_journal(&journal_path)?;
         let journal: BackupJournal = serde_json::from_slice(&journal_bytes)
             .map_err(|error| invalid_backup(format!("invalid backup journal: {error}")))?;
         self.validate_journal(&journal, backup_id)?;
@@ -506,7 +442,7 @@ impl<'a, P: Platform> BackupStore<'a, P> {
                 "backup journal ID does not match its directory",
             ));
         }
-        self.validate_roots(&journal.roots)?;
+        validate_roots(&self.state_dir, &journal.roots)?;
         if let Some(ownership) = &journal.ownership {
             validate_manifest(ownership)
                 .map_err(|error| invalid_backup(format!("invalid backup ownership: {error}")))?;
@@ -530,32 +466,6 @@ impl<'a, P: Platform> BackupStore<'a, P> {
                 ));
             }
             previous = Some(&entry.locator);
-        }
-        Ok(())
-    }
-
-    fn validate_roots(&self, roots: &super::BackupRoots) -> Result<(), InstallerError> {
-        if roots.state_dir != self.state_dir {
-            return Err(invalid_backup(
-                "backup state root does not match backup store",
-            ));
-        }
-        for root in [&roots.codex_home, &roots.skills_home, &roots.state_dir] {
-            if !root.is_absolute() || root.to_str().is_none() {
-                return Err(invalid_backup("backup roots must be absolute UTF-8 paths"));
-            }
-        }
-        validate_normalized_root(&roots.codex_home, "codex home", true)?;
-        validate_normalized_root(&roots.skills_home, "skills home", false)?;
-        validate_normalized_root(&roots.state_dir, "state", true)?;
-        for (first, second) in [
-            (&roots.codex_home, &roots.skills_home),
-            (&roots.codex_home, &roots.state_dir),
-            (&roots.skills_home, &roots.state_dir),
-        ] {
-            if first.starts_with(second) || second.starts_with(first) {
-                return Err(invalid_backup("backup roots must not overlap"));
-            }
         }
         Ok(())
     }
@@ -593,21 +503,6 @@ impl<'a, P: Platform> BackupStore<'a, P> {
             .sync_directory(path)
             .map_err(|error| filesystem_error("synchronize directory", path, error))
     }
-}
-
-fn validate_normalized_root(
-    root: &Path,
-    label: &str,
-    must_exist: bool,
-) -> Result<(), InstallerError> {
-    let normalized = normalize_directory(root, must_exist)
-        .map_err(|_| invalid_backup(format!("backup {label} root is not normalized and safe")))?;
-    if normalized.as_os_str() != root.as_os_str() {
-        return Err(invalid_backup(format!(
-            "backup {label} root is not normalized and safe"
-        )));
-    }
-    Ok(())
 }
 
 fn merge_payload(
@@ -702,61 +597,6 @@ fn compare_locators(first: &Locator, second: &Locator) -> std::cmp::Ordering {
         .then_with(|| first.relative.cmp(&second.relative))
 }
 
-fn parse_latest_marker(bytes: &[u8]) -> Result<&str, InstallerError> {
-    let text =
-        std::str::from_utf8(bytes).map_err(|_| invalid_backup("latest marker is not UTF-8"))?;
-    let backup_id = text
-        .strip_suffix('\n')
-        .filter(|id| !id.contains(['\n', '\r']))
-        .ok_or_else(|| invalid_backup("latest marker must contain one backup ID and newline"))?;
-    validate_backup_id(backup_id)
-        .map_err(|_| invalid_backup("unsafe backup ID in latest marker"))?;
-    Ok(backup_id)
-}
-
-fn validate_backup_id(backup_id: &str) -> Result<(), ()> {
-    if backup_id.is_empty()
-        || matches!(
-            backup_id,
-            "." | ".." | LATEST_NAME | LATEST_TEMP_NAME | PUBLICATION_TEMP_NAME
-        )
-        || !backup_id
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
-    {
-        return Err(());
-    }
-    Ok(())
-}
-
 fn valid_fingerprint(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
-}
-
-fn ordinary_file_bytes<P: Platform>(
-    platform: &P,
-    path: &Path,
-    label: &str,
-) -> Result<Vec<u8>, InstallerError> {
-    match platform
-        .no_follow_kind(path)
-        .map_err(|error| filesystem_error("inspect backup file", path, error))?
-    {
-        Some(EntryKind::File) => {
-            fs::read(path).map_err(|error| filesystem_error("read backup file", path, error))
-        }
-        _ => Err(invalid_backup(format!("{label} is not an ordinary file"))),
-    }
-}
-
-fn invalid_backup(message: impl Into<String>) -> InstallerError {
-    InstallerError::InvalidBackup {
-        message: message.into(),
-    }
-}
-
-fn filesystem_error(operation: &str, path: &Path, error: io::Error) -> InstallerError {
-    InstallerError::Filesystem {
-        message: format!("{operation} {}: {error}", path.display()),
-    }
 }

@@ -1,13 +1,13 @@
 # Implementation quality within delegated scope
 
-Use this guidance when choosing or revising internal implementation in planned
-or lightweight work. Repository guidance, approved design and contracts, and
+Use this guidance when choosing or revising internal implementation within
+the approved Task. Repository guidance, approved design and contracts, and
 established compatibility requirements take precedence.
 
 ## Ground consequential implementation choices
 
 Read applicable language implementation Skills and use relevant
-[language review hints](../../review/hints/) as questions about the actual
+[language review hints](../../source-review/hints/) as questions about the actual
 implementation. Hints are investigation starting points, not mandatory
 conventions, an exhaustive checklist, or a reason to adopt every suggested
 pattern. Apply their concrete concerns within the owned scope.
@@ -23,14 +23,12 @@ optimal implementation for this project.
 For meaningful choices, compare reasonable approaches against cohesive
 responsibilities, dependency direction, invariants and state ownership,
 reachable error paths, readable control flow, and proof of behavior. Prefer
-idiomatic code and the smallest sufficient mechanism whose concrete benefit
-justifies its complexity and verification cost. Inspect existing patterns as
-evidence; justify both following and departing from them using the current
-constraints. Avoid speculative abstractions, unrelated cleanup and generic
-hardening.
+deletion or reuse. Before adding a mechanism, ask which requirement or
+safeguard would fail without it. If none would, leave it out. Keep each
+decision in one place and avoid unrelated cleanup.
 
 Keep consequential, non-obvious rationale available in the implementation or
-Work evidence when it helps assess the result. Do not require a fixed number of
+Task evidence when it helps assess the result. Do not require a fixed number of
 alternatives, a separate comparison document, or a justification for every
 helper. The quality of the implementation and its evidence matters more than
 the amount of recorded deliberation.

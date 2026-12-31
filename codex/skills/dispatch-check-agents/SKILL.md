@@ -1,74 +1,52 @@
 ---
 name: dispatch-check-agents
-description: Start or resume native verification, exploration and review agents after the owning workflow selects their roles and allocations.
+description: Dispatch native history-isolated verification runners, source reviewers and exploratory testers for the owning caller.
 ---
 
-# Dispatch native check agents
+# Dispatch independent check agents
 
-Act only as the local scheduling adapter for `verify`, `exploratory-testing` or `review`. A planned
-Work Lead dispatches its own leaves. The Task Lead dispatches integration checks and exploration.
-The initiating session owns lightweight and standalone checks. Do not start Work roots here, choose
-policy, write source, or decide acceptance.
+Use only for [verify](../verify/SKILL.md),
+[source-review](../source-review/SKILL.md) and
+[exploratory-testing](../exploratory-testing/SKILL.md).
+The Task Lead or standalone caller launches all checks directly. No
+implementation, finding assessment, acceptance or policy selection here.
 
-## Input and binding
+## Enforce the assignment
 
-Require the exact target/workspace, selected logical role, complete bounded
-role message, approved effective model/effort, deterministic pending order,
-fresh/follow-up/replacement intent, prior identity when relevant, and output
-contract. Native leaves are verification runners, source reviewers or exploratory
-testers. Only the Task Lead or lightweight initiator may dispatch one
-independent `exploratory-tester` under [the exploration contract](../exploratory-testing/SKILL.md).
-Require its agreed scope, authority, fixed target, remaining trials and
-original deadline. Do not create Herdr tabs for any check. Reconcile old
-processes before replacement. A new exploration request inherits consumption. For finding
-integration the owner uses the [independent session](../review/references/finding-session.md). Missing or conflicting input is `BLOCKED`.
+Verify the [role, model and effort](../create-plan/references/model-allocation.md)
+against the installed profile and runtime. Use a fresh native leaf with
+`fork_turns="none"` or equivalent empty history, no descendants and no
+model fallback. Do not pass the parent's conversation or depend on writer
+conclusions. Confirm actual sandbox, role restrictions and permissions.
+Read-only reviewers never edit. Workspace write for a runner or tester
+permits only declared isolated effects within the agreement. Role text
+alone cannot prove OS enforcement.
 
-Resolve the selected installed profile and effective instructions before
-dispatch. Use its exact approved model/effort; do not assume inheritance from
-the Work Lead. If a named profile is unavailable, a complete equivalent role
-contract may be supplied only when the runtime can enforce the same allocation
-and read/check-only boundary. Otherwise report `BLOCKED`. Never promote,
-substitute, or retry with another model. An explicit runtime binding must not
-conflict with a profile's enforced settings.
+Before sending record request ID, role, exact target, permitted operations,
+required inputs, evidence paths, return contract and pending order. Pass
+only the assigned scope and directly readable sources. Supply the runner's
+ordered matrix and mutation checks, the reviewer's perspective, depth,
+policy and evidence, or the tester's agreement, original deadline and
+remaining trials. Do not mix assignments or infer permissions from output.
 
-Every fresh leaf uses `fork_turns="none"` or an equivalent empty history.
-Supply only role-owned evidence and directly readable authority sources.
-Leaves never spawn descendants. A compatible safely idle same-perspective reviewer may receive a
-fresh complete handoff; do not reuse a prior report as a new-head inspection.
+Require the runner to exclude secrets from commands, observations, output
+and references before reporting or saving. Identify omissions and retain
+safe evidence. If that evidence is insufficient, report BLOCKED and keep
+any independently established FAIL.
 
-## Scheduling and evidence
+## Schedule and return
 
-Attempt selected native dispatch in the owning session. Runtime admission owns
-local concurrency, not Task readiness or total capacity across independent
-Work sessions. A rejected spawn stays pending in the supplied order. Retry
-after relevant progress or availability evidence without dropping gates,
-changing allocations, or calculating leases. Prefer the configured default wait
-timeout. When work is known to take longer, use a longer timeout within the
-active tool and responsiveness limits. Keep waits bounded and event-responsive;
-do not busy-poll unchanged state or prevent required user updates.
+Hold if the target is being edited. Run independent source reviewers
+concurrently on a stable version after Task verification PASS or directly
+for standalone review. Exploration has exclusive access with a single tester.
+Limit each owner's direct children to the lesser of 16 and effective
+capacity, with depth 1. Preserve every unstarted role in selected order.
+Retry after observable progress without dropping coverage or busy polling.
 
-Normal reviewers may run concurrently after current independent `PASS` coverage,
-including explicitly carried evidence under the coordinator's applicability rule. Do not
-overlap source edits with verification or review of that source, run duplicate
-checks, integrate incomplete ordinary reports, or correct before triage.
-Inspect live identities only when duplicate prevention, liveness, interruption,
-replacement, or teardown makes them relevant.
-
-The runner receives declared rows, exact target, environment and mutation
-checks, not a request to choose tests or interpret failures. Reviewers receive
-the verified target, selected perspective, relevant authority, Review context
-and policy with effective coverage and source-review depth, the supplied depth
-reference, raw observations and relevant prior evidence. Preserve legacy policy
-meaning; do not insert a new depth default into an old approved handoff. Do not relay ordinary Work-local transitions to the Task Lead.
-
-## Interruption and return
-
-A timeout does not prove a leaf stopped. Before replacement or new source
-edits, resolve the old leaf's state and preserve completed evidence. Retry only
-the same selected compatible role; uncertain overlap is `BLOCKED`.
-
-Return target, role, effective model/effort, leaf identity, workspace, pending
-order, report, interruption observations, and gaps to the local phase owner.
-Do not release dependencies, issue Task Acceptance, publish, merge, or
-clean up. Old approved execution topologies require their exact prior assets;
-do not translate an old writer dispatch into this check-leaf adapter.
+Keep a rejected launch pending. Check old processes and delivery before
+replacement. A timeout, missing listing or interruption does not prove
+termination. No duplicate requests or resumption of stale reviewers on
+a changed target. Return role, allocation, child identity, request, actual
+target, observations, limitations, remaining roles and pending status.
+Store delayed reports on their original version. No other role may stand
+in for a required independent check.

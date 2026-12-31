@@ -340,7 +340,7 @@ check preservation of unchanged prior approved decisions. Verify:
 - explicitly accepted deferrals with their intent and impact.
 
 Do not compare the final document only to itself or discard working notes before
-this check. Retire the owned resume checkpoint and Draft snapshot only after exact
+this check. Refresh the durable Task checkpoint and retire any owned temporary Draft snapshot only after exact
 approval and successful preservation checking. If coverage is missing, retain
 the sources and report the gap; do not silently fill a new material decision.
 If repairing a preservation gap changes the final text, present the repaired
@@ -353,8 +353,8 @@ approval or manufactured snapshot.
 
 Return to `agentic-engineering-workflow` the current phase, working/final Draft
 identity and status, aligned sources/currentness, pending questions/evidence,
-readiness result, exact approval state, preservation-check result, temporary
-checkpoint/snapshot lifecycle, and any affected re-entry. This skill does not enter
+readiness result, exact approval state, preservation-check result, Task
+checkpoint and temporary snapshot lifecycle, and any affected re-entry. This skill does not enter
 implementation planning.
 
 ## Derive the Task Contract after approval

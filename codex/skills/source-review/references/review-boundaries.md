@@ -26,13 +26,16 @@ approved non-problems and settled decisions; reassess them only with materially
 new evidence. Do not invent a new requirement to justify an improvement.
 
 A qualifying improvement is a Should Improve finding and enters the existing
-integration/triage route. Triage verifies the benefit and remedy as well as
+independent assessment route. Triage verifies the benefit and remedy as well as
 scope and authority. An owned, bounded implementation improvement within
 existing authorization can be Fix without separate approval for every item;
 raw review advice alone never authorizes edits. A design/public-contract change,
 material scope expansion or unresolved user-owned trade-off still needs the
-engineer. Standalone review remains read-only and grants no implementation
-authority. Independent out-of-scope concerns remain non-blocking, not a backlog.
+engineer. The Task Lead applies the
+[scope decisions](../../receiving-code-review/SKILL.md#decide-correction-scope)
+and records why an independent Follow-up leaves acceptance intact. A
+regression or unmet requirement always holds acceptance. Standalone review
+remains read-only and grants no implementation or disposition authority.
 
 ## Keep autonomous correction proportionate
 
@@ -55,14 +58,14 @@ declaring an input missing, inspect directly available relevant sources.
 - A source reviewer returns CLEAN or FINDINGS for a meaningfully inspected,
   stable bounded scope, stating complete or partial coverage, unavailable
   surfaces, assumptions and any unfulfilled requested obligation. Missing
-  unrelated tests, a base diff, or Work artifacts does not block a standalone
+  unrelated tests, a base diff, or Task artifacts does not block a standalone
   fileset review merely because those inputs appear in a general role template.
 - Return BLOCKED when the target cannot be identified or remains stale, the
   assigned review cannot be meaningfully performed, or an essential prerequisite
   such as required authority, access or independent allocation is unavailable.
   Identify the affected obligation and exact recovery condition. Preserve
   independently usable observations; do not invent certainty about the gap.
-- A partial leaf CLEAN is never complete Work/integration Acceptance evidence.
+- A partial leaf CLEAN is never complete Task acceptance evidence.
   The owner holds the affected gate until every required obligation has current
   verification and review coverage. Recover missing inputs or dispatch only
   uncovered/invalidated checks under the existing policy. An authority gap
@@ -71,5 +74,5 @@ declaring an input missing, inspect directly available relevant sources.
 
 For example, an examples-only standalone review can be CLEAN with a disclosed
 absence of test bodies. A required test-quality pass with those same bodies
-unavailable leaves that Work gate held. An unknown or concurrently changed
+unavailable leaves that Task gate held. An unknown or concurrently changed
 target is BLOCKED.

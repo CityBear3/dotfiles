@@ -35,6 +35,7 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     fs::create_dir_all(skills_home.join("unmanaged")).expect("create unmanaged skill");
     fs::create_dir_all(&state_dir).expect("create isolated installer state");
     let retired = [
+        "finding-integrator",
         "implementer",
         "implementation-verifier",
         "code-reviewer",
@@ -55,7 +56,14 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
         fs::write(codex_home.join("agents").join(name), b"old managed role\n")
             .expect("write old managed role");
     }
-    for name in ["dispatch-task-leads", "execute-task"] {
+    let retired_skills = [
+        "dispatch-task-leads",
+        "execute-task",
+        "execute-work",
+        "dispatch-work-leads",
+        "execute-lightweight-task",
+    ];
+    for name in retired_skills {
         let legacy = skills_home.join(name);
         fs::create_dir(&legacy).expect("create prior managed skill");
         fs::write(legacy.join("SKILL.md"), b"old role").expect("seed prior role");
@@ -63,7 +71,7 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     let manifest = serde_json::json!({
         "version": 1,
         "global_agents": false,
-        "skills": ["dispatch-task-leads", "execute-task"],
+        "skills": retired_skills,
         "agents": owned_agents,
     });
     fs::write(
@@ -85,21 +93,13 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     )
     .expect("write unmanaged configuration");
 
+    let prior_agents = directory_files(&codex_home.join("agents"));
+    let prior_skills = directory_files(&skills_home);
+    let prior_config = fs::read(codex_home.join("config.toml")).expect("read prior config");
+
     // Act
     let install = || {
-        Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"))
-            .env_clear()
-            .env("HOME", temporary.path().join("unused-home"))
-            .env("TMPDIR", temporary.path())
-            .env("PATH", "/usr/bin:/bin")
-            .arg("--source-root")
-            .arg(&source_root)
-            .args(["install", "--agent-threads", "4", "--codex-home"])
-            .arg(&codex_home)
-            .arg("--skills-home")
-            .arg(&skills_home)
-            .arg("--state-dir")
-            .arg(&state_dir)
+        install_at(temporary.path(), &source_root, &codex_home, &skills_home)
             .output()
             .expect("run real installer on isolated destinations")
     };
@@ -124,15 +124,20 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
     installed_skills.remove(Path::new("unmanaged/SKILL.md"));
     assert_eq!(installed_skills, source_skills);
     for path in [
-        "execute-work/references/work-lead.md",
-        "dispatch-work-leads/SKILL.md",
+        "dispatch-implementation-agents/SKILL.md",
+        "workflow-review/SKILL.md",
+        "source-review/SKILL.md",
+        "challenge-findings/SKILL.md",
+        "challenge-findings/scripts/challenge.py",
+        "challenge-findings/references/assessor.md",
+        "challenge-findings/references/result.json",
         "agentic-engineering-workflow/scripts/assignment.py",
         "agentic-engineering-workflow/references/task-lead-handoff.md",
         "exploratory-testing/SKILL.md",
     ] {
         assert!(installed_skills.contains_key(Path::new(path)), "{path}");
     }
-    for retired in ["execute-task", "dispatch-task-leads"] {
+    for retired in retired_skills {
         assert!(!skills_home.join(retired).exists());
     }
     let bindings = installed_agents
@@ -186,7 +191,12 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             "read-only",
         ),
         ("risk-reviewer", "gpt-6.3-astra", "high", "read-only"),
-        ("finding-integrator", "gpt-6.3-astra", "xhigh", "read-only"),
+        (
+            "implementation-agent",
+            "gpt-6.3-astra",
+            "xhigh",
+            "workspace-write",
+        ),
         (
             "design-alignment-reviewer",
             "gpt-6.3-astra",
@@ -230,7 +240,14 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
         config["shell_environment_policy"],
         declared_config["shell_environment_policy"]
     );
-    assert_eq!(config["agents"]["max_threads"].as_integer(), Some(4));
+    assert_eq!(
+        (
+            config["agents"]["max_threads"].as_integer(),
+            config["agents"]["max_depth"].as_integer()
+        ),
+        (Some(16), Some(1))
+    );
+    assert_eq!(config["agents"], declared_config["agents"]);
     assert_eq!(
         config["features"]["context_management"]["experimental_mode"].as_bool(),
         Some(true)
@@ -253,6 +270,275 @@ fn workflow_bundle_replaces_owned_roles_and_preserves_unmanaged_assets() {
             ),
         ]))
     );
+
+    // A no-op reinstall must leave the original ownership and contents restorable.
+    let restored = isolated_installer(temporary.path(), &source_root)
+        .args(["restore", "--state-dir"])
+        .arg(&state_dir)
+        .output()
+        .expect("restore prior workflow bundle");
+    assert!(restored.status.success(), "{restored:?}");
+    assert_eq!(
+        fs::read(state_dir.join("manifest-v1.json")).expect("read restored manifest"),
+        serde_json::to_vec(&manifest).expect("original compact manifest bytes")
+    );
+    assert_eq!(directory_files(&skills_home), prior_skills);
+    assert_eq!(directory_files(&codex_home.join("agents")), prior_agents);
+    assert_eq!(
+        fs::read(codex_home.join("config.toml")).expect("read restored config"),
+        prior_config
+    );
+    assert_eq!(
+        fs::read(&system_sentinel).expect("read system sentinel"),
+        b"system-owned\n"
+    );
+}
+
+#[test]
+fn retired_names_without_manifest_ownership_remain_untouched() {
+    // Arrange
+    let temporary = process_tempdir("unmanaged-retired-workflow");
+    let source = source_fixture(temporary.path());
+    let home = temporary.path().join("home");
+    let agents = home.join(".codex/agents");
+    let skills = home.join(".agents/skills");
+    fs::create_dir_all(&agents).expect("create isolated agent root");
+    let role = agents.join("finding-integrator.toml");
+    fs::write(&role, b"personal role").expect("seed unowned role");
+    let retired = [
+        "execute-work",
+        "dispatch-work-leads",
+        "execute-lightweight-task",
+    ];
+    for name in retired {
+        fs::create_dir_all(skills.join(name)).expect("create unowned skill");
+        fs::write(skills.join(name).join("SKILL.md"), b"personal skill")
+            .expect("seed unowned skill");
+    }
+
+    // Act
+    let output = isolated_installer(temporary.path(), &source)
+        .arg("install")
+        .output()
+        .expect("install into isolated HOME");
+
+    // Assert
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        fs::read(role).expect("read retained role"),
+        b"personal role"
+    );
+    for name in retired {
+        assert_eq!(
+            fs::read(skills.join(name).join("SKILL.md")).expect("read retained skill"),
+            b"personal skill",
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn retired_role_can_be_removed_and_restored_when_only_skills_home_changes() {
+    // The changed skills home has no removal candidate. Only the role is retired.
+    let temporary = process_tempdir("retired-role-restore");
+    let root = temporary.path();
+    let previous = source_fixture(&root.join("previous"));
+    let current = source_fixture(&root.join("current"));
+    let codex = root.join("codex");
+    let other = root.join("empty-skills");
+    let state = root.join("state");
+    let manifest = state.join("manifest-v1.json");
+    let role = "agents/finding-integrator.toml";
+    fs::create_dir(&codex).expect("create Codex home");
+    fs::create_dir_all(previous.join("skills/execute-work")).expect("create old skill");
+    fs::write(previous.join("skills/execute-work/SKILL.md"), b"old").expect("seed skill");
+    fs::write(previous.join(role), b"old role").expect("seed retired role");
+    let first = install_at(root, &previous, &codex, &root.join("skills"))
+        .output()
+        .expect("install prior bundle");
+    assert!(first.status.success(), "{first:?}");
+    let prior_manifest = fs::read(&manifest).expect("capture prior manifest");
+
+    let preview = install_at(root, &current, &codex, &other)
+        .arg("--dry-run")
+        .output()
+        .expect("preview retirement");
+    assert!(preview.status.success(), "{preview:?}");
+    let plan = String::from_utf8(preview.stdout).expect("UTF-8 plan");
+    assert!(!plan.contains("skill/execute-work"), "{plan}");
+    assert!(
+        plan.lines()
+            .any(|line| line.contains("REMOVE") && line.contains("agent/finding-integrator.toml")),
+        "{plan}"
+    );
+
+    let migrated = install_at(root, &current, &codex, &other)
+        .output()
+        .expect("retire role");
+    assert!(migrated.status.success(), "{migrated:?}");
+    assert!(!codex.join(role).exists());
+
+    let restored = isolated_installer(root, &current)
+        .args(["restore", "--state-dir"])
+        .arg(&state)
+        .output()
+        .expect("restore prior bundle");
+    assert!(restored.status.success(), "{restored:?}");
+    assert_eq!(fs::read(codex.join(role)).expect("read role"), b"old role");
+    assert_eq!(fs::read(manifest).expect("read manifest"), prior_manifest);
+}
+
+#[test]
+fn retired_destination_check_preserves_manifest_rules_for_other_names() {
+    // Arrange a copy of a managed skill tree with one current and one unrelated stale name.
+    let temporary = process_tempdir("unrelated-skill-names");
+    let root = temporary.path();
+    let previous = source_fixture(&root.join("previous"));
+    let current = source_fixture(&root.join("current"));
+    let codex = root.join("codex");
+    let skills = root.join("skills");
+    let other = root.join("other-skills");
+    fs::create_dir(&codex).expect("create Codex home");
+    fs::create_dir(previous.join("skills/other-stale")).expect("create stale skill");
+    fs::write(previous.join("skills/other-stale/SKILL.md"), b"old").expect("seed skill");
+    let first = install_at(root, &previous, &codex, &skills)
+        .output()
+        .expect("install prior bundle");
+    assert!(first.status.success(), "{first:?}");
+    for name in ["fixture-skill", "other-stale"] {
+        fs::create_dir_all(other.join(name)).expect("create skill copy");
+        let file = Path::new(name).join("SKILL.md");
+        fs::copy(skills.join(&file), other.join(&file)).expect("copy managed skill");
+    }
+
+    // Act
+    let preview = install_at(root, &current, &codex, &other)
+        .arg("--dry-run")
+        .output()
+        .expect("preview existing manifest rules");
+
+    // Assert
+    assert!(preview.status.success(), "{preview:?}");
+    let plan = String::from_utf8(preview.stdout).expect("UTF-8 plan");
+    assert!(
+        plan.lines()
+            .any(|line| line.contains("NO-OP") && line.contains("skill/fixture-skill")),
+        "{plan}"
+    );
+    assert!(
+        plan.lines()
+            .any(|line| line.contains("REMOVE") && line.contains("skill/other-stale")),
+        "{plan}"
+    );
+}
+
+#[test]
+fn retired_names_at_a_different_destination_are_never_removed() {
+    // Arrange a real prior installation and unrelated same-name assets.
+    let temporary = process_tempdir("retired-destination");
+    let root = temporary.path();
+    let old = source_fixture(&root.join("previous"));
+    let current = source_fixture(&root.join("current"));
+    let codex = root.join("codex");
+    let skills = root.join("skills");
+    let state = root.join("state");
+    let other = root.join("other");
+    fs::create_dir(&codex).expect("create initial Codex home");
+    let retired_skills = [
+        "execute-work",
+        "dispatch-work-leads",
+        "execute-lightweight-task",
+    ];
+    let role = Path::new("agents/finding-integrator.toml");
+    for name in retired_skills {
+        let skill = old.join("skills").join(name);
+        fs::create_dir(&skill).expect("create old skill");
+        fs::write(skill.join("SKILL.md"), b"old skill").expect("write old skill");
+    }
+    fs::write(old.join(role), b"old agent").expect("write old agent");
+    let first = install_at(root, &old, &codex, &skills)
+        .output()
+        .expect("install previous bundle");
+    assert!(first.status.success(), "{first:?}");
+    let before = directory_files(&state);
+    let original_skills = directory_files(&skills);
+    let original_agents = directory_files(&codex.join("agents"));
+    let personal_skills = other.join("skills");
+    let personal_codex = other.join("codex");
+    let skill_dirs = retired_skills.map(|name| personal_skills.join(name));
+    for dir in &skill_dirs {
+        fs::create_dir_all(dir).expect("create personal skill");
+        fs::write(dir.join("SKILL.md"), b"personal skill").expect("write personal skill");
+    }
+    let personal_role = personal_codex.join(role);
+    fs::create_dir_all(personal_codex.join("agents")).expect("create personal agents");
+    fs::write(&personal_role, b"personal agent").expect("write personal agent");
+    let skill_files = directory_files(&personal_skills);
+    let agent_files = directory_files(&personal_codex.join("agents"));
+
+    // Change just one destination, retaining the state of the original install.
+    for (codex_home, skills_home, conflicts) in [
+        (&codex, &personal_skills, skill_dirs.as_slice()),
+        (
+            &personal_codex,
+            &skills,
+            std::slice::from_ref(&personal_role),
+        ),
+    ] {
+        for flags in [&["--dry-run"][..], &[]] {
+            let output = install_at(root, &current, codex_home, skills_home)
+                .args(flags)
+                .output()
+                .expect("attempt migration");
+            assert_eq!(output.status.code(), Some(2), "{output:?}");
+            let error = String::from_utf8(output.stderr).expect("UTF-8 conflict");
+            for path in conflicts {
+                assert!(
+                    error.contains(path.to_str().expect("UTF-8 path")),
+                    "{error}"
+                );
+            }
+            assert_eq!(directory_files(&personal_skills), skill_files);
+            assert_eq!(directory_files(&personal_codex.join("agents")), agent_files);
+            assert_eq!(directory_files(&state), before);
+            assert_eq!(directory_files(&skills), original_skills);
+            assert_eq!(directory_files(&codex.join("agents")), original_agents);
+        }
+    }
+
+    // A conflict must leave the original installation upgradable.
+    let retry = install_at(root, &current, &codex, &skills)
+        .output()
+        .expect("retry at the original destinations");
+    assert!(retry.status.success(), "{retry:?}");
+    for name in retired_skills {
+        assert!(!skills.join(name).exists());
+    }
+    assert!(!codex.join(role).exists());
+}
+
+fn isolated_installer(root: &Path, source: &Path) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_dotfiles-codex-installer"));
+    command
+        .env_clear()
+        .env("HOME", root.join("home"))
+        .env("TMPDIR", root)
+        .env("PATH", "/usr/bin:/bin")
+        .arg("--source-root")
+        .arg(source);
+    command
+}
+
+fn install_at(root: &Path, source: &Path, codex_home: &Path, skills_home: &Path) -> Command {
+    let mut install = isolated_installer(root, source);
+    install
+        .args(["install", "--state-dir"])
+        .arg(root.join("state"))
+        .arg("--codex-home")
+        .arg(codex_home)
+        .arg("--skills-home")
+        .arg(skills_home);
+    install
 }
 
 fn directory_files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {

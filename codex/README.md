@@ -62,20 +62,18 @@ architecture exploration and writing loop:
 The Draft is the single architecture work product, distinguishing proposals,
 settled choices, evidence and limits, and open questions. `Design Ready` means
 ready for final whole-document approval, not permission to start drafting.
-The temporary `checkpoint.md` retains the current input/alignment resume state
-and source references at alignment completion, handoffs and planned interruptions.
-Requirements originals, supplements, and relied-on evidence survive its
-retirement after approval and a preservation check. An exact pre-finalization
-Draft snapshot separately supports that preservation comparison. Task Contracts
-and Implementation Plans turn the design into authorized execution, followed by
-the autonomous implementation, verification, review, and correction loops.
+The `checkpoint` inside `task.json` records current alignment and source
+references. An exact pre-finalization Draft snapshot supports comparison
+with the approved result. Keep requirements and decisions at durable sources.
+The engineer approves the Design Doc, then the Task Contract, then both
+plans together. Execution permission is a separate decision.
 See the [planned workflow](skills/agentic-engineering-workflow/references/planned.md)
 for transitions and approvals.
 
 For new Design Docs use the engineer's destination, then an applicable
 project convention such as `design/`, otherwise `.task/design/`. Revise one
 canonical document through Draft, approval and later revisions. Checkpoints,
-contracts, plans, optional search caches and required immutable Draft snapshots
+contracts, plans, evidence and required immutable Draft snapshots
 use the Git-ignored `.task/tasks/<Task-ID>/` directory. Existing documents
 and in-flight paths retain their identities, and requirements originals remain
 at durable sources. There is no copy-to-publish step or automatic generation of
@@ -156,7 +154,7 @@ The install options are:
 |---|---|
 | `--dry-run` | Print `CREATE`, `REPLACE`, `REMOVE`, and `NO-OP` actions without changing the destination or state |
 | `--adopt-existing` | Allow the first install to take ownership of existing same-name assets |
-| `--agent-threads auto\|2..=32` | Select the value merged into `agents.max_threads`; the default is `auto` |
+| `--agent-threads auto\|2..=32` | Select the value merged into `agents.max_threads`; the default is `16` |
 | `--codex-home PATH` | Override the Codex home |
 | `--skills-home PATH` | Override the personal skills destination |
 | `--state-dir PATH` | Override the installer state directory |
@@ -174,13 +172,17 @@ An existing same-name guidance file, skill, or agent is a conflict until the ins
 ./codex/install.sh --adopt-existing
 ```
 
-A successful install writes the ownership manifest. Later installs use that manifest to replace or remove only installer-owned names, so `--adopt-existing` is no longer needed for those assets.
+A successful install records owned names in the manifest. Later installs
+can update those names without `--adopt-existing`. Keep the state directory
+with its original Codex and skills homes. Reusing it at another destination
+can replace same-name personal assets. Restore uses the selected backup's
+destinations and restores the captured manifest along with the files.
 
 ### Agent concurrency
 
-`--agent-threads` accepts `auto` or an integer from `2` through `32`; `auto` is the default. The selected value is written to `agents.max_threads`.
+`--agent-threads` accepts `auto` or an integer from `2` through `32`; the default is `16`. The selected value is written to `agents.max_threads`.
 
-Automatic selection uses logical CPU count and physical memory:
+Explicit `auto` uses logical CPU count and physical memory:
 
 - 4 threads when there are fewer than 8 logical CPUs or less than 16 GiB of memory.
 - 8 threads when there are at least 12 logical CPUs and at least 32 GiB of memory.
@@ -188,254 +190,121 @@ Automatic selection uses logical CPU count and physical memory:
 
 ### Agent hierarchy and inventory
 
-For new planned work the engineer and Astra own design and planning. After
-plan approval and permission to start, a separate Astra Task Lead coordinates
-Work readiness, dependency release, cross-Work staleness, integration and
-Task Acceptance in the engineer's visible Herdr workspace. Each new planned Work
-uses an independent Codex root session in its approved Herdr worktree. That
-Work Lead is both sole writer and local implementation/check/correction loop
-owner; there is no separate implementer.
+Use [agentic-engineering-workflow](skills/agentic-engineering-workflow/SKILL.md)
+for engineering requests. For [skill maintenance](skills/agentic-engineering-workflow/SKILL.md#skill-maintenance)
+limited to text, edit the source and inspect the diff and affected callers.
+Tests of skill prose are prohibited. Test changes to executable behavior.
 
-The Task Lead uses [dispatch-work-leads](skills/dispatch-work-leads/SKILL.md)
-to start or resume those independent Herdr sessions. Within each session,
-`verify` and `review` use
-[dispatch-check-agents](skills/dispatch-check-agents/SKILL.md) for native check
-agents. The shared check dispatcher handles role/model binding, handoffs and
-restart safety; verification and review retain their own decision criteria.
+Each planned outcome gets one Task, short-lived branch, linked worktree
+and normally one PR to trunk. Small planned changes follow the same approval
+and acceptance order. [create-plan](skills/create-plan/SKILL.md) records implementation
+steps, dependencies, milestones and an accompanying verification plan.
+See [the paired example](skills/create-plan/example-plan.md).
 
-New Work workspaces use their initial pane for the Work Lead after verifying
-the Work worktree and shell readiness. Preparation does not open an editor or
-create an editor-only pane. Open and rearrange an editor manually when needed,
-coordinating saves with the Work Lead. Dispatch and re-entry use the recorded
-Work Lead pane ID rather than its screen position or current focus.
+Keep design and the sole [Task record](skills/agentic-engineering-workflow/references/assignment.md)
+at the parent Herdr workspace. After approval and execution permission,
+[create-workspace](skills/create-workspace/SKILL.md) compares
+`herdr worktree list --workspace "$parent"` with actual Git. It creates
+a linked child using `herdr worktree create --workspace "$parent" --branch "$branch" --base "$base" --path "$task_path" --no-focus`,
+opens an existing linked checkout using
+`herdr worktree open --workspace "$parent" --path "$task_path" --no-focus`,
+or joins a verified open child. Confirm the returned parent, child, tab,
+pane, terminal, actual branch and path. Interrupted creation requires
+reconciliation before retry. Never substitute a regular tab or raw worktree.
 
-~~~text
-Engineer + Astra (design and planning)
-  |
-  | approved plan + permission to execute
-  v
-Task Lead (Astra, separate visible Herdr tab)
-  |
-  +-- visible server --> Work session A / worktree A
-  |               +-- native verification-runner
-  |               +-- native spec, implementation-quality and design-alignment reviews
-  |               +-- native risk reviewer for each of the nine perspectives
-  |               `-- on-demand independent finding session
-  |
-  `-- same visible server ---> Work session B / worktree B
-                  `-- native checks owned by Work Lead B
-~~~
+The [handoff](skills/agentic-engineering-workflow/references/task-lead-handoff.md)
+starts the separate Task Lead in that child. Claim, send and acknowledgement
+are versioned separately. Before receipt and on resume the lead probes write
+access to the coordination Task directory. Failure holds receipt and new
+requests. Preserve the original lead receipt after a move. Check the current
+worktree listing, agent, pane, thread and process because inherited variables
+can be stale. Record the current route separately. Resume by project and Task
+ID. Join a verified live lead. After `claim` or `replace` use
+[recovery reservations](skills/agentic-engineering-workflow/references/assignment.md#reserve-recovery-for-an-existing-assignment).
+Verify stopping and attribution before the sole `recover` winner reopens
+a closed child. Reconcile and `settle` before further action. Before
+acknowledgement require verified non-delivery and check the reopened
+shell for replacement. Never resume or resend to that old route. After
+acknowledgement separately reserve the original thread's restoration,
+even if the child was already open. Only that lead updates progress.
+Hold uncertain results and reconcile outstanding requests and edits.
 
-Use the same visible Herdr server for all Leads. New tabs and workspaces
-preserve focus. If a project view omits a Work, look up the Task ID and Work
-ID in the coordination checkout's `.task/tasks/<Task-ID>/task.json`. From
-any session, name the project and Task ID to resume. The
-[assignment protocol](skills/agentic-engineering-workflow/references/assignment.md)
-uses Python 3 and Git to guard updates. Active owners are joined. A stopped
-coordinator can resume without replaying implementation. Preserve local edits,
-pending questions and original approvals. See the
-[Task Lead handoff](skills/agentic-engineering-workflow/references/task-lead-handoff.md).
+At the coordination checkout `.task/owner.json` names the project and root.
+The ignored `.task/tasks/<Task-ID>/` contains `task.json` (independent
+status and phase plus one complete checkpoint), `contract.md`, `plan.md`,
+`verification-plan.md`, `evidence/{verification,review,exploration,assessment}/`
+and `report.md`. Keep these in place after child worktree cleanup.
 
-After Work acceptance the Task Lead runs required integration verification,
-[agreed exploration](skills/exploratory-testing/SKILL.md) and targeted review
-on one target. Exploration uses one independent tester within the original
-time and trial limits. Incomplete required evidence or suspected violations
-hold acceptance. Implementation Tasks normally reach `completed` once
-acceptance is current and the Task Lead confirms every target PR merged
-into its intended destination with the accepted changes present. The
-engineer normally merges. An explicit alternative delivery agreement takes
-precedence. Permission to open a PR alone does not change the default.
-Resume [delivery](skills/agentic-engineering-workflow/references/completion.md#reconcile-delivery)
-on the same Task for supplied reviews or CI results. Ready dependents can
-start before merge.
-Retain local results and report.md even after cancellation or Work cleanup.
+The tracked defaults are `agents.max_threads = 16` and `agents.max_depth = 1`.
+Even with an explicit higher setting each lead limits native children to 16,
+or fewer when runtime capacity is lower. Queue remaining roles in order.
+Children cannot delegate. Check [role allocations](skills/create-plan/references/model-allocation.md)
+and effective access on every launch. Both roots and the Implementation Agent
+use GPT-6.3 Astra/xhigh. Native checks start without parent history.
 
-Lightweight work stays in the initiating session and uses independent
-native verification-runner and focused-reviewer gates. Integration and
-standalone checks belong to their respective Task Lead and initiator. Every new
-native leaf has empty inherited history and no descendants.
+- [execute-plan](skills/execute-plan/SKILL.md) uses
+  [dispatch-implementation-agents](skills/dispatch-implementation-agents/SKILL.md)
+  for one `implementation-agent` to implement, test and correct the Task.
+  Development checks remain separate from acceptance evidence.
+- After editing stops, [verify](skills/verify/SKILL.md) sends the fixed
+  version and mechanical matrix to `verification-runner` (GPT-6 Luna/low).
+  Required checks must pass before [workflow-review](skills/workflow-review/SKILL.md).
+- [source-review](skills/source-review/SKILL.md) defaults to comprehensive,
+  deep investigation with 12 reviewers, or one combined reviewer by agreement
+  for a small Task. [dispatch-check-agents](skills/dispatch-check-agents/SKILL.md)
+  assigns reviewers and `exploratory-tester` at GPT-6.3 Astra/high.
+- The lead separately starts [agreed exploration](skills/exploratory-testing/SKILL.md)
+  with other checks and edits stopped. Time and attempts are cumulative.
+  A required additional integration review follows exploration.
+- Standalone [review](skills/review/SKILL.md) starts with 11 reviewers and
+  needs no Task or PASS. Only an explicit request adds exploration after
+  source review. Assess all findings and report `standalone-only` without
+  correction, disposition or acceptance.
+- [challenge-findings](skills/challenge-findings/SKILL.md) requires the owner
+  to launch a fresh independent read-only Astra/xhigh session per ID and
+  attempt. Its offline checker cannot prove complete original coverage or
+  runtime restrictions.
 
-The default for `codex` is GPT-6.3 Astra with `xhigh` effort in both normal
-and Plan mode. New planned Task and Work Leads start with explicit model
-and effort settings for both modes. The task keeps each independent
-[finding assessment](skills/review/references/finding-session.md) and records its own disposition.
-Previously approved plans retain their recorded model and effort assignments.
+For Task verification, reviews, exploration, CI and PR feedback the lead
+[decides each disposition](skills/receiving-code-review/SKILL.md#decide-correction-scope)
+before delegating corrections. Record what changed from the base, authority
+for the remedy, intended and preserved behavior and narrower options.
+Only `Fix` goes to the writer. `Push back` needs contrary evidence.
+`Follow-up` explains why an independent concern leaves acceptance intact
+without starting another Task. `Escalate` holds affected work and acceptance
+for the engineer. The writer rechecks scope on receipt and during work,
+returning any overreach before editing. Recheck affected verification and
+exploration, with fresh reviewers for all perspectives on the correction.
 
-| Role | Model / effort | Boundary |
-| --- | --- | --- |
-| Task Lead (new plans) | GPT-6.3 Astra/xhigh | Separate Herdr session coordinating execution and Task Acceptance |
-| Work Lead (new plans) | GPT-6.3 Astra/high | Independent Herdr session; sole Work writer |
-| exploratory-tester | GPT-6.3 Astra/high | Agreed disposable data only |
-| verification-runner | GPT-6 Luna/low | Declared commands/observations only |
-| focused-reviewer | GPT-6.3 Astra/high | One combined reviewer for all lightweight perspectives |
-| spec-reviewer | GPT-6.3 Astra/high | Planned contract compliance |
-| implementation-quality-reviewer | GPT-6.3 Astra/high | Implementation and test quality |
-| risk-reviewer | GPT-6.3 Astra/high | One selected risk perspective per invocation |
-| finding-integrator | GPT-6.3 Astra/xhigh | Read-only challenge of every source finding |
-| design-alignment-reviewer | GPT-6.3 Astra/high | Design authority for the assigned target |
+At acceptance the Task Lead writes a [review one-pager](skills/agentic-engineering-workflow/references/execution.md#write-the-review-one-pager)
+at the start of `report.md`. See the [sample opening section](skills/agentic-engineering-workflow/references/example-report.md).
+Update it after rechecking a revised target. The local record suffices.
+For [optional sharing](skills/agentic-engineering-workflow/references/completion.md#share-the-one-pager-only-when-authorized)
+verify the Task entry, permission and previous posting. Report an unshared
+page locally. Sharing, PR publication and merge require separate authority.
 
-Risk review distinguishes communication API contracts, function/type API
-contracts (including module boundaries), behavioral responsibilities/guarantees,
-and security/trust boundaries. Behavioral review traces who guarantees an
-operation's meaning, invariants and state transitions in business applications
-or infrastructure. Security review traces realistic threats across protection
-boundaries in code the user owns or is authorized to have reviewed; it is
-read-only, does not require exploitation proof or Daybreak merely to select the
-perspective, and reports any restricted or unverified coverage. Planned and
-standalone reviews assign each risk perspective to its own invocation of the
-same `risk-reviewer` by default. The lightweight reviewer covers the same
-perspectives in one assignment. See
-[risk perspective guidance](skills/review/references/risk-perspectives.md).
+[Reconcile delivery](skills/agentic-engineering-workflow/references/completion.md#reconcile-delivery)
+before external actions and on resume. Keep the PR template. Confirm actual
+effects before retry. CI and review feedback stay in the same Task.
+Completion by default requires merge and applicable post-merge checks.
+Other endpoints need explicit agreement.
 
-New plans record the fixed role allocations for engineer confirmation at plan
-approval. Previously approved plans retain their recorded allocations. An
-unavailable allocation is `BLOCKED`. See the
-[plan-time allocation guidance](skills/create-plan/references/model-allocation.md).
+### Retired assets and old records
 
-The shared Work root instructions at `skills/execute-work/references/work-lead.md`
-install with that Skill. The launch handoff gives these instructions to each
-independent Work root. Herdr forwards the approved model, both normal/Plan-mode
-effort settings and the exact worktree as explicit Codex arguments.
+The installer retires `execute-work`, `dispatch-work-leads`,
+`execute-lightweight-task` and the `finding-integrator` role only when
+previously owned. For each of these four assets scheduled for removal,
+the installer compares its destination with the one recorded in the
+selected backup. A mismatch stops both dry-run and install with a conflict.
+An absent asset has no removal to check. Without a selected backup, the
+existing name-based ownership rules apply. Verify the original destinations
+and state together before installing.
 
-Every safe `agents/*.toml` source is installer-managed. The eight source
-profiles and their model/sandbox contracts install together with the Skills.
-Retired writer, duplicate quality/test, specialist-risk and duplicate-integrator
-profiles are removed only when previously installer-owned. Unrelated destination
-agents and system Skills remain untouched.
-
-The tracked configuration retains `agents.max_threads = 6` and
-`agents.max_depth = 2`. Installation still changes only max_threads according
-to the existing tier/override. These limits govern native session trees, not a
-shared Task-to-independent-Work tree or unlimited aggregate service capacity.
-Runtime-rejected leaves stay pending in order and retry after progress.
-Use bounded event-responsive waits within current tool/responsiveness limits;
-do not busy-poll unchanged state or introduce leases or another scheduler.
-
-The local loop owner constructs an exact current-target Verification Matrix:
-stable row IDs, obligations, commands/checks, directory/environment, expected
-mechanical observations, mismatch statuses, and source-state pre/final checks.
-The runner executes supplied rows in order, fail-fast, captures attributable raw
-output and always attempts the final mutation check. It cannot choose commands,
-assess adequacy, diagnose, suggest fixes or decide Acceptance. Ignored build/test
-artifacts are the only allowed writes. HEAD, branch or history changes alone
-do not trigger verification or review. The owner compares content, relevant
-dependencies, requirements and execution conditions, retaining original reports
-and explicit applicability reasons. Current coverage may combine fresh checks
-with carried evidence. Independent pre-commit or standalone reports can cover
-Work obligations after explicit content, authority, coverage and independence
-mapping; a label change or writer self-check does not supply a Work gate.
-
-Normal planned review uses independent spec and implementation-quality reviewers
-in parallel after PASS. New plans assign design alignment and all nine risk
-perspectives, including when planning surfaced no specific risk. Each review
-reports the evidence from the target or why the inspected surface does not apply.
-New policies separate coverage mode (`mode`) from source-review depth (`depth`).
-New planned, lightweight and standalone reviews default to `comprehensive` +
-`deep`. Lightweight review assigns all perspectives to one independent
-reviewer. Standalone review covers the requested target and honors explicit
-narrowing. The [depth contract](skills/review/references/review-depth.md) guides
-premise checks, concrete paths, counterexamples and disconfirming evidence
-within each source reviewer's assignment. Depth does not change model effort,
-source reviewer count, finding thresholds, assessment coverage or triage authority.
-Existing approved policies retain their meaning: old `mode: deep` still names
-broad coverage, and missing depth is not an automatic upgrade. Reused evidence
-must actually support the receiving policy's depth without relabeling old reports.
-
-Planned and lightweight writers use the shared
-[implementation quality guidance](skills/execute-work/references/implementation-quality.md)
-to evaluate meaningful internal choices using language Skills, relevant hints,
-existing code and version-appropriate official documentation. The
-[test contract](skills/test-driven-development/SKILL.md#test-contract) asks who
-owns each tested guarantee, whether assertions detect its violation, and whether
-tests unnecessarily depend on replaceable internals. Quality review applies the
-same criteria to the actual result. Hints do not override approved design or
-require every suggested pattern, and research does not grant broader scope.
-
-Every mode evaluates worthwhile implementation improvements within the contract,
-project rules and approved scope. Concrete benefits must justify change,
-complexity and verification cost; qualifying Should Improve findings enter normal
-triage and authorized correction. Correction review starts at the changed delta
-without restarting improvement discovery over unaffected code. Source reviews
-can disclose partial bounded coverage; required Work/integration gates still
-need complete coverage. See the [review boundaries](skills/review/references/review-boundaries.md).
-Every independently testable finding gets a fresh read-only Codex session.
-Only claims that need joint comparison, such as duplicate reports of one defect
-or conflicting claims about the same behavior, share a session. Each original
-finding gets its own assessment and task decision. Clean reviews start no finding
-sessions.
-
-A correction retains the Work Lead session and creates H2 with fresh affected
-verification and explicitly carried unaffected rows.
-Every source-review perspective inspects the delta from the last reviewed target
-and records its effect or why it has no impact. The original finding owner also
-checks that the correction resolves it. Lightweight review covers all perspectives
-in one assignment. See [correction review](skills/review/SKILL.md#review-the-correction-delta).
-
-Work results carry exact Git/authority and independent gate evidence or direct
-references. Herdr readiness/lifecycle, terminal output, agent identity and
-conversation are not Acceptance. A wait timeout does not authorize another
-writer. Work Accepted completes the local quality decision. The Task Lead
-matches that result to its assigned Work, authority, actual target and relied-on
-inputs before releasing dependencies; it does not re-audit local test adequacy,
-raw reports or reviewer judgments. Work-owned gate details remain accessible by
-reference for concrete discrepancies or requested diagnosis. Task coverage
-maps approved clauses to Accepted Works and named integration obligations;
-it does not reassess each Work's test coverage. Only the Task Lead issues
-Task Accepted.
-
-The optional `search-cache.md` shares costly discoveries worth reusing across
-independent Work Lead sessions. Create it only when that reuse is likely; use a
-Work handoff directly for one-off sharing. It is not a same-session memory log
-or a record of every search. The planning session owns the cache and transfers
-it to the Task Lead at handoff. Consumers use
-applicable findings and their sources only as navigation, rechecking changed
-sources or assumptions. No empty cache, routine lookup, or miss report is
-required, and cache absence or staleness never blocks progress. If created,
-the ignored file stays with the plan through authorized worktree removal.
-It never replaces current authority, Git, verification, or review evidence.
-TDD and focused writer checks likewise remain distinct from current independent
-Work Acceptance evidence.
-
-During active approved work, a procedural discrepancy or a phase's `BLOCKED`
-report returns to its owning loop for recovery. The owner resolves discoverable
-inputs, completes handoffs or current evidence, and resumes pending gates under
-the same authority and policy. Independent ready Works continue while an
-affected Work is held. Historical procedure gaps are disclosed, but ordinary
-TDD instructions or named RED/GREEN plan steps do not make past execution an
-independent Acceptance gate. A current material problem or an explicit original
-history deliverable needs its own evidence. The loop requests engineer input
-when a decision/new authority is needed or safe authorized recovery cannot
-resolve the prerequisite, preserving attempts and re-entry conditions. Required
-checks, independent review, allocations and publication boundaries still hold.
-
-Install the coherent asset revision only with separate owner authorization.
-
-The dispatch Skills now use names that distinguish Work sessions from native
-check agents:
-
-| Previous name | Current name |
-| --- | --- |
-| `execute-task` | `execute-work` |
-| `dispatch-task-leads` | `dispatch-work-leads` |
-| `agent-teams-driven-development` | `dispatch-check-agents` |
-
-Use the current names in explicit Skill invocations and new plans. Installation
-creates the renamed Skill directories and removes the old directories only
-when they were previously installer-owned; no old-name alias is installed.
-Unmanaged skills retain the existing preservation and conflict rules.
-
-Before upgrading, identify every in-flight plan's exact source commit,
-installed inventory, profiles, instructions and configuration. Secure a
-directly readable coherent revision first, for example with a verified local
-Git archive to an empty isolated destination. Keep the original .work paths.
-Use only the matching runtime and role files on resume. Never interpret old
-execute-task as Task coordination. Hold affected work if recovery is unavailable.
-
-Previously approved/in-flight plans are not silently migrated: retain their exact
-prior assets/topology/models, or stop for recovery or explicit migration.
-Do not use a half-updated bundle or change an active Work's coordinator/model.
-Installing does not update an already-running Codex session; new-session smoke
-testing and live Herdr startup remain separate operator actions.
+Before reservation, stop on old
+Work plans or records without changes, conversion, automatic replacement,
+launch or replay. Preserve pending edits. Plan a new Task with the engineer
+if the outcome is still needed. Install the whole bundle only with permission.
+Running sessions require separate confirmation of their actual settings.
 
 ### Roots and managed destinations
 
@@ -595,6 +464,11 @@ The wrapper does not install the Rust installer executable elsewhere, but Cargo 
 
 Both target directories are repository-local and ignored by Git. They are build and development artifacts, not installer state and not part of backup or restore.
 
+Run `python3 -B -m unittest discover -s codex/tests -p 'test_*.py'` with
+Python 3.11 or newer for isolated record transactions and offline checks
+of assessment evidence. Assessment tests use fixed JSONL without
+starting any real or simulated Codex process.
+
 Most Rust installer tests create their own source fixture below the test temporary directory. The actual-bundle end-to-end test additionally snapshots the tracked `config.toml`, `skills/`, and `agents/` into an isolated source root and checks their installation into isolated destinations; it never installs into the user's live environment.
 
 Run `bash codex/tests/core_environment_test.sh` for controlled core-version / source comparisons and `bash codex/tests/install_test.sh` for the normal launcher's wiring. Their external commands use fixtures rather than contacting GitHub or launching the live Codex. Rust's `environment_policy` process test covers policy drift, installation, idempotency, preservation, and restore in isolated destinations.
@@ -609,11 +483,29 @@ Prerequisites:
 - `install` and `rsync` are available.
 - Any local edits inside same-name managed skills or agents have been reviewed or backed up.
 
+Check for retired assets before copying and again during verification.
+If a check reports an old name, stop and keep it in place. Confirm ownership
+and the original destinations before any removal. Use the normal installer
+for a verified managed migration when available. Report unresolved mixed
+assets and do not claim migration is complete. Run each block in Bash.
+
 ```sh
 set -euo pipefail
 
 codex_source="$PWD/codex"
 codex_home="${CODEX_HOME:-$HOME/.codex}"
+
+for retired in \
+  "$HOME/.agents/skills/execute-work" \
+  "$HOME/.agents/skills/dispatch-work-leads" \
+  "$HOME/.agents/skills/execute-lightweight-task" \
+  "$codex_home/agents/finding-integrator.toml"
+do
+  if test -e "$retired" || test -L "$retired"; then
+    printf 'Retired name still present, verify ownership of %s\n' "$retired" >&2
+    exit 1
+  fi
+done
 
 command -v install >/dev/null
 command -v rsync >/dev/null
@@ -655,6 +547,18 @@ set -euo pipefail
 codex_source="$PWD/codex"
 codex_home="${CODEX_HOME:-$HOME/.codex}"
 
+for retired in \
+  "$HOME/.agents/skills/execute-work" \
+  "$HOME/.agents/skills/dispatch-work-leads" \
+  "$HOME/.agents/skills/execute-lightweight-task" \
+  "$codex_home/agents/finding-integrator.toml"
+do
+  if test -e "$retired" || test -L "$retired"; then
+    printf 'Retired name still present, verify ownership of %s\n' "$retired" >&2
+    exit 1
+  fi
+done
+
 cmp "$codex_source/AGENTS.global.md" "$codex_home/AGENTS.md"
 
 for source in "$codex_source"/agents/*.toml; do
@@ -670,7 +574,7 @@ done
 test -d "$codex_home/skills/.system"
 ```
 
-No output from `cmp` and `diff` means the managed installed assets match the repository sources.
+Require the entire verification block to succeed. The file comparisons alone cannot detect retired sibling names.
 
 ### Configuration limitation
 

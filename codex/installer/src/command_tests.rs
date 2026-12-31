@@ -32,7 +32,7 @@ fn no_subcommand_is_install_shorthand() {
         Ok(InstallerCommand::Install(InstallCommand {
             dry_run: true,
             adopt_existing: false,
-            agent_threads: String::from("auto"),
+            agent_threads: String::from("16"),
             codex_home: PathBuf::from("/codex"),
             skills_home: PathBuf::from("/skills"),
             state_dir: PathBuf::from("/state"),
@@ -100,7 +100,7 @@ fn environment_defaults_resolve_install_paths() {
         Ok(InstallerCommand::Install(InstallCommand {
             dry_run: false,
             adopt_existing: false,
-            agent_threads: String::from("auto"),
+            agent_threads: String::from("16"),
             codex_home,
             skills_home: home.join(".agents/skills"),
             state_dir: xdg_state_home.join("dotfiles-codex-installer"),
@@ -127,7 +127,7 @@ fn home_defaults_resolve_install_paths() {
         Ok(InstallerCommand::Install(InstallCommand {
             dry_run: false,
             adopt_existing: false,
-            agent_threads: String::from("auto"),
+            agent_threads: String::from("16"),
             codex_home: home.join(".codex"),
             skills_home: home.join(".agents/skills"),
             state_dir: home.join(".local/state/dotfiles-codex-installer"),

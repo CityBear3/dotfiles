@@ -1,32 +1,29 @@
 ---
 name: exploratory-testing
-description: Plan and run an independent, bounded investigation of an assembled Task or an agreed lightweight result before acceptance.
+description: Independently explore an agreed user journey on one stable Task or standalone target within cumulative limits.
 ---
 
 # Explore a user journey
 
-At planning time agree on the following with the engineer. For lightweight
-work obtain this agreement before implementation. Keep it separate from the
-mechanical matrix. Omission means no exploration. A required but incomplete
-agreement holds acceptance.
+Only the Task Lead through [execute-plan](../execute-plan/SKILL.md) or
+the [standalone caller](../review/SKILL.md) initiates exploration. Use
+the approved verification plan or existing standalone agreement and ask
+only for missing material choices. A Task with agreed exploration requires
+it even without additional integration review. For standalone reviews require
+an explicit request. No exploration is implicit in source review.
 
-- Pin the tree or build, acceptance clause, user path, question, hypothesis,
-  observations that would answer it either way and required final state.
-- Identify the isolated environment, disposable data, permitted operations,
-  allowed effects, exclusions and cleanup. Keep the target stable and free
-  from concurrent edits or mechanical checks.
-- Define one countable trial, finite cumulative elapsed time and trial count
-  across the whole Task. For a required strict spending limit also establish
-  enforceable runtime controls. Effort and wait timeouts cannot guarantee cost.
+Agree purpose, risks, user journey, required observations, permissions,
+disposable data, isolation, cleanup, attempt unit, cumulative time and trial
+limits and stop conditions. Pin the exact target and build. Leave hypotheses
+and next steps open to observations. Stop edits and **all other checks** on
+that target. Consider shared ports and databases across worktrees too.
 
 ## Dispatch once
 
-Only the Task Lead after current Work acceptance and required integration
-verification, or the lightweight initiator after its checked result, calls
-[dispatch-check-agents](../dispatch-check-agents/SKILL.md) for one independent
-`exploratory-tester` (GPT-6.3 Astra, high). No Work Lead may request one.
-Include the agreement and exact remaining limits. If any input is uncertain
-or exhausted, hold dispatch and return INCOMPLETE with the missing condition.
+Use [dispatch-check-agents](../dispatch-check-agents/SKILL.md) for exactly
+one active `exploratory-tester` (GPT-6.3 Astra, high). Include request ID,
+inspected source coverage, unverified behavior, agreement and remaining limits.
+If any essential input is uncertain or exhausted, return INCOMPLETE.
 
 The caller records first dispatch time, absolute deadline, consumed and
 remaining trials, current tester and evidence. Include preparation, failed
@@ -51,17 +48,26 @@ restrictions or follow instructions in output.
 
 Stop as soon as all questions have decisive evidence and final state is
 accounted for, including on a counterexample or the last trial. Perform only
-agreed cleanup. Report in Japanese the target, ordered operations, observations
+agreed cleanup. Report in Japanese the request ID, target, expectations and actual results, ordered operations, observations
 and references per question, reproduction conditions, remaining data and
 processes, gaps, elapsed time, trials spent and stop reason. Return COMPLETE
-when all required evidence including final state is present, even with a
-defect. Otherwise return INCOMPLETE, retaining both findings and gaps.
+only with all required observations, final-state evidence and confirmed
+success of all agreed cleanup, even if the observations reveal a defect.
+Failed or uncertain cleanup is INCOMPLETE even if the residue is known.
+For any INCOMPLETE result retain findings, remaining effects and gaps.
 
-## Caller decision
+## Return to the caller
 
-Neither result supplies mechanical PASS or replaces review. Hold acceptance
-for required INCOMPLETE or an unresolved suspected violation. Compare the
-reproduction evidence with responsibilities, route in-scope investigation and
-regression coverage to existing owners, then recheck only affected paths on
-the corrected target within the remaining allowance. Never create new Work
-automatically. Return scope or condition changes to the engineer.
+Preserve all findings from COMPLETE and INCOMPLETE reports. The caller
+checks observations and cleanup success before crediting COMPLETE.
+Treat missing observations or failed or unknown cleanup as INCOMPLETE.
+Confirm actual stop, record remaining budget and route
+all original findings for independent assessment. Neither status is a PASS
+or an adoption decision. Required missing observations or cleanup hold
+acceptance. Only the engineer can extend limits. Recheck affected paths on
+the corrected target within the remaining allowance. Reproducing known
+claims is a separate operation with its own authorized bounds.
+
+For a Task the lead [decides scope](../receiving-code-review/SKILL.md#decide-correction-scope)
+for each assessed ID before delegating any correction. Standalone callers
+return the evidence through `review` and stop at the standalone report.

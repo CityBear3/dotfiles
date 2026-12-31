@@ -113,6 +113,7 @@ fn dry_run_preserves_existing_destinations_and_state_without_lock() {
     assert_eq!(
         report,
         OperationReport {
+            dry_run_max_depth: Some(2),
             mode: OperationMode::InstallDryRun { max_threads: 6 },
             entries: vec![
                 OperationReportEntry {
@@ -317,6 +318,7 @@ fn mutating_install_publishes_pre_state_and_commits_owned_live_state_under_one_o
     assert_eq!(
         report,
         OperationReport {
+            dry_run_max_depth: None,
             mode: OperationMode::CompletedInstall,
             entries: vec![
                 OperationReportEntry {
@@ -863,6 +865,7 @@ fn no_op_install_creates_neither_backup_nor_transaction_state() {
     assert_eq!(
         result,
         Ok(OperationReport {
+            dry_run_max_depth: None,
             mode: OperationMode::CompletedInstall,
             entries: vec![
                 OperationReportEntry {
@@ -1072,6 +1075,7 @@ fn restore_keeps_backup_a_selected_and_does_not_promote_b() {
     assert_eq!(
         result,
         Ok(OperationReport {
+            dry_run_max_depth: None,
             mode: OperationMode::CompletedRestore,
             entries: vec![
                 OperationReportEntry {
@@ -1212,6 +1216,7 @@ fn restore_cleans_stale_backup_publication_after_committing_selected_backup() {
     assert_eq!(
         result,
         Ok(OperationReport {
+            dry_run_max_depth: None,
             mode: OperationMode::CompletedRestore,
             entries: vec![OperationReportEntry {
                 operation: ReportOperation::Replace,
@@ -1455,6 +1460,7 @@ fn install_restart_finalizes_a_committed_restore_without_promoting_live_state() 
     assert_eq!(
         restarted,
         Ok(OperationReport {
+            dry_run_max_depth: None,
             mode: OperationMode::CompletedInstall,
             entries: vec![
                 OperationReportEntry {
@@ -1547,6 +1553,7 @@ fn no_op_restore_changes_neither_backup_selection_nor_transaction_state() {
     assert_eq!(
         result,
         Ok(OperationReport {
+            dry_run_max_depth: None,
             mode: OperationMode::CompletedRestore,
             entries: vec![
                 OperationReportEntry {

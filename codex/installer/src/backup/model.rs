@@ -5,28 +5,9 @@ use serde::{Deserialize, Serialize};
 use crate::InstallerError;
 use crate::content::CapturedContent;
 use crate::ownership::OwnershipManifest;
-use crate::path::{Locator, RootId};
+use crate::path::Locator;
 
-pub(crate) const BACKUP_VERSION: u32 = 1;
-
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct BackupRoots {
-    pub(crate) codex_home: PathBuf,
-    pub(crate) skills_home: PathBuf,
-    pub(crate) state_dir: PathBuf,
-}
-
-impl BackupRoots {
-    pub(crate) fn resolve(&self, locator: &Locator) -> PathBuf {
-        let root = match locator.root {
-            RootId::CodexHome => &self.codex_home,
-            RootId::SkillsHome => &self.skills_home,
-            RootId::StateDir => &self.state_dir,
-        };
-        root.join(&locator.relative)
-    }
-}
+use super::BackupRoots;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct BackupRequest {

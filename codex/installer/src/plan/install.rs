@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::InstallerError;
+use crate::backup::latest_roots;
 use crate::config_merge::merge_config;
 use crate::content::{CapturedContent, ContentPayload, capture_optional};
 use crate::ownership::{
@@ -97,6 +98,23 @@ pub(crate) fn plan_install(request: InstallPlanRequest) -> Result<InstallPlan, I
         )?;
     }
 
+    // Only the retired workflow assets need a destination check. A legacy
+    // manifest without a selected backup retains its name-based behavior.
+    let mut removals = actions
+        .iter()
+        .filter(|action| is_retired_workflow_removal(action))
+        .peekable();
+    if removals.peek().is_some()
+        && let Some(recorded) = latest_roots(&roots.state_dir)?
+    {
+        for removal in removals {
+            let destination = roots.resolve(&removal.locator);
+            if recorded.resolve(&removal.locator) != destination {
+                conflicts.push(destination);
+            }
+        }
+    }
+
     if !conflicts.is_empty() {
         return Err(InstallerError::UnmanagedConflict { paths: conflicts });
     }
@@ -115,6 +133,17 @@ pub(crate) fn plan_install(request: InstallPlanRequest) -> Result<InstallPlan, I
         max_threads,
         actions,
     })
+}
+
+fn is_retired_workflow_removal(action: &PlanAction) -> bool {
+    action.operation == PlanOperation::Remove
+        && matches!(
+            (action.category, action.name.as_deref()),
+            (
+                AssetCategory::Skill,
+                Some("execute-work" | "dispatch-work-leads" | "execute-lightweight-task")
+            ) | (AssetCategory::Agent, Some("finding-integrator.toml"))
+        )
 }
 
 fn plan_config(

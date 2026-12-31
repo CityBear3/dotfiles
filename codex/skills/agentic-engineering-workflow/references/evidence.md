@@ -1,76 +1,37 @@
 # Evidence applicability
 
+## Freeze the target
+
+After the source writer explicitly stops, capture the project, actual
+worktree, branch, agreed starting and reviewed base, merge base, HEAD,
+commit range, index and unstaged diffs, relevant untracked names and
+content, modes, links, generated inputs and build configuration. Include
+the toolchain and environment relevant to the result. Use a reproducible
+snapshot identifier accessible to every assigned agent. Recheck it before
+and after each stage, even on failure. Hold on unexpected mutation.
+
 ## Reuse evidence by applicability
 
-For an existing Accepted result, the Task Lead uses the [Accepted consumption boundary](execution.md#consume-accepted-as-a-completed-work-decision) to compare its target and relied-on context. Row-level and reviewer-level
-coverage mapping belongs to the Work-loop owner; an unchanged Accepted result
-does not require the Task Lead to reconstruct that mapping.
+Keep every original request, role, observed target, command or inspection,
+result, limits and independence. Attach delayed replies to their original
+target. Compare approved requirements, actual content, callers, dependencies,
+interfaces, build inputs and execution conditions. Document each unaffected
+obligation and why evidence still applies. Never relabel carried evidence
+as fresh. Git metadata can itself be a material input. Matching HEAD alone
+cannot establish unchanged content, and a commit alone need not invalidate
+unchanged checks.
 
-HEAD, branch, commit message or history changes alone do not invalidate
-verification or review. The owning lead compares the actual target content and
-relied-on context: relevant files (including modes, symlinks and untracked or
-generated inputs), base/dependencies/shared interfaces, approved requirements,
-and commands, environment and verification conditions. Git metadata matters
-when it is itself an input to the behavior or check. A matching diff alone
-does not prove unchanged base context; unchanged HEAD does not prove unchanged
-worktree content.
+For changed content preserve old and new targets and the complete delta.
+Run affected verification and exploration. Fresh reviewers for **every**
+assigned perspective inspect the correction delta and recheck the original
+conditions within their assignments. Refresh changed or unproved assumptions.
+No prior standalone finding or development check alone satisfies Task gates.
 
-Retain each original report, observed target/snapshot, commands, results and
-independence. Record the current target and a bounded, concrete comparison
-showing which obligations and reviewer perspectives that evidence still covers.
-Do not relabel carried results as newly executed or newly reviewed. Current
-evidence means fresh observations or explicitly supported carry-forward, not
-necessarily a new invocation. No new evidence store or schema is required.
+## Distinguish the reviewed base from the latest tip
 
-Independent pre-commit evidence may cover the resulting committed Work when
-its snapshot and relevant inputs match. For earlier standalone reports, also
-map the actual inspected authority, obligations, reviewer coverage and fixed
-allocations to the approved Work policy. Keep the standalone report's original
-label; the owner records its applicability separately. Neither a label change,
-writer self-check nor missing independence satisfies a Work gate. Verify or
-review only uncovered or invalidated obligations; unresolved findings stay open.
-
-For review reuse, compare the original effective coverage and source-review
-depth with the receiving policy as well as inspected obligations and allocation.
-Original paths, hypotheses and decisive evidence may establish applicable depth;
-a new label alone cannot. If required depth is unsupported or uncertain,
-recover the original evidence or review only the missing coverage within active
-authorized work. Do not retroactively add depth to an old approved policy or
-reopen an unchanged Accepted result merely because new defaults exist.
-
-For a content-changing correction, H1 reports remain evidence for unchanged
-work. Every assigned source-review perspective still needs an observation
-of the H1..H2 delta under [review's correction rules](../../review/SKILL.md#review-the-correction-delta).
-Verification rows retain their existing applicability rules. Other changes to
-relied-on inputs or requirements need an impact comparison. Uncertain
-applicability or missing evidence is a gap to resolve, not proof of equivalence.
-Preserve unaffected evidence with explicit reasons and the full required
-coverage. Evidence applicability does not authorize execution: at completion
-or publication, follow the [discussion boundary](completion.md#handle-publication-and-completion-boundaries) before reopening work.
-
-## Distinguish a reviewed base from an advancing branch tip
-
-Keep the exact base commit used for accepted evidence separate from the latest
-observed tip of the planned PR base branch. The reviewed base remains an
-ancestor of the reviewed head; the branch tip may advance independently and
-need not be an ancestor of that head. Do not replace the reviewed base or widen
-the accepted range merely to match that tip.
-
-When the same base branch advances by fast-forward, use a bounded Git and
-dependency check to confirm that the head/tree, merge base, PR commit set and
-diff, source status, controlling authority, and relied-on dependencies and
-shared-interface assumptions remain unchanged. If they do, retain Accepted,
-verification, review and triage evidence with its original target and record
-the new observed tip and comparison result. A tip-only update requires neither
-fresh verification/review nor a return to the Work loop, including at PR
-creation. Do not dispatch reviewers merely to establish that equivalence.
-
-During active execution, changed Git identities prompt the [applicability comparison](evidence.md#reuse-evidence-by-applicability); actual changed inputs or requirements follow the owning
-loop's impact and invalidation rules.
-A retarget, rewritten base history, or missing evidence does not qualify for the
-tip-only exception. At completion/publication, use the [engineer discussion boundary](completion.md#handle-publication-and-completion-boundaries) instead of automatically reopening that loop.
-Keep latest-base compatibility separate from Work evidence. During active work,
-refresh only an applicable named integration obligation whose inputs changed.
-At completion, missing or stale required integration evidence is a concern for
-that same discussion boundary, not permission to rerun checks. Publication and
-history-change permissions are unchanged.
+When the intended PR base advances, record the old and observed tips. A
+fast-forward preserving the merge base, commit set, diff, current tree,
+authority and relevant dependencies can preserve evidence with an explicit
+comparison. Retargeting, rewritten history or uncertainty needs new analysis.
+Check any separate latest-base compatibility condition. Apply
+[delivery reconciliation](completion.md#reconcile-delivery) before acting.
