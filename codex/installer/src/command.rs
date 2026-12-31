@@ -62,7 +62,7 @@ struct RawInstallCommand {
 
     #[arg(
         long,
-        default_value = "auto",
+        default_value = "16",
         value_name = "auto|2..=32",
         value_parser = parse_agent_threads
     )]

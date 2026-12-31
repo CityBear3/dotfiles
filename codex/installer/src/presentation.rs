@@ -160,8 +160,12 @@ fn render_dry_run(
         })
         .collect::<Vec<_>>();
 
+    let depth = report
+        .dry_run_max_depth
+        .map(|value| format!(" · max depth {value}"))
+        .unwrap_or_default();
     format!(
-        "Dry run · max threads {max_threads}\n\n{}",
+        "Dry run · max threads {max_threads}{depth}\n\n{}",
         render_table(&rows, capability)
     )
 }

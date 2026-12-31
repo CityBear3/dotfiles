@@ -124,8 +124,7 @@ BLOCKED rules; restricted coverage cannot satisfy a required review gate.
 | Robustness/recovery | Do guarantees survive reachable failure, concurrency, partial state, recovery and termination? |
 
 These perspectives can observe the same defect. Keep selected coverage separate
-and consolidate overlapping findings under the existing review integration
-rules. All findings retain the common authority, evidence and proportionate
+and return overlapping findings separately for individual assessment. All findings retain the common authority, evidence and proportionate
 remedy criteria. The selected perspective may also report a grounded quality
 improvement with justified benefit and cost under the review boundaries; do not
 invent a guarantee or responsibility placement to support it. A missing supplied

@@ -1,3 +1,5 @@
+//! Translate the installation plan to presentation-neutral operation summaries.
+
 use std::path::{Path, PathBuf};
 
 use crate::plan::{AssetCategory, InstallPlan, PlanOperation};
@@ -59,6 +61,8 @@ impl OperationReportEntry {
 /// A successful installer result without terminal presentation data.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OperationReport {
+    /// Numeric depth from the merged configuration for install previews.
+    pub(crate) dry_run_max_depth: Option<i64>,
     pub(crate) mode: OperationMode,
     pub(crate) entries: Vec<OperationReportEntry>,
 }
@@ -73,12 +77,25 @@ impl OperationReport {
     }
 
     pub(crate) fn install_dry_run(plan: &InstallPlan) -> Self {
-        Self::from_plan(
+        let mut report = Self::from_plan(
             OperationMode::InstallDryRun {
                 max_threads: plan.max_threads,
             },
             plan,
-        )
+        );
+        // Use the planned bytes, including a no-op, without rereading either root.
+        report.dry_run_max_depth = plan.actions.iter().find_map(|action| {
+            if action.category != AssetCategory::Config {
+                return None;
+            }
+            let bytes = action.desired.as_ref()?.file_bytes()?;
+            let merged = std::str::from_utf8(bytes)
+                .ok()?
+                .parse::<toml::Table>()
+                .ok()?;
+            merged.get("agents")?.get("max_depth")?.as_integer()
+        });
+        report
     }
 
     pub(crate) fn completed_install(plan: &InstallPlan) -> Self {
@@ -100,7 +117,11 @@ impl OperationReport {
                 path: plan.roots.resolve(&action.locator),
             })
             .collect();
-        Self { mode, entries }
+        Self {
+            mode,
+            entries,
+            dry_run_max_depth: None,
+        }
     }
 }
 

@@ -91,6 +91,7 @@ fn plain_dry_run_renders_every_action_in_order_with_context_and_complete_paths()
     // Arrange
     let home = Path::new("/Users/example");
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 6 },
         entries: vec![
             entry(
@@ -148,6 +149,7 @@ fn plain_dry_run_renders_every_action_in_order_with_context_and_complete_paths()
 fn plain_table_escapes_terminal_controls_in_dynamic_cells_before_layout() {
     // Arrange
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 6 },
         entries: vec![entry(
             ReportOperation::Create,
@@ -223,6 +225,7 @@ fn plain_table_escapes_bidi_controls_and_line_separators_but_preserves_unicode()
         "/\u{7d76}\u{5bfe}/\u{1f469}\u{200d}\u{1f4bb}{ESCAPED_BIDI_AND_LINE_SEPARATORS}/config.toml"
     );
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 6 },
         entries: vec![entry(
             ReportOperation::Create,
@@ -253,6 +256,7 @@ fn plain_changed_install_renders_changed_rows_and_both_counts() {
     // Arrange
     let home = Path::new("/Users/example");
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::CompletedInstall,
         entries: vec![
             entry(
@@ -300,6 +304,7 @@ fn plain_changed_restore_names_restore_and_preserves_plan_order() {
     // Arrange
     let home = Path::new("/Users/example");
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::CompletedRestore,
         entries: vec![
             entry(
@@ -346,6 +351,7 @@ fn plain_changed_restore_names_restore_and_preserves_plan_order() {
 fn plain_install_no_op_omits_table_and_completion_icon() {
     // Arrange
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::CompletedInstall,
         entries: vec![
             entry(
@@ -377,6 +383,7 @@ fn plain_install_no_op_omits_table_and_completion_icon() {
 fn plain_restore_no_op_omits_table_and_completion_icon() {
     // Arrange
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::CompletedRestore,
         entries: vec![entry(
             ReportOperation::NoOp,
@@ -400,6 +407,7 @@ fn plain_restore_no_op_omits_table_and_completion_icon() {
 fn explicit_missing_home_context_keeps_success_paths_absolute() {
     // Arrange
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 2 },
         entries: vec![entry(
             ReportOperation::Create,
@@ -435,6 +443,7 @@ fn plain_table_preserves_a_path_longer_than_a_typical_terminal_width() {
     );
     assert!(LONG_PATH.chars().count() > 120);
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 2 },
         entries: vec![entry(
             ReportOperation::Create,
@@ -467,6 +476,7 @@ fn explicit_home_context_renders_the_home_path_as_tilde() {
     // Arrange
     let home = Path::new("/Users/example");
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 4 },
         entries: vec![entry(
             ReportOperation::NoOp,
@@ -751,6 +761,7 @@ fn clap_display_output_is_not_decorated_as_an_installer_failure() {
 fn color_dry_run_styles_only_planned_and_no_op_statuses() {
     // Arrange
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 6 },
         entries: vec![
             entry(
@@ -818,6 +829,7 @@ fn color_changed_summaries_leave_actions_and_unchanged_counts_standard() {
         (OperationMode::CompletedRestore, "Restore"),
     ] {
         let report = OperationReport {
+            dry_run_max_depth: None,
             mode,
             entries: entries.clone(),
         };
@@ -871,6 +883,7 @@ fn color_no_op_summaries_style_only_the_status_icon() {
 
     for (mode, message, path) in cases {
         let report = OperationReport {
+            dry_run_max_depth: None,
             mode,
             entries: vec![entry(
                 ReportOperation::NoOp,
@@ -976,6 +989,7 @@ fn color_committed_cleanup_incomplete_styles_only_the_warning_heading() {
 fn color_rendering_never_reactivates_input_derived_ansi() {
     // Arrange
     let report = OperationReport {
+        dry_run_max_depth: None,
         mode: OperationMode::InstallDryRun { max_threads: 2 },
         entries: vec![entry(
             ReportOperation::Create,

@@ -150,18 +150,15 @@ An exact, current, explicitly approved Design Doc can supply the input
 authority and settled design coverage it establishes. Do not repeat those decisions. Past conversation, an
 unapproved artifact, or an Agent-authored summary is not approved authority.
 Reopen only a missing or changed branch and the settled decisions whose meaning
-depends on it. For already-approved work governed by an earlier workflow,
-retain its exact design authority under the coordinator's continuation rules.
+depends on it. Apply the coordinator’s legacy-plan stop before changing state.
 
 ## Save the current input/alignment checkpoint
 
-For planned discussion with unresolved requirements or model understanding not
-fully covered by exact current approved authority, save the ignored workspace
-artifact `.task/tasks/<Task-ID>/checkpoint.md` after workspace
-confirmation. Create or refresh it at alignment completion, phase handoffs and
-planned interruptions; do not require it before the first requirements proposal
-or provisional model. Reuse current approved coverage without manufacturing a
-duplicate checkpoint.
+Use the [assignment helper](../agentic-engineering-workflow/references/assignment.md)
+to refresh the complete `task.json` checkpoint after confirming the parent
+workspace. Maintain it at alignment completion, decisions, interruptions
+and handoffs. Record the conceptual design stage in summary while phase
+remains design. Keep the original sources independently available.
 
 Keep only the current state needed to resume:
 

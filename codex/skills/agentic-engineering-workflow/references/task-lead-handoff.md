@@ -1,65 +1,63 @@
-# Hand off an approved plan to its Task Lead
+# Hand off an approved Task
 
-Use this for plans approved under the current workflow. The engineer works
-with the initiating Astra session through design, Task Contract and
-Implementation Plan approval. Once the engineer authorizes execution of that
-exact revision, start a separate GPT-6.3 Astra/xhigh session as Task Lead.
+Use [assignment](assignment.md) for every transition. The initiating session
+verifies the approved workflow, Design Doc, contract and two plans, explicit
+execution authority, effective [allocations](../../create-plan/references/model-allocation.md)
+and the separate parent return route. Resolve
+[one linked Herdr child](../../create-workspace/SKILL.md) under the
+verified parent workspace. Store the child identities in the parent's
+coordination record. A regular tab in the parent is insufficient.
 
-## Open or resume the visible Task Lead
+Reconcile outstanding reservations and join a matching live lead first.
+Use [recovery reservations](assignment.md#reserve-recovery-for-an-existing-assignment)
+for an existing appointment. After `claim` or `replace` and before receipt,
+prove stopping, attribution and non-delivery before reopening. Hold if any
+are uncertain. Only the `recover` winner may `open` a closed child. After
+interruption reconcile the reserved attempt before `settle`. Verify the
+child and empty shell before `replace`. Never resume or resend to that
+unacknowledged route.
 
-Read `herdr --skill`. Resolve the engineer's visible Herdr server and workspace,
-the approved coordination checkout and Git identity. Identify the originating
-design conversation for design questions. Pass the plan’s workflow reference
-through launch and resume so each session uses the approved assets. Use [assignment and recovery](assignment.md) to locate and
-save task.json, including the return route, approval, workflow and delivery
-state. Keep one visible socket for the Task and every Work. Both
-sessions use the same model and effort. Record their distinct Codex thread IDs
-when available. If the design session runs outside Herdr, give the engineer the
-launch handoff for their visible workspace and identify the original design
-conversation for the return.
+For a stopped acknowledged lead, win `recover` for `open` if the child is
+closed and `settle` the verified result. Even if already open, separately
+win `recover` for `resume` before
+restoring the original thread in the verified empty shell. Recheck the
+actual process and thread, then `settle`. On interruption hold until the
+attempt and result are known. The same lead probes access, checks the
+cleared reservation and records its current route. Preserve authority and
+pending requests. Do not send the prompt again.
 
-Before creating anything, reconcile the record with live tabs, panes and
-agents on the visible server. Observe a matching active Task Lead. Resume
-an idle matching session only after reconciling its last dispatch and Work
-writers. If its identity or liveness is uncertain, resolve it before starting a
-replacement. A failed or interrupted launch can leave a live pane or agent.
-Reuse a verified empty Task shell when a launch stopped before agent startup.
-
-From the verified visible server context (or with its explicit selector), open
-a tab in the engineer's workspace. Keep the design session available. Read the
-returned `result.root_pane.pane_id` and verify its checkout and foreground shell
-before starting the Task Lead. Give the tab and agent a Task-specific name.
-Between the commands below, verify focus, terminal and route and win the
-protocol's Task claim. Never start on a conflict or storage failure.
+Use the following fresh launch only on first appointment or after
+replacement under the assignment rules. Only the `claim` or
+`replace` winner may start the Task Lead in the child's verified empty
+shell on that same visible server. Use observed values, preserving focus
+and configured sandbox and approvals.
 
 ```sh
-herdr tab create --workspace <visible-workspace> --cwd <coordination-checkout> --label <task-label> --no-focus
-herdr agent start <task-agent> --kind codex --pane <returned-pane> -- \
-  --cd <coordination-checkout> --model gpt-6.3-astra \
+herdr agent start "$agent" --kind codex --pane "$child_pane" -- \
+  --cd "$task_path" --model gpt-6.3-astra \
   -c 'model_reasoning_effort="xhigh"' -c 'plan_mode_reasoning_effort="xhigh"'
 ```
 
-Once ready, win the protocol’s send transition, then send the Task Lead the handoff from [planned work](planned.md)
-using `herdr agent prompt`. Include the return route to the design session and the
-same verified visible socket for all Work dispatch. The Task Lead validates its
-effective model, both efforts, checkout, approved versions and execution
-authority and immediately responds with correlated receipt details.
-Record ack before the Task Lead proceeds to `execute-plan`. The design
-session can end its turn after this transfer. Only the Task Lead dispatches Works.
-Each Work Lead writes in its own worktree. Preserve the configured sandbox and
-approval settings.
+Verify `herdr worktree list --workspace "$parent"`, live agent, tab, pane,
+terminal, foreground process, actual Git path, branch, thread and allocation.
+An inherited environment may predate a move. The winner of `send` uses
+`herdr agent prompt` once. Include Task and request IDs, absolute authority
+paths and revisions, approvals, execution scope, constraints, review policy,
+parent and child routes, coordination path, checkout, remaining decisions,
+outstanding requests, evidence references and the required early reply.
 
-## Return a design decision
+The receiver independently verifies those facts and performs the record
+`probe` before returning correlated receipt with its actual thread. The
+sender promptly checks and records `ack` without waiting for the turn to end.
+The receiver checks the stored acknowledgement before saving progress or
+using [execute-plan](../../execute-plan/SKILL.md). If the probe fails or
+access is unclear, withhold receipt and new dispatch. Report the missing
+permission and exact record path to the starter. Do not bypass by granting
+extra access, restarting or copying state. Reconcile any previous send
+before proceeding. The starting session may leave after confirmed transfer.
 
-The Task Lead pauses the affected Works and their dependents and presents
-the engineer with the evidence, affected authority and decision needed. Use the
-original design conversation for the decision when available. Otherwise
-[recover the design session](planned.md#use-approval-gates-on-the-planned-path)
-with the engineer from the canonical documents and Task record. If direct
-delivery is unavailable, give the engineer the handoff for that original or
-recovered session.
-The engineer and the design session revise the affected authority there.
-Return its exact revisions, approvals and execution authorization to the recorded
-Task Lead session. The Task Lead rechecks stale results and dependencies
-under the [plan rules](planned.md) before releasing affected work. A timeout or a
-new plan file alone cannot authorize a second coordinator or resume a Work.
+For material design or scope changes hold the affected steps. Return the
+evidence and question to the engineer via the original parent design route.
+If unavailable recover that conversation's authority from the documents
+with the engineer. Reapprove affected revisions and execution permission
+before resuming the same Task Lead. Retain other valid decisions.

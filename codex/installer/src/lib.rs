@@ -1,7 +1,6 @@
 //! Rust implementation of the dotfiles Codex installer.
 
 mod application;
-#[cfg(target_os = "macos")]
 mod backup;
 mod command;
 mod config_merge;

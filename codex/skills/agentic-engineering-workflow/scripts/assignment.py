@@ -12,9 +12,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
-
 ROUTE = set("request agent socket workspace tab pane terminal cwd revision".split())
-PROGRESS = set("status phase authority git dependencies questions reason next evidence exploration delivery".split())
+WORKFLOW = "task-v1"
+PROGRESS = set("status phase checkpoint authority git current_route outstanding target evidence exploration delivery".split())
+STATUSES = "pending ready in_progress waiting blocked accepted completed cancelled".split()
+PHASES = "design planning implementation verification review exploration acceptance delivery".split()
 
 
 def require(condition):
@@ -22,54 +24,83 @@ def require(condition):
         raise ValueError("invalid record or operation")
 
 
+def matches_recovery(intent, lead, base):
+    common = {"request", "action", "session", "base"}
+    require(intent.keys() in (common | {"thread"}, common | {"delivery", "evidence"}))
+    require(type(intent["base"]) is int and intent["action"] in ("open", "resume"))
+    identifier(intent["session"])
+    if not lead or intent["request"] != lead["request"] or intent["base"] != base:
+        return False
+    if "thread" in lead:
+        return intent.get("thread") == lead["thread"]
+    if intent["action"] != "open" or "thread" in intent:
+        return False
+    summary(intent["evidence"])
+    return intent["delivery"] == ("undelivered" if "sending" in lead else "unsent")
+
+
 def change(record, args, body):
-    coordinator = record.get("lead", {})
-    if args.work:
-        if "thread" not in coordinator or args.actor != coordinator["request"]:
+    lead = record.get("lead", {})
+    if record.get("status") in ("cancelled", "completed"):
+        return False
+    if "recovery" in record:
+        # Keep progress and appointments frozen until the exact attempt is
+        # reconciled. A receiver can still probe storage during restoration.
+        if args.operation != "settle" or args.actor != "start" or body != record["recovery"]:
             return False
+        require(type(body["base"]) is int)
+        del record["recovery"]
+    elif args.operation == "settle":
+        return False
+    elif args.operation == "recover":
+        if args.actor != "start" or not matches_recovery(body, lead, record["version"]):
+            return False
+        if "thread" not in lead:
+            # This interrupted route cannot receive a prompt or a late receipt,
+            # even after the child reopens and the reservation is settled.
+            lead["stopped"] = body["evidence"]
+        record["recovery"] = body
     elif args.operation == "save":
-        owner = coordinator["request"] if "thread" in coordinator else "start"
+        owner = lead["request"] if "thread" in lead else "start"
         if args.actor != owner:
             return False
-    else:
-        require(args.actor == "start")
-
-    target = record if not args.work else record["works"].get(args.work, {})
-    lead = target.get("lead", {})
-    if "cancelled" in (record.get("status"), target.get("status")):
-        if args.operation != "save" or body.get("status", "cancelled") != "cancelled":
-            return False
-    if args.operation == "claim":
-        require(body.keys() == ROUTE and body["request"] != "start")
-        if body["request"] in record["requests"]:
-            return False
-        record["requests"].append(body["request"])
-        target["lead"] = body
-    elif args.operation == "send":
-        if body.keys() != ROUTE or lead != body:
-            return False
-        lead["sending"] = True
-    elif args.operation == "ack":
-        require(body.keys() == ROUTE | {"thread"})
-        expected = dict(body)
-        del expected["thread"]
-        if lead != dict(expected, sending=True):
-            return False
-        target["lead"] = body
-    else:
         if lead and "thread" not in lead:
-            # Only the assigning side can record a hold. Delivery stays unresolved.
             if body.pop("request", None) != lead["request"]:
                 return False
             if body.get("status") not in ("waiting", "blocked", "cancelled"):
                 return False
-            require({"reason", "next"} <= body.keys() <= {"status", "reason", "next", "questions"})
-        elif args.work and body.pop("request", None) != lead.get("request"):
+            require(body.keys() == {"status", "checkpoint"})
+        require("checkpoint" in body and body.keys() <= PROGRESS)
+        record.update(body)
+    elif args.actor != "start":
+        return False
+    elif args.operation in ("claim", "replace"):
+        if args.operation == "replace":
+            if not lead or body.pop("previous") != lead["request"]:
+                return False
+            if "sending" in lead and "stopped" not in lead:
+                if body.pop("delivery", None) != "undelivered":
+                    return False
+                summary(body.pop("evidence"))
+        elif lead or record["status"] != "ready":
             return False
-        require(body and body.keys() <= PROGRESS)
-        target.update(body)
-    if args.work:
-        record["works"][args.work] = target
+        require(body.keys() == ROUTE and body["request"] != "start")
+        if body["request"] in record["requests"]:
+            return False
+        record["requests"].append(body["request"])
+        record["lead"] = body
+    elif args.operation == "send":
+        require(body.keys() == ROUTE)
+        if lead != body:
+            return False
+        lead["sending"] = True
+    else:
+        require(args.operation == "ack" and body.keys() == ROUTE | {"thread"})
+        expected = dict(body)
+        del expected["thread"]
+        if lead != dict(expected, sending=True):
+            return False
+        record["lead"] = body
     record["version"] += 1
     return True
 
@@ -96,8 +127,12 @@ def check_location(root, task):
                 require(other.resolve(strict=True) == other)
                 with directory(other) as checkout:
                     try:
-                        with directory(".task", checkout) as local, directory("tasks", local) as tasks:
-                            os.stat(task, dir_fd=tasks, follow_symlinks=False)
+                        with directory(".task", checkout) as local:
+                            try:
+                                os.stat("owner.json", dir_fd=local, follow_symlinks=False)
+                            except FileNotFoundError:
+                                with directory("tasks", local) as tasks:
+                                    os.stat(task, dir_fd=tasks, follow_symlinks=False)
                     except FileNotFoundError:
                         continue
                     raise ValueError("duplicate Task directory")
@@ -146,33 +181,48 @@ def identifier(value):
     require(isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", value))
 
 
+def summary(value):
+    require(isinstance(value, str) and value.strip() and value.isprintable() and len(value) <= 1024)
+
+
 def validate(record, args, common):
+    require(record["workflow"] == WORKFLOW)
     require(record["root"] == str(args.root) and record["project"] == common)
     require(record["task"] == args.task and type(record["version"]) is int and record["version"] > 0)
-    require(isinstance(record["works"], dict) and isinstance(record["requests"], list))
-    for request in record["requests"]:
+    fields = {"root", "project", "task", "version", "workflow", "requests", "lead", "recovery"}
+    require(record.keys() <= fields | PROGRESS)
+    require(record["status"] in STATUSES and record["phase"] in PHASES)
+    for field in (record.keys() & PROGRESS) - {"checkpoint"}:
+        summary(record[field])
+    checkpoint = record["checkpoint"]
+    require(checkpoint.keys() == {"summary", "pending", "decisions", "blockers", "next"})
+    summary(checkpoint["summary"])
+    summary(checkpoint["next"])
+    for key in ("pending", "decisions", "blockers"):
+        require(isinstance(checkpoint[key], list))
+        for value in checkpoint[key]:
+            summary(value)
+
+    if "recovery" in record:
+        require(record["status"] not in ("completed", "cancelled"))
+        require(matches_recovery(record["recovery"], record["lead"], record["version"] - 1))
+
+    requests = record["requests"]
+    require(isinstance(requests, list) and len(requests) == len(set(requests)))
+    for request in requests:
         identifier(request)
-    requests = set(record["requests"])
-    require(len(requests) == len(record["requests"]))
-    for work in record["works"]:
-        identifier(work)
-    for entry in [record, *record["works"].values()]:
-        fields = {"root", "project", "task", "version", "works", "requests"} if entry is record else set()
-        require(entry.keys() <= fields | PROGRESS | {"lead"})
-        lead = entry.get("lead")
-        if "lead" in entry:
-            require(lead.keys() in (ROUTE, ROUTE | {"thread"}, ROUTE | {"sending"}))
-            require(lead.get("sending", True) is True and lead["request"] in requests)
-            require(os.path.isabs(lead["cwd"]) and os.path.isabs(lead["socket"]))
-        for field in (entry.keys() & PROGRESS) | (set(lead or {}) - {"sending"}):
-            value = entry[field] if field in PROGRESS else lead[field]
-            require(isinstance(value, str) and value.strip() and value.isprintable() and len(value) <= 1024)
-        if "status" in entry:
-            require(entry["status"] in "pending ready in_progress waiting blocked accepted completed cancelled".split())
-        if "phase" in entry:
-            phases = ("design planning execution integration exploration delivery" if entry is record
-                      else "implementation verification review triage correction")
-            require(entry["phase"] in phases.split())
+        require(request != "start")
+    require(bool(requests) == ("lead" in record))
+    if requests:
+        lead = record["lead"]
+        pending = ROUTE | ({"sending"} if "sending" in lead else set())
+        require(lead.keys() in (pending, pending | {"stopped"}, ROUTE | {"thread"}))
+        if "recovery" in record and "thread" not in lead:
+            require(lead["stopped"] == record["recovery"]["evidence"])
+        require(lead.get("sending", True) is True and lead["request"] == requests[-1])
+        for field in lead.keys() - {"sending"}:
+            summary(lead[field])
+        require(os.path.isabs(lead["cwd"]) and os.path.isabs(lead["socket"]))
 
 
 def transact(fd, initial, args, body, common):
@@ -180,7 +230,24 @@ def transact(fd, initial, args, body, common):
     if initial is None:
         record = read(fd, "task.json")
         validate(record, args, common)
-        if args.version != record["version"] or not change(record, args, body):
+        if args.version != record["version"]:
+            return 3, record
+        if args.operation == "probe":
+            require(body == {})
+            lead = record.get("lead", {})
+            if (lead.get("request") != args.actor or "stopped" in lead
+                    or not ("thread" in lead or "sending" in lead)
+                    or record["status"] in ("completed", "cancelled")):
+                return 3, record
+            # Exercise the receiving process's directory permissions without
+            # advancing the version or writing progress before acknowledgement.
+            source, destination = uuid.uuid4().hex, uuid.uuid4().hex
+            write(fd, source, {})
+            write(fd, destination, {})
+            os.replace(source, destination, src_dir_fd=fd, dst_dir_fd=fd)
+            os.unlink(destination, dir_fd=fd)
+            return 0, record
+        if not change(record, args, body):
             return 3, record
         validate(record, args, common)
     else:
@@ -193,16 +260,15 @@ def transact(fd, initial, args, body, common):
 
 def update(args, body):
     identifier(args.task)
-    if args.work is not None:
-        identifier(args.work)
     require(isinstance(body, dict) and args.version >= 0)
     require(not any(k in os.environ for k in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")))
     common = project(args.root)
     require(project(Path(os.fsdecode(git(".", "rev-parse", "--show-toplevel")[:-1]))) == common)
     initial = None
     if args.version == 0:
+        require(args.operation == "save" and body.pop("workflow") == WORKFLOW)
         initial = dict(root=str(args.root), project=common, task=args.task,
-                       version=0, works={}, requests=[])
+                       version=0, workflow=WORKFLOW, requests=[])
         require(change(initial, args, body))
         validate(initial, args, common)
     # Serialize initial namespace reservation across linked checkouts. Normal
@@ -228,17 +294,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("task")
-    parser.add_argument("operation", choices=["claim", "send", "ack", "save"])
+    parser.add_argument("operation", choices=["claim", "replace", "send", "ack", "save", "probe",
+                                               "recover", "settle"])
     parser.add_argument("version", type=int)
     parser.add_argument("actor")
-    parser.add_argument("work", nargs="?")
     parser.add_argument("--version-only", action="store_true", help="short output on successful save")
     args = parser.parse_args()
     try:
         require(not args.version_only or args.operation == "save")
         code, record = update(args, json.load(sys.stdin, object_pairs_hook=unique))
     except (ValueError, OSError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
-        print("Blocked: check project, exclusion, assignment input and record integrity.", file=sys.stderr)
+        print("Blocked: expected task-v1. Check project, exclusion, operation and record. Preserve legacy records.", file=sys.stderr)
         return 2
     print(json.dumps({"version": record["version"]} if args.version_only and code == 0 else record))
     return code

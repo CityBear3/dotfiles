@@ -21,7 +21,7 @@ Doc, with explicit prior technical choices retained as established constraints.
 Use `requirements.md` as the default name when a new source is needed, following
 the project's documentation layout. Keep its identity feature-scoped and its
 location available to downstream sessions. A surviving requirements source must
-not depend solely on the temporary ignored checkpoint or its lifetime.
+not depend solely on the ignored Task checkpoint or its lifetime.
 Apply the [artifact storage policy](../../agentic-engineering-workflow/references/artifact-storage.md):
 keep existing durable originals in place, and do not make `.task/` their only
 surviving location. Capturing requirements does not itself authorize a new
@@ -81,5 +81,5 @@ to Requirements Exploration unless explicitly deferred with their impact.
 
 Keep the resulting source or agreed supplement available after Design Doc
 approval. The Design Doc references these inputs and preserves the architectural
-choices made to realize them. Retiring the checkpoint must not lose a
+choices made to realize them. Refreshing the checkpoint must not lose a
 requirement, a specification, or the source and meaning of an agreed supplement.

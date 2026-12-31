@@ -1,38 +1,26 @@
 ---
 name: verify
-description: Run a prepared Verification Matrix for Work acceptance, integration, or a requested standalone check.
+description: Prepare and independently execute mechanical checks on a fixed Task or standalone target.
 ---
 
 # Mechanical verification
 
-Separate owner-side preparation from runner execution. The Work Lead owns
-planned Work verification; the Task Lead owns integration verification.
-The initiator owns lightweight and standalone verification. The dispatched runner executes observations only.
-No source/index writes, semantic diagnosis, remedies, review or phase advance
-are authorized here. Normal ignored command artifacts require a declared
-boundary.
+The Task Lead owns Task verification. The standalone caller owns requested
+checks without a Task or prior PASS. Preserve the `standalone-only` label.
+For a known finding the caller can request a minimal reproduction with
+its ID and unchanged target independently of exploration. No authority to
+edit source, diagnose as the runner, decide acceptance or advance phases.
 
-## Owner: bind an exact target and complete matrix
+## Bind the target and prepare the matrix
 
-Resolve directly through Git one target:
-
-- Work PR: authority identity/currentness, workspace, branch, exact planned
-  base, merge base, head/range or exact pre-commit snapshot, changed files and
-  index/worktree/relevant untracked status;
-- integration: exact composed tree, ordered accepted input heads/trees and
-  named integration-only obligations, or the accepted lightweight head/tree;
-- standalone: committed range, current staged/unstaged/untracked snapshot, or
-  explicit bounded fileset with content fingerprints and known limitations.
-
-Keep full applicable authority directly readable. Work verification needs no
-prior Work Accepted result or review. Require no unexplained in-scope state
-outside the bound range or snapshot. Integration verifies only its named remaining
-obligations, not a replay of accepted Work checks. Lightweight authority is the
-recoverable combined contract; do not add a plan, DAG, or contract file.
-Standalone results retain the label `standalone-only`; later Work use requires
-the coordinator's explicit applicability, obligation and independence mapping.
-Eligible legacy inputs require their exact unchanged approved execution
-authority; no silent migration or new contract artifacts.
+Use the [frozen target](../agentic-engineering-workflow/references/evidence.md)
+or explicitly bounded standalone files with paths and content fingerprints.
+Confirm actual inputs against the verification plan or request. Prefer
+existing Make targets and scripts. Exclude [skill prose](../agentic-engineering-workflow/SKILL.md#skill-maintenance)
+from the matrix. Route gaps in executable checks through the
+[Task Lead](#task-lead-after-a-failure) for a scoped request to the
+Implementation Agent in the repository or authorized local storage. Refreeze after any
+change. A standalone caller reports missing checks without editing.
 
 The loop owner, not the runner, maps each required observable obligation to:
 
@@ -44,7 +32,7 @@ The loop owner, not the runner, maps each required observable obligation to:
 
 Define the precondition and final mutation checks, including their commands,
 expected values and mechanically comparable fingerprints. Include source/index
-and relevant untracked state, not just HEAD. For clean Work ranges, use bounded
+and relevant untracked state, not just HEAD. For clean committed ranges, use bounded
 target/clean-state and source observations; for pre-commit or standalone snapshots,
 include staged, unstaged, untracked and bounded-file content. This is an
 in-memory current-target matrix, not a new persistent schema.
@@ -69,31 +57,14 @@ checks for any fresh runner invocation. With complete applicable PASS coverage,
 return the evidence mapping without dispatch. Writer checks and TDD history
 cannot supply this independent gate.
 
-Under the coordinator's reviewed-base/advancing-tip rule, a confirmed compatible
-base-tip advance leaves Work verification current on its original target; do
-not rebuild or execute its matrix for that alone. A latest-base integration
-matrix requires fresh affected rows when their actual composition inputs change.
+## Dispatch once
 
-Required freshness does not authorize reopening a completed loop. Missing or
-stale evidence found at completion/publication first returns to the Task Lead
-for the coordinator's engineer discussion boundary. Dispatch new checks only
-within active approved work or the engineer-authorized response.
-
-## Owner: dispatch once
-
-Select `verification-runner` at the preapproved Luna/low allocation through
-`dispatch-check-agents` in the owning session. Resolve its effective
-check-only contract before dispatch. Send only the exact target, matrix,
-environment, source-state comparisons and result contract. Send the ordered
-fresh rows plus their pre/final checks; keep carried rows and their provenance
-in the owner's complete coverage map. Omit unrelated
-Review policy, topology, previous transcripts and discovery-cache duties.
-
-No runner may dispatch another runner. A rejected spawn remains pending until
-safe retry; unavailable allocation is BLOCKED without fallback. A required
-Work gate cannot use a lead pass instead. Only an explicitly authorized no-agent
-standalone request permits the lead to execute the same mechanical rows and
-label the result `standalone-only`.
+Use [dispatch-check-agents](../dispatch-check-agents/SKILL.md) with
+`verification-runner` (GPT-6 Luna, low). Supply the request ID, fresh
+rows, exact target, environment, artifact and permission boundary,
+pre/final checks and report contract including the secret exclusions below.
+A pending runner never counts as PASS.
+No self-check substitutes for independent verification.
 
 ## Runner: execute supplied rows only
 
@@ -105,8 +76,16 @@ Run predeclared target checks immediately before ordinary commands. Execute
 ordinary rows in input order, fail-fast on the first FAIL or BLOCKED. For each
 row retain ID, exact command/check and directory, exit code, bounded attributable
 stdout/stderr, expected result, observed result and mechanical classification.
-Preserve access to full output when the bounded excerpt is insufficient; do not
-turn truncation into success. Record every unrun row and its blocking reason.
+Reference complete safe output when a bounded excerpt is insufficient.
+Record every unrun row and its blocking reason.
+
+Before saving or returning anything, exclude secrets from commands, output,
+observations and references, including links to raw logs. Identify the
+affected row, stream and omission without revealing the value. Keep the
+safe observations. For instance, report a parser error's line number and
+exit status while omitting a line containing a credential. If truncation
+or exclusion leaves required evidence unavailable, report BLOCKED. Keep
+any conclusive FAIL.
 
 After success or an early stop, always attempt the supplied final mutation
 check. Compare against the starting source/index state and record allowed
@@ -121,10 +100,11 @@ expectation. Return it to the owner.
 
 ## Runner: report evidence, not acceptance
 
-Return exact target and start state; one row table in input order with
-`ID | command/check | expected | observed | result` and associated raw command
-observations; final state and mutation result; allowed artifacts; unrun rows
-and reasons; gaps; and exactly one result:
+Return the request ID, exact target and start state. Give one table in
+input order with `ID | command/check | expected | observed | result` and
+associated observations subject to the secret exclusions above. Include the
+final state and mutation result, allowed artifacts, unrun rows and reasons,
+gaps and exactly one overall result.
 
 - `PASS`: all required rows matched on the unchanged target and final source
   invariants hold.
@@ -133,4 +113,12 @@ and reasons; gaps; and exactly one result:
   could not be established.
 
 Return to the owning loop (or standalone requester). PASS proves only that the
-mechanical observations matched, not semantic correctness or Work Acceptance.
+mechanical observations matched, not semantic correctness or Task acceptance.
+
+## Task Lead after a failure
+
+Diagnose each failure against the observed target and retain its row ID.
+Before requesting any change, including a missing check, use the
+[Task correction process](../execute-plan/SKILL.md#decide-and-correct-within-each-stage)
+and [record scope and authority](../receiving-code-review/SKILL.md#decide-correction-scope).
+Keep BLOCKED rows open for recovery. A standalone request ends with the report.
