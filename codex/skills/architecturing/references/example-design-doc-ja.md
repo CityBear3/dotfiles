@@ -35,19 +35,16 @@ Neovimで文書を編集しながら、整形したプレビューも確認し�
 
 操作を続けられる一方で、計算が終わったときにはwindowの状態が変わっている可能性がある。そこで、workerが計算を完了することと、接続層が結果を表示することを別の判断として扱う。接続層は現在のwindowへ反映してよいかを確かめ、利用者が不要にしたプレビューを再び表示しない。
 
-次は、Neovimアプリケーション内部のC4 component viewである。実線は要求・結果の受け渡し、破線は結果が用意されたことの通知を表す。ソースコードの依存方向を示す図ではない。
+次のC4コンポーネント図は、Neovimの同一プロセス内で動くRustの描画機構を示す。接続層（Editor adapter）、描画処理（Render worker）、完了キュー（Completion queue）の間で、実線はデータの流れ、点線は結果の保存後に送る通知を表す。
 
-```mermaid
-flowchart LR
-    subgraph Neovim["Neovimアプリケーション [Container / 同一プロセス]"]
-        Adapter["接続層 [Component / Rust]<br/>window状態・要求受付・表示更新"]
-        Worker["描画処理 [Component / Rust workerスレッド]<br/>受け取った要求を計算"]
-        Completed[("完了キュー [Data]<br/>要求ID付きの結果")]
-        Adapter -->|描画要求| Worker
-        Worker -->|完了値を保存| Completed
-        Worker -.->|保存後に通知| Adapter
-        Completed -->|接続層が回収| Adapter
-    end
+```text
+Neovim
+  Editor adapter ------ RenderRequest ------> Render worker
+        ^     ^                                    |
+        |     +....... notify after storage .......+
+        |                                          | store
+        |                                          v
+        +----------- Completion ----------- Completion queue
 ```
 
 以下では、計算に渡すデータ、結果を表示する条件、完了通知と回収の順序を説明する。スレッドを分けるだけでは、表示の正しさや後続要求の進行までは決まらないためである。
@@ -60,9 +57,9 @@ flowchart LR
 - 表示する結果が、そのwindowの現在の要求に対応している。
 - 表示に使わない結果も回収し、後続の計算を進められる。
 
-描画をworkerへ渡すと、原文を読む時点と結果を表示する時点が離れる。その間に原文やwindowが変わるため、計算が正常に完了しても、その結果を現在のwindowへ表示できるとは限らない。不要になった結果を残したままにすると、完了キューが埋まって後続の計算を止めることもある。
+描画をworkerへ渡すと、利用者は完了を待たずに次の操作へ進める。例えば、プレビューを要求した直後に編集表示へ戻れる。そのとき、計算が終わった順に結果を表示すると、閉じたはずのプレビューが再び開いてしまう。一方、不要な結果をキューに残せば、やがて空きがなくなり、次の描画も進まなくなる。
 
-そこで、一件の計算が使う入力を固定し、結果を表示するかどうかはwindowの現在の状態を持つ接続層が判断する。表示しない結果も含めて回収を続けることで、表示の有効性と計算の進行を両立させる。
+そこで、workerは要求時点の入力で計算し、接続層は完了値をすべて回収する。表示するのは、そのwindowで現在も有効な最新の要求に対応する結果だけである。操作への応答と表示の正しさを優先し、不要になった要求にも計算と回収のコストがかかることを受け入れる。
 
 以下では、まずこれらの判断を担うモジュールと公開境界を示す。続いて、APIで受け渡す計算対象と結果、表示の有効性、完了通知と回収の順序を説明し、それぞれの仕組みが上の性質をどう成立させるかを示す。
 
@@ -74,11 +71,11 @@ flowchart LR
 
 ```text
 src/
-├── adapter.rs          # Neovim接続層。window状態と表示判断を所有
-├── render.rs           # 接続層向けの描画APIを所有する親モジュール
-└── render/
-    ├── worker.rs       # 描画計算の内部実装
-    └── completed.rs    # 完了キューの内部実装
++-- adapter.rs          # Editor adapter, window state and display decisions
++-- render.rs           # Rendering API
++-- render/
+    +-- worker.rs       # Render worker
+    +-- completed.rs    # Completion queue
 ```
 
 `render`を定義するファイルは`render.rs`である。`render/worker.rs`と`render/completed.rs`は、それぞれ`render::worker`と`render::completed`を定義する子ファイルであり、親の公開境界は`render.rs`が所有する。
@@ -184,22 +181,17 @@ pub(crate) fn try_next_completed(
 
 workerは完了値をキューへ格納した後、接続層へ通知する。接続層は通知を受け、NeovimのAPIを操作できるタイミングで完了キューを調べる。通知より先に結果を保存することで、通知を受けたのに結果がまだ見つからない、という取りこぼしを避ける。
 
-次のシーケンス図は、計算終了から結果回収までの順序を示す。
+次の図は上から順に読む。矢印は保存、通知、回収の依頼と応答を表す。接続層がメインスレッドで回収を始めると、キューが空になるまで下段を繰り返す。
 
-```mermaid
-sequenceDiagram
-    participant Worker as 描画worker
-    participant Queue as 完了キュー
-    participant Main as 接続層 / メインスレッド
-    Worker->>Queue: 要求ID付きの完了値を保存
-    Note over Worker,Queue: キューが満杯なら保存完了まで待つ
-    Worker-->>Main: 保存後に通知
-    Main->>Main: API操作が可能なタイミングに回収を予約
-    loop 現在取り出せる完了値がなくなるまで
-        Main->>Queue: 完了値を回収
-        Queue-->>Main: 要求IDと描画結果
-        Main->>Main: 有効なら反映、無効なら破棄
-    end
+```text
+Render worker    --> Completion queue   Store Completion (wait if full)
+Render worker    --> Editor adapter     Notify after storage
+Editor adapter                          Schedule drain on the main thread
+
+Until the queue is empty
+    Editor adapter   --> Completion queue   Take next Completion
+    Completion queue --> Editor adapter     Return Completion with RequestId
+    Editor adapter                          Apply if valid, discard if stale
 ```
 
 複数の通知は一つにまとまる場合があるため、一回の通知を一件の結果と対応づけない。接続層はキューを空になるまで調べ、表示に使わない結果も回収する。

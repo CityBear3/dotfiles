@@ -90,7 +90,7 @@ unfinished or inconvenient work.
 | Context and scope | The problem, relevant background, scope, and requirements/specifications/established constraints that inform the design. Link to their originals and summarize the inputs needed to judge this design. |
 | Goals and Non-goals | The outcomes this design serves and plausible adjacent outcomes explicitly outside its scope. Keep these lists short. |
 | Overview | The central approach first, followed by its reason, major boundaries, and a representative path. Readers can place later decisions without first reconstructing implementation details. |
-| Detailed design | Important properties or decision criteria, what makes them difficult to achieve, and the central approach; then how the mechanisms address those difficulties, with reasons, contracts and accepted constraints. |
+| Detailed design | Which properties matter, where they compete, and how the chosen approach balances them. The sections explain the mechanisms, reasons, guarantees and costs. |
 | Cross-cutting concerns | How this design addresses applicable concerns such as security, performance, operation, migration, and verification. Explain design-specific effects and responses rather than generic checklists. |
 | Alternatives considered | The viable alternatives, their benefits, and why the selected approach better serves the goals, including burdens accepted with that choice. |
 
@@ -129,27 +129,32 @@ expand every chapter into a complete specification.
 
 ### Orient the Detailed design chapter
 
-Establish the properties or decision criteria that matter to this design, then
-explain which constraints, interactions or trade-offs make them difficult to
-achieve. Introduce the central approach, connected to Overview, before developing
-its mechanisms in the sections that follow. Each section should make clear which
-part of the problem it addresses, how its mechanism works, why it was chosen and
-what constraints or consequences it carries.
+Overview gives readers the central idea and a representative path. Once the
+design takes shape, use the opening of Detailed design, before its first
+subsection, to explain why that approach fits.
 
-The reference article demonstrates this progression by establishing desired
-properties, explaining their tension and showing how the approach helps. Use
-natural prose, lists or diagrams to develop the same connection; do not require
-headings called "important properties" or "difficulties", a fixed list length,
-or a roadmap in every subsection. A small chapter may establish the connection
-in one framing paragraph. Make lists' roles and their implications explicit.
+1. Describe the properties a good solution should have. Make them concrete
+   enough to judge from the perspective of a user, caller or operator.
+2. Use a representative situation to expose the tension. Show what a plausible
+   choice improves and what it makes harder, more expensive or less reliable.
+3. Explain how the chosen approach affects those properties. Say which ones
+   take priority, how the design protects them and what cost or residual risk
+   the team accepts. Keep the full comparison in Alternatives considered.
 
-Ground the difficulty in actual requirements, constraints or evidence. Do not
-invent a conflict or withhold the central approach to build suspense. A Draft
-keeps unknown difficulties and unresolved approaches as open questions or
-proposals. Add subsections as real design questions emerge rather than starting
-from a generic module/API/data/flow outline. The coverage dimensions remain
-applicable checks, not mandatory output headings. Add no presentation approval
-gate or fixed paragraph count.
+For example, in the [preview design](example-design-doc-ja.md#detailed-design),
+a worker keeps editing responsive, but the user can close a preview before
+rendering finishes. The adapter checks the current request before display.
+The design accepts the cost of finishing and draining obsolete work.
+
+Develop the following sections around the questions this argument raises.
+Explain the mechanism, why it works, what it guarantees and where the guarantee
+ends. Keep each explanation close to the decision it supports.
+
+Use natural prose, lists or diagrams. A short design can make the connection
+in one paragraph. There is no fixed set of headings, paragraph count or extra
+approval step. If a constraint alone explains the choice, describe it directly.
+Do not invent a conflict. Keep unresolved choices explicit in a Draft and
+add subsections as real questions emerge.
 
 ## Organize around design questions
 
@@ -268,27 +273,26 @@ an extra user gate.
 
 ### Architecture and behavioral views
 
-Use C4 to select the abstraction level and meaning of structural views, and
-draw those views with Mermaid `flowchart` for readability. Do not use Mermaid's
-dedicated `C4Context`, `C4Container`, `C4Component`, or other `C4*` syntax.
-This is the presentation convention for this workflow, not a requirement of
-the C4 model itself.
+Default to English ASCII diagrams in fenced `text` blocks. Each view should
+answer one question about structure, data flow or behavior. Use the names
+from the design, preserving the spelling of identifiers. In a Japanese document,
+keep the prose and captions in Japanese and introduce the corresponding English
+labels where needed. Explain the scope, the meaning of arrows and any reading
+order near the diagram.
 
-Keep process/exploration flows easy to follow. When Mermaid's automatic routing
-makes their branches or return edges hard to read, use a simple ASCII flow with
-explicit return conditions. An equivalent ASCII structural view may also be
-used when it communicates the selected C4 level and boundaries more clearly;
-retain the relationship meanings rather than forcing a renderer or layout.
+Use spaces for alignment and plain ASCII for labels, lines, arrows and trees.
+Aim for at most 80 columns per line. Inspect the raw Markdown in a monospace
+font. Split a crowded diagram into focused views. For a complex sequence whose
+branches, loops or concurrent messages would still be hard to follow in ASCII,
+use Mermaid `sequenceDiagram` with English labels. Make return conditions clear.
 
-Select only levels that help explain this design: context for surrounding
-systems, containers for applications/data stores and runtime boundaries, and
-components for responsibility boundaries inside a container. Preserve those
-distinctions in the flowchart: name its C4 level and scope, identify element
-roles and responsibilities in labels, use `subgraph` for relevant boundaries,
-and label the direction and meaning of relationships. Include technology where
-it explains a container or component. A crate, module, or shared library is
-not automatically a C4 container. Do not mix code dependencies and runtime
-data paths without making the distinction explicit.
+Use C4 to choose the structural scope. A context view shows surrounding
+systems, a container view shows applications, stores and runtime boundaries,
+and a component view shows responsibilities inside a container. Identify the
+level, boundary, roles and directed relationships in the figure or caption.
+Include technology when it explains a boundary. A crate, module or shared
+library need not be a container. Distinguish source dependencies from data
+paths and runtime calls.
 
 Overview establishes the system architecture. It may need component detail for
 a library or plugin, so chapters do not map one-to-one onto C4 levels. Detailed
@@ -438,22 +442,17 @@ The excerpts separate the user's purpose and scope from the chosen mechanism.
 They introduce no new motivating facts and leave the technical guarantees in
 the sections that explain them, with the full source coverage still required.
 
-### Explain component responsibilities with a flowchart
+### Explain component responsibilities
 
-Component view: rendering components inside the editor application container.
-The boundary denotes the application, and each node names a component, its
-technology, and its responsibility. Arrows show which component calls another;
-they do not establish execution order.
+This C4 component view covers the Rust components inside the editor application.
+Arrows identify calls the renderer makes to coordinate rendering. Execution
+order is covered separately.
 
-```mermaid
-flowchart LR
-    subgraph Editor["Editor application [Container]"]
-        Render["Renderer<br/>[Component / Rust]<br/>Coordinates rendering"]
-        Assets["Asset provider<br/>[Component / Rust]<br/>Prepares and generates images"]
-        Layout["Layout engine<br/>[Component / Rust]<br/>Positions text and images"]
-        Render -->|Requests preparation and image generation| Assets
-        Render -->|Requests placement| Layout
-    end
+```text
+Editor application (Rust)
+  Renderer
+    +-- request preparation and image generation --> Asset provider
+    +-- request placement -------------------------> Layout engine
 ```
 
 The renderer coordinates asset preparation and layout. Layout relies on common
@@ -469,11 +468,11 @@ are shown.
 
 ```text
 src/
-├── renderer.rs         # Owns rendering orchestration
-├── assets.rs           # Owns the asset API and common metadata
-├── assets/
-│   └── provider.rs     # Internal image-provider implementation
-└── layout.rs           # Owns the layout API
++-- renderer.rs         # Owns rendering orchestration
++-- assets.rs           # Owns the asset API and common metadata
++-- assets/
+|   +-- provider.rs     # Internal image-provider implementation
++-- layout.rs           # Owns the layout API
 ```
 
 `assets.rs` defines the parent module `crate::assets`;
@@ -520,21 +519,10 @@ Conceptual model: the provider owns the opaque prepared type, while layout
 depends on shared metadata. The arrows show ownership of the abstraction and
 type use, not the timing of method calls.
 
-```mermaid
-classDiagram
-    class AssetProvider {
-        <<interface>>
-    }
-    class Prepared {
-        <<associated type>>
-    }
-    class AssetMetadata
-    class LayoutEngine {
-        <<interface>>
-    }
-    AssetProvider --> Prepared : Defines opaque preparation type
-    AssetProvider ..> AssetMetadata : Produces common metadata
-    LayoutEngine ..> AssetMetadata : Uses for placement
+```text
+AssetProvider +- defines ----> Prepared
+              |
+              +-- produces --> AssetMetadata <-- uses -- LayoutEngine
 ```
 
 ### Explain order and progress
@@ -543,22 +531,17 @@ Workers put results into the completion queue before notifying the editor.
 The editor then drains the queue, including results no longer needed for
 display. Notifications may be coalesced, so one notification is not one result.
 
-Sequence diagram: completion handoff between a worker and the editor adapter.
-The arrows describe runtime messages, not source-code dependencies.
+Read the handoff from top to bottom. The arrows show messages between the
+worker, the completion queue and the editor adapter on the main thread.
 
-```mermaid
-sequenceDiagram
-    participant Worker as Worker
-    participant Queue as Completion queue
-    participant Main as Editor adapter / main thread
-    Worker->>Queue: Store completion
-    Note over Worker,Queue: Wait if the bounded queue is full
-    Worker-->>Main: Notify after storage
-    loop Until the queue is empty
-        Main->>Queue: Take next completion
-        Queue-->>Main: Result and request ID
-        Main->>Main: Apply valid result or discard stale result
-    end
+```text
+Worker           --> Completion queue   Store result and ID (wait if full)
+Worker           --> Editor adapter     Notify after storage
+
+Until the queue is empty
+    Editor adapter   --> Completion queue   Take next completion
+    Completion queue --> Editor adapter     Return result and ID
+    Editor adapter                          Apply if valid, discard if stale
 ```
 
 If the completion queue is full, a worker waits before taking another request.
@@ -581,4 +564,4 @@ editor process.
 - [Design Docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/)
 - [Design docs — A design doc](https://www.industrialempathy.com/posts/design-doc-a-design-doc/)
 - [C4 diagrams](https://c4model.com/diagrams)
-- [Mermaid flowchart syntax](https://mermaid.js.org/syntax/flowchart.html)
+- [Mermaid sequence diagrams](https://mermaid.js.org/syntax/sequenceDiagram.html)

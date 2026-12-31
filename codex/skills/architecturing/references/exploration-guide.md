@@ -145,10 +145,10 @@ implementation tasks depends on that exact choice. Leave helper decomposition
 and representations that preserve settled guarantees to implementation; they
 are not material open questions or deferrals.
 
-Use the [writing guide](writing-guide.md) for C4 structural views drawn with
-Mermaid flowcharts, focused model/API views, sequence diagrams, and connected
-prose. Sketches explain candidates as well as selected decisions; do not make
-a provisional diagram look like an approved contract.
+Follow the [diagram guidance](writing-guide.md#architecture-and-behavioral-views)
+for C4 structural views, model/API relationships and sequences. Use English
+ASCII by default and explain the sketch in the surrounding prose. Make clear
+whether it shows a candidate or an agreed decision.
 
 ## Validate frequently and proportionately
 
