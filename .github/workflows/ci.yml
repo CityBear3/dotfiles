@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Dotfiles tests
+    # The installer exercises real install and restore operations on macOS.
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Test the Codex installer
+        run: cargo +stable test --locked --manifest-path codex/installer/Cargo.toml
+
+      - name: Test the Claude status line
+        run: cargo +stable test --locked --manifest-path claude/statusline/Cargo.toml
+
+      - name: Test the Codex Python helpers
+        run: python3 -B -m unittest discover -s codex/tests -p 'test_*.py'
+
+      - name: Test the Codex shell scripts
+        shell: bash
+        run: |
+          sh codex/tests/codex-upgrade_test.sh
+          bash codex/tests/core_environment_test.sh
+          bash codex/tests/install_test.sh
