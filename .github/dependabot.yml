@@ -1,0 +1,20 @@
+version: 2
+
+# Keep security fixes enabled in repository settings. A zero limit disables
+# routine version PRs. Automatic rebases would rewrite protected branches.
+updates:
+  - package-ecosystem: cargo
+    directories:
+      - /codex/installer
+      - /claude/statusline
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    rebase-strategy: disabled
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    rebase-strategy: disabled
